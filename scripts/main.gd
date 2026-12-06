@@ -4,6 +4,7 @@ extends Node3D
 
 const Table := preload("res://scripts/physics.gd")
 const Rules := preload("res://scripts/rules.gd")
+const RulesBar := preload("res://scripts/rules_bar.gd")
 const Bot := preload("res://scripts/bot.gd")
 const Run := preload("res://scripts/run.gd")
 const View := preload("res://scripts/view.gd")
@@ -23,7 +24,8 @@ const DUMMY := preload("res://cenas/personagens/boneco.tscn")
 const BOT_NAMES := ["fácil", "médio", "difícil"]
 const CLASSIC_RACK := [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15]
 
-enum State { MENU, AIM, PLACE, ROLLING, BOT, WAIT, FIRING, CHEAT } ## FIRING: engatilhando. CHEAT: mexendo numa bola com a mão.
+## FIRING: engatilhando. CHEAT: mexendo numa bola com a mão. SOPRO: escolhendo a bola do sopro (Sinuca do Bar).
+enum State { MENU, AIM, PLACE, ROLLING, BOT, WAIT, FIRING, CHEAT, SOPRO }
 ## CLASSIC = contra bot; RUN = roguelite (desafios e duelos); NET = contra amigo pela rede.
 enum Mode { CLASSIC, RUN, NET }
 
@@ -65,6 +67,8 @@ var _room_open := false
 var _browsing := false
 var _internet_line := ""
 var _aim_sent := 0
+var _sopro_pick := -1 ## Bola marcada para o sopro (controle e mouse).
+var _pad_armed := true ## Controle no sopro: o analógico volta ao centro antes de trocar de novo.
 
 func _ready() -> void:
 	view = View.new()
@@ -127,7 +131,7 @@ func _ready() -> void:
 	hud.cheat_pressed.connect(_on_cheat_pressed)
 	hud.catch_pressed.connect(_on_catch_pressed)
 	_apply_volumes()
-	table.rack(range(1, 16))
+	_rack(table) # a mesa do fundo já aparece do jeito do jogo salvo
 	view.build_balls(table)
 	show_title()
 
@@ -143,8 +147,6 @@ func _menu_mode() -> void:
 	view.hide_aim()
 	view.orbit = true
 	view.placing = false
-	view.show_kitchen(false)
-	view.mark_call(-1)
 	lobby.active = false
 	hud.show_match(false)
 	hud.info.text = ""
@@ -246,7 +248,9 @@ func show_bots() -> void:
 			run.meta.estilo = e
 			run.save()
 			_load_style()
-			view.build_balls(table) # a mesa do fundo já mostra as bolas do estilo novo
+			table = Table.new() # a mesa do fundo já mostra o jogo escolhido
+			_rack(table)
+			view.build_balls(table)
 			show_bots(),
 		"mode": func(on: bool):
 			_betting = on
@@ -267,13 +271,20 @@ func show_bots() -> void:
 				start_classic(level),
 	})
 
-## Estilo salvo (sinuca de boteco é o padrão; o bilhar é a opção "familiar").
+## Jogo salvo (Sinuca do Bar é o padrão; o bilhar é a opção "familiar").
 func _load_style() -> void:
 	Estilo.atual = clampi(int(run.meta.get("estilo", Estilo.BOTECO)), Estilo.BOTECO, Estilo.BILHAR)
 
-## Regras do estilo em uso: boteco (preta cantada, bola na mão atrás da linha) ou bilhar.
+## Regras do jogo em uso (Strategy: as duas têm a mesma interface para o main).
 func _new_rules() -> Rules:
-	return Rules.new(Estilo.atual == Estilo.BOTECO)
+	return RulesBar.new() if Estilo.atual == Estilo.BOTECO else Rules.new()
+
+## Monta a mesa do jogo em uso: Sinuca do Bar (branca no centro, 4 + 4) ou triângulo da Bola 8.
+func _rack(t: Table) -> void:
+	if Estilo.atual == Estilo.BOTECO:
+		t.place(Vector2.ZERO, RulesBar.layout(Table.HALF_W))
+	else:
+		t.rack(CLASSIC_RACK)
 
 ## Revanche valendo: volta para a tela do clássico já no modo aposta.
 func show_bet() -> void:
@@ -486,7 +497,7 @@ func start_classic(bot_level: int, stake := 0) -> void:
 	rules = _new_rules()
 	manhas = Manhas.new()
 	table = Table.new()
-	table.rack(CLASSIC_RACK)
+	_rack(table)
 	view.set_mood(0)
 	view.set_rival(DUMMY)
 	_begin_table()
@@ -495,7 +506,9 @@ func start_classic(bot_level: int, stake := 0) -> void:
 func start_run() -> void:
 	mode = Mode.RUN
 	me = 0
-	_load_style()
+	# O Rei da Mesa é montado em cima da Bola 8 (duelos, manhas, perks): roda sempre no bilhar.
+	# Ao voltar para o menu, o jogo salvo volta (_load_style).
+	Estilo.atual = Estilo.BILHAR
 	run.start()
 	_start_floor()
 
@@ -520,7 +533,7 @@ func _start_floor() -> void:
 	if not traps.is_empty():
 		lines.append("Na mesa: " + ", ".join(traps) + ".")
 	if run.is_duel():
-		lines.append("Duelo contra %s: encaçape suas bolas e %s antes dele." % [run.duelist(), Estilo.nome_da_oito()])
+		lines.append("Duelo contra %s: encaçape suas bolas e a 8 antes dele." % run.duelist())
 		if manhas.describe(run.duelist()) != "":
 			lines.append(manhas.describe(run.duelist()))
 	if lines.is_empty():
@@ -576,6 +589,11 @@ func _next_turn() -> void:
 				view.announce(news, Color("ffc300"))
 	view.wear(rival_skin if rules and rules.turn != me else wallet.skin)
 	_update_info()
+	if rules and rules.sopro and not rules.sopro_choices(table.balls).is_empty():
+		_start_sopro()
+		return
+	if rules:
+		rules.sopro = false
 	if rules and rules.turn != me:
 		hud.show_aim_controls(false)
 		if mode == Mode.NET:
@@ -586,19 +604,8 @@ func _next_turn() -> void:
 		return
 	state = State.PLACE if rules and rules.ball_in_hand else State.AIM
 	if state == State.PLACE:
-		if rules.kitchen():
-			# Boteco: a branca vai para trás da linha da cabeceira (se já não estiver lá).
-			var white: Dictionary = table.ball(0)
-			if white.pos.x > Table.HEAD_X:
-				table.respot_cue(white.pos, _place_limit())
-				view.sync(table, 0.0)
-			hud.callout("BOLA NA MÃO  •  ponha a branca atrás da linha")
-		else:
-			hud.callout("BOLA NA MÃO  •  toque na mesa para pôr a branca")
-	elif rules and rules.must_call(rules.legal_targets(table.balls, me)):
-		hud.callout("CANTE A CAÇAPA DA PRETA  •  a caçapa acesa é a cantada")
+		hud.callout("BOLA NA MÃO  •  toque na mesa para pôr a branca")
 	view.placing = state == State.PLACE
-	view.show_kitchen(state == State.PLACE and rules.kitchen())
 	hud.show_aim_controls(true)
 	if randf() < 0.35:
 		view.sfx.play("chalk", 0.5) # de vez em quando o jogador passa giz antes de mirar
@@ -627,7 +634,7 @@ func _opponent() -> String:
 
 ## Placar no topo: duelo (1 contra 1) ou desafio (limpar a mesa). Chamado a cada vez e a cada bola que cai.
 func _update_info() -> void:
-	if state != State.PLACE:
+	if state != State.PLACE and state != State.SOPRO:
 		hud.callout("")
 	if table == null:
 		return
@@ -660,19 +667,12 @@ func _update_info() -> void:
 	hud.placar.duelo({
 		"left": _side("Você", Kit.SKY, me, potted, "SUA VEZ"),
 		"right": _side(_opponent(), rival_color, 1 - me, potted, "VEZ DELE"),
-		"score": [_score(me, potted), _score(1 - me, potted)],
+		"score": [rules.score(me, table.balls), rules.score(1 - me, table.balls)],
 		"sub": sub, "foul": rules.foul, "tags": tags})
 
 func _side(name: String, color: Color, player: int, potted: Array, turn_text: String) -> Dictionary:
 	return {"name": name, "color": color, "group": rules.group[player], "potted": potted,
-		"active": rules.turn == player, "turn_text": turn_text}
-
-## Bolas do grupo do jogador que já caíram (mesa aberta = 0).
-func _score(player: int, potted: Array) -> int:
-	match rules.group[player]:
-		1: return potted.filter(func(n): return n < 8).size()
-		2: return potted.filter(func(n): return n > 8).size()
-	return 0
+		"balls": rules.card_balls(player), "active": rules.turn == player, "turn_text": turn_text}
 
 ## Etiquetas embaixo do placar: regra do mundo (vento/dica) e perks.
 func _info_tags() -> Array:
@@ -772,32 +772,114 @@ func _on_catch_pressed() -> void:
 	_caught_sneak = true
 
 ## Coloca a branca alinhada atrás de uma bola alvo, na direção de uma caçapa.
-## No boteco ela só pode ir atrás da linha: procura a bola e a caçapa que dão a reta mais curta
-## a partir dali (recuando a branca na mesma linha até cruzar a cabeceira).
 func _bot_place(choices: Array) -> void:
-	var limit := _place_limit()
-	var best_spot := Vector2.INF
-	var best_len := INF
-	for num in choices:
-		var obj: Dictionary = table.ball(num)
-		for p in table.open_pockets():
-			var back: Vector2 = (obj.pos - p).normalized() # da caçapa para a bola, seguindo até a branca
-			var t := 0.25
-			if obj.pos.x + back.x * t > limit - Table.R:
-				if back.x >= -0.05:
-					continue # recuar não leva para trás da linha
-				t = (limit - Table.R - obj.pos.x) / back.x
-			var spot: Vector2 = obj.pos + back * t
-			if absf(spot.y) > Table.HALF_H - 2.0 * Table.R or spot.x < -Table.HALF_W + 2.0 * Table.R:
-				continue
-			var score := t + obj.pos.distance_to(p) * 0.3 # perto e com a caçapa perto
-			if score < best_len:
-				best_len = score
-				best_spot = spot
-	if best_spot == Vector2.INF:
-		table.respot_cue(Vector2(-0.65, 0.0), limit)
+	var obj: Dictionary = table.ball(choices.pick_random())
+	var best: Vector2 = table.pockets()[0]
+	for p in table.pockets():
+		if p.distance_to(obj.pos) < best.distance_to(obj.pos):
+			best = p
+	table.respot_cue(obj.pos - (best - obj.pos).normalized() * 0.25)
+
+# ---------- Sopro (Sinuca do Bar) ----------
+# Depois de uma falta, quem ganha a vez derruba de graça uma bola de quem errou e então joga.
+
+func _start_sopro() -> void:
+	var choices := rules.sopro_choices(table.balls)
+	hud.show_aim_controls(false)
+	view.hide_aim()
+	if rules.turn == me:
+		state = State.SOPRO
+		view.placing = true # vista de cima: dá para ver e tocar em todas as bolas
+		_pick_sopro(choices[0])
+		hud.callout("SOPRO!  •  toque na bola dele que você quer derrubar de graça")
+	elif mode == Mode.NET:
+		state = State.WAIT # o amigo escolhe lá; o anfitrião aplica (_net_sopro)
 	else:
-		table.respot_cue(best_spot, limit)
+		_bot_sopro(choices)
+
+func _pick_sopro(num: int) -> void:
+	_sopro_pick = num
+	view.mark_ball(table, num)
+
+## O bot sopra a bola sua mais difícil de derrubar na tacada: a mais longe das caçapas.
+func _bot_sopro(choices: Array) -> void:
+	state = State.BOT
+	if not await _wait(0.9):
+		return
+	var best: int = choices[0]
+	var best_far := -1.0
+	for num in choices:
+		var pos: Vector2 = table.ball(num).pos
+		var near := INF
+		for p in table.open_pockets():
+			near = minf(near, pos.distance_to(p))
+		if near > best_far:
+			best_far = near
+			best = num
+	_pick_sopro(best)
+	if await _wait(0.6):
+		_do_sopro(best)
+
+## Você escolheu a bola (toque, mouse ou controle). O convidado da rede só pede ao anfitrião.
+func _choose_sopro(num: int) -> void:
+	if state != State.SOPRO or not rules.sopro_choices(table.balls).has(num):
+		return
+	if mode == Mode.NET and not multiplayer.is_server():
+		state = State.WAIT
+		view.mark_ball(table, -1)
+		view.placing = false
+		_net_sopro.rpc_id(1, num)
+		return
+	_do_sopro(num)
+
+## A bola escorrega até a caçapa mais perto e cai. Depois: acabou o jogo ou quem soprou joga.
+func _do_sopro(num: int) -> void:
+	state = State.WAIT
+	hud.callout("")
+	view.placing = false
+	view.mark_ball(table, -1)
+	var b: Dictionary = table.ball(num)
+	var pocket: Vector2 = table.open_pockets()[0]
+	for p in table.open_pockets():
+		if p.distance_to(b.pos) < pocket.distance_to(b.pos):
+			pocket = p
+	var lip: Vector2 = pocket + (b.pos - pocket).normalized() * table.pocket_radius * 1.2
+	var host := mode == Mode.NET and multiplayer.is_server()
+	view.sfx.play("chalk", 0.6)
+	var slide := create_tween()
+	slide.tween_method(func(at: Vector2):
+		b.pos = at
+		view.sync(table, 0.0)
+		if host:
+			_net_frame.rpc(table.snapshot()), b.pos, lip, 0.55).set_trans(Tween.TRANS_SINE)
+	if not await _wait(0.6):
+		slide.kill()
+		return
+	table._pot(b, pocket)
+	for e in table.events:
+		view.react(e)
+	if host:
+		_net_events.rpc(table.events)
+	table.events.clear()
+	table.potted.clear() # o sopro não é tacada: não conta para a próxima
+	view.announce("SOPRO!", Color("ffd60a"))
+	rules.check_end(table.balls)
+	rules.sopro = false
+	_update_info()
+	if not await _wait(0.8):
+		return
+	if rules.winner >= 0:
+		_match_over()
+	else:
+		_next_turn()
+
+## Convidado escolheu a bola do sopro: o anfitrião confere se vale e aplica.
+@rpc("any_peer", "call_remote", "reliable")
+func _net_sopro(num: int) -> void:
+	if not multiplayer.is_server() or mode != Mode.NET or state != State.WAIT or rules.turn == me:
+		return
+	if rules.sopro_choices(table.balls).has(num):
+		_do_sopro(num)
 
 ## Tacada do jogador local. Bêbado, a mão treme: a mira balança e ainda sai um errinho aleatório.
 func _shoot(strength: float) -> void:
@@ -817,6 +899,9 @@ func _process(delta: float) -> void:
 	view.set_drunk(wallet.impairment())
 	hud.hint.text = _hint_text()
 	_cheat_tick()
+	if state == State.SOPRO and not paused and not hud.is_open():
+		_pad_aim(delta)
+		return
 	if paused or hud.is_open() or (state != State.AIM and state != State.PLACE):
 		return
 	if wallet.impairment() > 0.0:
@@ -842,6 +927,8 @@ func _hint_text() -> String:
 		return "Analógico: onde o taco bate  •  X ou □: pronto"
 	if state == State.PLACE:
 		return "Analógico: mover a branca  •  X: colocar"
+	if state == State.SOPRO:
+		return "Analógico: escolher a bola  •  X: soprar"
 	if state == State.AIM:
 		return "L: mirar  •  R: mira fina  •  R2: puxe e solte  •  X: tacar  •  □ efeito  •  △ câmera  •  Options: pausa"
 	return "Options: pausa  •  △ câmera"
@@ -852,13 +939,23 @@ func _pad_aim(delta: float) -> void:
 	if hud.spin_pad.big:
 		hud.spin_pad.move_by(left * delta * 1.6)
 		return
+	if state == State.SOPRO:
+		# Analógico para os lados troca a bola marcada (uma por vez: volta ao centro para trocar de novo).
+		if absf(left.x) < 0.3:
+			_pad_armed = true
+		elif _pad_armed:
+			_pad_armed = false
+			var choices := rules.sopro_choices(table.balls)
+			var i := choices.find(_sopro_pick)
+			_pick_sopro(choices[posmod(i + (1 if left.x > 0.0 else -1), choices.size())])
+		return
 	if state == State.PLACE:
 		if left != Vector2.ZERO:
 			var cue: Dictionary = table.ball(0)
 			# No ponto de vista da câmera de cima a tela é espelhada (direita = -x, cima = +z).
 			cue.pos = (cue.pos + Vector2(-left.x, -left.y) * delta * 0.9).clamp(
 				Vector2(-Table.HALF_W, -Table.HALF_H) + Vector2.ONE * Table.R,
-				Vector2(minf(Table.HALF_W - Table.R, _place_limit()), Table.HALF_H - Table.R))
+				Vector2(Table.HALF_W, Table.HALF_H) - Vector2.ONE * Table.R)
 			view.sync(table, 0.0)
 			_refresh_aim()
 		return
@@ -910,6 +1007,8 @@ func _pad_buttons(event: InputEvent) -> bool:
 			hud.spin_pad.open(false)
 		elif state == State.PLACE:
 			_place_cue(table.ball(0).pos)
+		elif state == State.SOPRO:
+			_choose_sopro(_sopro_pick)
 		elif state == State.AIM:
 			_shoot(_pad_peak if _pad_peak > 0.05 else _last_power)
 			_pad_peak = 0.0
@@ -932,9 +1031,6 @@ func _fire(dir: Vector2, strength: float, spin: Vector2) -> void:
 		_net_strike.rpc(dir)
 	if rules:
 		targets = rules.legal_targets(table.balls, rules.turn)
-		# Canta a caçapa da preta: a da mira no instante da tacada (vale para você, o bot e o amigo).
-		rules.called = table.aimed_pocket(dir, spin, 8) if rules.must_call(targets) else -1
-		view.mark_call(rules.called)
 	var delay := view.strike()
 	if delay > 0.0:
 		# Espingarda: a bola só sai no tiro, depois de engatilhar.
@@ -970,14 +1066,9 @@ func _after_shot() -> void:
 		_after_run_shot()
 		return
 	var shooter: int = rules.turn
-	rules.resolve(targets, table.first_hit, table.potted, table.pocket_of.get(8, -1))
-	view.mark_call(-1)
-	if rules.respot_eight:
-		table.respot_ball(8)
-		view.sync(table, 0.0)
-		view.announce("PRETA NA SAÍDA: VOLTA PRO PONTO", Color("f4f1de"))
-	elif rules.why == "pocket":
-		view.announce("PRETA NA CAÇAPA ERRADA!", Color("ef233c"))
+	rules.resolve_shot(targets, table)
+	if rules.sopro:
+		view.announce("FALTA! SOPRO PRA %s" % ("VOCÊ" if rules.turn == me else _opponent().to_upper()), Color("ef233c"))
 	_react(shooter)
 	_duel_pitaco(shooter)
 	if rules.winner >= 0:
@@ -1072,15 +1163,15 @@ func _match_over() -> void:
 			else:
 				_lost_life(run.lose_life(), "%s ganhou o duelo." % run.duelist())
 
-## Uma linha explicando o fim quando a preta decidiu contra quem tacou.
+## Uma linha explicando o fim quando ele veio de um erro (a 8 fora de hora, branca na caçapa...).
 func _why_text(won: bool) -> String:
-	var nome := Estilo.nome_da_oito()
-	var preta := nome.left(1).to_upper() + nome.substr(1)
-	var who := "dele" if won else "sua"
+	var loser := _opponent() if won else "Você"
 	match rules.why:
-		"early": return "\n%s caiu antes da hora (jogada %s)." % [preta, who]
-		"foul": return "\n%s caiu com falta (jogada %s)." % [preta, who]
-		"pocket": return "\n%s caiu fora da caçapa cantada (jogada %s)." % [preta, who]
+		"early": return "\nA 8 caiu antes da hora."
+		"foul": return "\nA 8 caiu com falta."
+		"scratch": return "\nBranca na caçapa: %s perdeu na hora." % loser.to_lower()
+		"own": return "\n%s derrubou a própria última bola." % loser
+		"sopro": return "\nA última bola caiu no sopro."
 	return ""
 
 func _after_run_shot() -> void:
@@ -1198,6 +1289,9 @@ func _cheat_pot(pocket: Vector2) -> void:
 	rules.cheat_pot(b.num, me)
 	view.announce("NA MÃO GRANDE!", Color("70e000"))
 	_end_cheat()
+	rules.check_end(table.balls) # Sinuca do Bar: a última bola dele na mão acaba o jogo
+	if rules.winner >= 0:
+		_match_over()
 
 ## Pegou no flagra: a bola volta, multa (se valendo), perde a vez e fica uma rodada sem jogar.
 func _caught() -> void:
@@ -1312,7 +1406,7 @@ func _net_start_match() -> void:
 	rules = _new_rules()
 	manhas = Manhas.new()
 	table = Table.new()
-	table.rack(CLASSIC_RACK)
+	_rack(table)
 	view.set_mood(0)
 	_begin_table()
 	_net_begin.rpc(Estilo.atual) # quem criou a sala escolhe: o amigo joga no mesmo estilo
@@ -1326,7 +1420,7 @@ func _net_begin(estilo: int = Estilo.BOTECO) -> void:
 	rules = _new_rules()
 	manhas = Manhas.new()
 	table = Table.new()
-	table.rack(CLASSIC_RACK)
+	_rack(table)
 	view.set_mood(0)
 	_begin_table()
 
@@ -1351,7 +1445,7 @@ func _net_shot(dir: Vector2, strength: float, spin: Vector2, cue_pos: Vector2) -
 	if not (dir.is_finite() and spin.is_finite() and cue_pos.is_finite() and is_finite(strength)):
 		return
 	if rules.ball_in_hand:
-		table.respot_cue(cue_pos, _place_limit())
+		table.respot_cue(cue_pos)
 		rules.ball_in_hand = false
 	view.show_aim(table, dir.normalized(), clampf(strength, 0.0, 1.0), 0)
 	_fire(dir.normalized(), clampf(strength, 0.05, 1.0), spin.limit_length(1.0))
@@ -1398,6 +1492,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.CHEAT and not paused and not hud.is_open():
 		_cheat_input(event)
 		return
+	if state == State.SOPRO and not paused and not hud.is_open():
+		_sopro_input(event)
+		return
 	if paused or hud.is_open() or (state != State.AIM and state != State.PLACE):
 		return
 	var press: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
@@ -1420,20 +1517,32 @@ func _unhandled_input(event: InputEvent) -> void:
 			aim = d.normalized()
 	_refresh_aim()
 
-## Até onde a branca pode ir com a bola na mão (no boteco, só atrás da linha da cabeceira).
-func _place_limit() -> float:
-	return Table.HEAD_X if rules and rules.kitchen() else INF
-
 ## Põe a branca (bola na mão) e passa para a mira. Toque, mouse e controle passam por aqui.
 func _place_cue(point: Vector2) -> void:
-	table.respot_cue(point, _place_limit())
+	table.respot_cue(point)
 	view.sync(table, 0.0)
 	rules.ball_in_hand = false
 	state = State.AIM
 	view.placing = false
-	view.show_kitchen(false)
 	_update_info()
 	_refresh_aim()
+
+## Sopro no toque/mouse: passar por cima marca a bola, tocar (ou clicar) derruba.
+func _sopro_input(event: InputEvent) -> void:
+	var press: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if not press and not (event is InputEventMouseMotion):
+		return
+	var point := view.screen_to_table(event.position)
+	var best := -1
+	for num in rules.sopro_choices(table.balls):
+		var d: float = table.ball(num).pos.distance_to(point)
+		if d < Table.R * 3.0 and (best < 0 or d < table.ball(best).pos.distance_to(point)):
+			best = num
+	if best < 0:
+		return
+	_pick_sopro(best)
+	if press:
+		_choose_sopro(best)
 
 func _nudge(angle: float) -> void:
 	aim = aim.rotated(angle)
@@ -1446,11 +1555,6 @@ func _refresh_aim() -> void:
 	if wallet.impairment() > 0.5:
 		sight = 0 # muito bêbado: a projeção fica curtinha
 	view.show_aim(table, _aim_now(), power, sight, english)
-	# Boteco, só falta a preta: a caçapa para onde a mira manda a preta fica acesa (é a cantada).
-	var cantada := -1
-	if state == State.AIM and rules and rules.must_call(rules.legal_targets(table.balls, rules.turn)):
-		cantada = table.aimed_pocket(_aim_now(), english, 8)
-	view.mark_call(cantada)
 	if mode == Mode.NET and Time.get_ticks_msec() - _aim_sent > 50: # ~20 vezes por segundo basta
 		_aim_sent = Time.get_ticks_msec()
 		_net_aim.rpc(_aim_now(), power)

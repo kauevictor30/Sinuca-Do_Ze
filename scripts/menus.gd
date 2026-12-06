@@ -31,7 +31,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 
 	var cards := Kit.hbox(row, 18)
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	var first := _mode_card(cards, "CLÁSSICO", "Sinuca de boteco (ou bilhar) contra o bot. Valendo dinheiro ou só pela honra.",
+	var first := _mode_card(cards, "CLÁSSICO", "Sinuca do bar (ou bilhar) contra o bot. Valendo dinheiro ou só pela honra.",
 		"ball8", Kit.FELT, "JOGAR", on.classic, "classico", ["VS BOT", "APOSTAS"])
 	first.set_meta("first", true)
 	_mode_card(cards, "REI DA MESA", "Roguelite: 8 andares, perks e chefes. Chegue ao trono!",
@@ -109,15 +109,16 @@ static func classic(hud, d: Dictionary, on: Dictionary) -> void:
 	var left := Kit.vbox(row, 14)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	# Seletor do jogo: sinuca de boteco (padrão) ou bilhar (bolas numeradas). Vale também
-	# para o Rei da Mesa e para a sala do multijogador.
+	# Seletor do jogo: Sinuca do Bar (padrão) ou bilhar (Bola 8 numerada). Vale também para a
+	# sala do multijogador (quem cria escolhe). O Rei da Mesa é sempre Bola 8.
 	var games := Kit.hbox(left, 10)
 	for e in [Estilo.BOTECO, Estilo.BILHAR]:
 		var on_e: bool = d.estilo == e
 		var b := Kit.button(games, Estilo.NOMES[e], on.estilo.bind(e), Kit.YELLOW if on_e else Color("3a2530"), 24,
 			"estilo_boteco" if e == Estilo.BOTECO else "estilo_bilhar")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var rule := "7 vermelhas, 7 amarelas e a preta. Cante a caçapa da preta; falta = bola na mão atrás da linha."
+	var rule := "Branca no meio e 4 bolas pra cada. Derrube as 4 dele! A branca tem que bater numa bola dele: " \
+		+ "bateu na sua ou em nenhuma, ele ganha um sopro. Branca na caçapa = perdeu."
 	if d.estilo == Estilo.BILHAR:
 		rule = "Lisas contra listradas, bolas numeradas. Falta = bola na mão em qualquer lugar."
 	var how := Kit.text(left, rule, 18, Kit.LIGHT, true, 6)

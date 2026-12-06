@@ -17,21 +17,25 @@ Sinuca 3D para Android feita em Godot 4.4.
 ## Como jogar
 Arraste na mesa para mirar, use `<` e `>` para ajuste fino, escolha a força e toque em TACADA.
 
-## Estilo de jogo
-Escolha no topo da tela do Clássico (vale também para o Rei da Mesa e para a sala do multijogador):
-- **Sinuca de boteco** (padrão): a mesa de ficha do bar. 7 vermelhas, 7 amarelas e a preta, lisas e sem número.
-  - Quem encaçapa primeiro escolhe a cor; tem que acertar uma bola sua antes de qualquer outra.
-  - **A preta é cantada:** quando só falta ela, a caçapa para onde a mira manda a preta fica acesa — é a cantada.
-    Preta em outra caçapa, com falta ou antes da hora = perdeu.
-  - **Falta** (branca na caçapa, não acertar bola sua): o outro joga com a **bola na mão atrás da linha** da cabeceira.
-  - **Preta na saída** volta para o ponto e o jogo segue.
+## Jogo
+Escolha no topo da tela do Clássico (vale também para a sala do multijogador, onde quem cria escolhe):
+- **Sinuca do Bar** (padrão): a da mesa de ficha do boteco. Branca no centro da mesa e 4 bolas lisas
+  para cada jogador (você: vermelhas; ele: amarelas).
+  - Objetivo: derrubar as 4 bolas do adversário. Quem fica sem bola perde.
+  - Toda tacada é na branca, e ela tem que encostar em pelo menos uma bola do adversário.
+  - **Falta** (a branca não encostou em bola dele, ou encostou numa sua): a vez passa e ele ganha um
+    **sopro** — derruba uma bola sua de graça, sem tacar, e depois joga.
+  - **Branca na caçapa:** quem tacou perde na hora.
+  - Derrubou bola dele sem falta: continua jogando.
 - **Bilhar**: a Bola 8 de bolas numeradas (lisas × listradas), bola na mão em qualquer lugar.
 
-`scripts/estilo.gd` é o único lugar que diz cor e nome de cada bola em cada estilo; regras, física e bot
-usam a mesma numeração nos dois (1-7, a 8 e 9-15).
+O Rei da Mesa é montado em cima da Bola 8 e roda sempre no bilhar.
+
+`scripts/estilo.gd` diz cor e nome de cada bola em cada jogo; `rules.gd` (Bola 8) e `rules_bar.gd`
+(Sinuca do Bar, filha de `rules.gd`) dizem as regras. Física, bot e trapaça usam a mesma numeração nos dois.
 
 ## Modos
-- **Clássico:** sinuca de boteco (ou bilhar) contra o Boneco (3 níveis).
+- **Clássico:** Sinuca do Bar (ou bilhar) contra o Boneco (3 níveis).
 - **Roguelite:** 8 andares em 4 mundos. Limpe a mesa antes de acabarem as tacadas, escolha 1 de 3 perks,
   enfrente chefes nos andares 4 e 8. O giz ganho compra melhorias permanentes na Oficina.
   - **Buteco do Zé** (1-2): a mesa de casa, sem surpresa.
@@ -49,8 +53,9 @@ usam a mesma numeração nos dois (1-7, a 8 e 9-15).
 | Arquivo | Responsabilidade |
 |---|---|
 | `physics.gd` | Simulação no plano, sem depender de tela: efeito na branca, colisão contínua, previsão da mira e snapshot para a rede |
-| `rules.gd` | Regras da Bola 8 nos dois estilos: boteco (preta cantada, bola na mão atrás da linha, preta na saída volta) e bilhar |
-| `estilo.gd` | Sinuca de boteco × bilhar: cor, listra, número e nome de cada bola (a mesa, o placar e os ícones leem daqui) |
+| `rules.gd` | Regras da Bola 8 (bilhar) e a interface que o `main.gd` usa para qualquer jogo |
+| `rules_bar.gd` | Regras da Sinuca do Bar (herda de `rules.gd`): montagem da mesa, falta, sopro, branca na caçapa |
+| `estilo.gd` | Sinuca do Bar × bilhar: cor, listra e número de cada bola (a mesa, o placar e os ícones leem daqui) |
 | `bot.gd` | IA por "bola fantasma" |
 | `run.gd` | Regra da corrida: lê a campanha (`dados/`), monta cada andar, aplica perks e física do mundo, salva o progresso |
 | `dados/*.tres` + `scripts/dados/` | Campanha, andares, mundos e perks como Resources (`Campanha`, `AndarDados`, `MundoDados`, `PerkDados`) |

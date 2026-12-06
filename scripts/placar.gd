@@ -10,7 +10,6 @@ extends Control
 ## Embaixo dos dois vai uma linha de etiquetas pequenas (perks, vento, regra do mundo).
 
 const Kit := preload("res://scripts/ui_kit.gd")
-const Estilo := preload("res://scripts/estilo.gd")
 const SOLIDS := [1, 2, 3, 4, 5, 6, 7]
 const STRIPES := [9, 10, 11, 12, 13, 14, 15]
 const MINI := 24.0 ## Tamanho das bolinhas nos cartões.
@@ -35,7 +34,8 @@ func clear() -> void:
 
 ## 1 contra 1. data = {
 ##   left/right: {name, color, group (0 aberta, 1 = bolas 1-7, 2 = bolas 9-15), potted: [números], active: bool},
-##   (as cores e os nomes dos grupos vêm do estilo da partida: estilo.gd)
+##   balls (opcional): bolas fixas do cartão (Sinuca do Bar: as 4 do jogador); sem ela, as do grupo.
+##   (as cores das bolinhas vêm do jogo em uso: estilo.gd)
 ##   score: [esquerda, direita], sub: texto embaixo do placar, foul: bool, tags: [{icon, color, text}] }
 func duelo(data: Dictionary) -> void:
 	clear()
@@ -134,9 +134,14 @@ func _player(parent: Control, p: Dictionary, mirror: bool) -> PanelContainer:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if mirror else HORIZONTAL_ALIGNMENT_LEFT
 	var balls := Kit.hbox(col, 1)
 	balls.alignment = BoxContainer.ALIGNMENT_END if mirror else BoxContainer.ALIGNMENT_BEGIN
+	var fixed: Array = p.get("balls", [])
+	if not fixed.is_empty():
+		for n in fixed:
+			_mini(balls, n, p.potted.has(n))
+		return card
 	match int(p.group):
 		0:
-			var open := Kit.text(balls, Estilo.grupo(0), 15, Kit.GRAY, true, 4)
+			var open := Kit.text(balls, "mesa aberta", 15, Kit.GRAY, true, 4)
 			open.custom_minimum_size.y = MINI
 			open.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_:
@@ -144,7 +149,7 @@ func _player(parent: Control, p: Dictionary, mirror: bool) -> PanelContainer:
 			var potted: Array = p.potted
 			if group.all(func(n): return potted.has(n)):
 				_mini(balls, 8, false)
-				var go := Kit.text(balls, " agora %s!" % Estilo.nome_da_oito(), 15, Kit.YELLOW, true, 4)
+				var go := Kit.text(balls, " agora a 8!", 15, Kit.YELLOW, true, 4)
 				go.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			else:
 				for n in group:

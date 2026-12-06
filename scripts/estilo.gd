@@ -1,21 +1,22 @@
 extends RefCounted
-## Estilo da partida: SINUCA DE BOTECO (o padrão do jogo) ou BILHAR (Bola 8 numerada).
+## Jogo da partida: SINUCA DO BAR (o padrão) ou BILHAR (Bola 8 numerada).
 ##
-## Por dentro, os dois usam a MESMA numeração: 0 = branca, 1-7 = um grupo, 8 = a preta,
-## 9-15 = o outro grupo. Por isso física, bot, trapaça e regras não precisam saber das cores.
-## Este arquivo é o único lugar que diz como cada número aparece na tela e como se chama.
+## Os dois usam a MESMA numeração por dentro: 0 = branca, 1-7 = um grupo, 8 = a 8, 9-15 = o outro.
+## Por isso física, bot e trapaça não precisam saber qual jogo está valendo. Este arquivo é o
+## único lugar que diz como cada número aparece na tela e como se chama; quem diz as regras é
+## rules.gd (bilhar) ou rules_bar.gd (sinuca do bar).
 ##
-## Sinuca de boteco: 7 vermelhas, 7 amarelas e a preta, todas lisas e sem número, como na
-## mesa de ficha do bar. Bilhar: lisas 1-7 e listradas 9-15, cada uma com sua cor e número.
+## Sinuca do Bar: branca no centro e 4 bolas lisas para cada um (vermelhas e amarelas), como na
+## mesa de ficha do boteco. Bilhar: lisas 1-7 e listradas 9-15, cada uma com sua cor e número.
 
 enum { BOTECO, BILHAR }
 
-const NOMES := ["SINUCA DE BOTECO", "BILHAR"]
+const NOMES := ["SINUCA DO BAR", "BILHAR"]
 
-## Estilo em uso agora (a mesa, o placar e os menus leem daqui). O main.gd é quem troca.
+## Jogo em uso agora (a mesa, o placar e os menus leem daqui). O main.gd é quem troca.
 static var atual := BOTECO
 
-## Cores do boteco (iguais às da foto da mesa de bar: vermelho-rosado, amarelo-gema e a preta).
+## Cores do boteco (as da foto da mesa de bar: vermelho-rosado e amarelo-gema).
 const VERMELHA := Color("e0435f")
 const AMARELA := Color("ffb627")
 const PRETA := Color("161616")
@@ -25,7 +26,7 @@ const BRANCA := Color("fffbea")
 const BILHAR_CORES := [Color("fffbea"), Color("ffc300"), Color("1b5fe6"), Color("ef233c"), Color("8e2de2"),
 	Color("ff7b00"), Color("13a34a"), Color("9b2226"), Color("161616")]
 
-## estilo = -1 em todas as funções: usa o estilo em uso (atual).
+## estilo = -1 em todas as funções: usa o jogo em uso (atual).
 static func _qual(estilo: int) -> int:
 	return atual if estilo < 0 else estilo
 
@@ -42,18 +43,6 @@ static func cor(num: int, estilo := -1) -> Color:
 static func listrada(num: int, estilo := -1) -> bool:
 	return _qual(estilo) == BILHAR and num > 8
 
-## Número pintado na bola (só no bilhar; na sinuca de boteco as bolas são lisas).
+## Número pintado na bola (só no bilhar; na sinuca do bar as bolas são lisas).
 static func numerada(num: int, estilo := -1) -> bool:
 	return _qual(estilo) == BILHAR and num > 0
-
-## Nome do grupo (1 ou 2) para o placar e os avisos.
-static func grupo(g: int, estilo := -1) -> String:
-	if g == 0:
-		return "mesa aberta"
-	if _qual(estilo) == BOTECO:
-		return "vermelhas" if g == 1 else "amarelas"
-	return "lisas" if g == 1 else "listradas"
-
-## Nome da bola decisiva.
-static func nome_da_oito(estilo := -1) -> String:
-	return "a preta" if _qual(estilo) == BOTECO else "a 8"
