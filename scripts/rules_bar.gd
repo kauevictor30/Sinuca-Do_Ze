@@ -14,13 +14,14 @@ extends "res://scripts/rules.gd"
 ## física, o bot e a trapaça funcionam sem saber que o jogo é outro. As cores vêm de estilo.gd.
 
 const MINE := [[1, 2, 3, 4], [9, 10, 11, 12]] ## Bolas de cada jogador.
+const VAO := 0.035 ## Espaço entre as duas bolas da tabela curta: uns 2 dedos (3,5 cm), não encostadas.
 
 func _init() -> void:
 	group = [1, 2] # os grupos já nascem definidos: não existe "mesa aberta"
 
 ## Mesa montada como no bar: a branca no centro e as bolas ENCOSTADAS NAS TABELAS, cada cor
-## na sua metade (jogador 0 à esquerda, jogador 1 à direita): 2 juntinhas no meio da tabela
-## curta e 1 em cada tabela comprida. Medidas da física (meia largura, meia altura, raio).
+## na sua metade (jogador 0 à esquerda, jogador 1 à direita): 2 no meio da tabela curta, com
+## 2 dedos de vão entre elas (VAO), e 1 em cada tabela comprida. Medidas da física (meia largura, meia altura, raio).
 ## Devolve a lista de [num, posição].
 static func layout(half_w: float, half_h: float, r: float) -> Array:
 	var list: Array = []
@@ -28,7 +29,8 @@ static func layout(half_w: float, half_h: float, r: float) -> Array:
 		var side := -1.0 if player == 0 else 1.0
 		var end_x := side * (half_w - r) # encostada na tabela curta
 		var long_x := side * half_w * 0.45 # no meio da sua metade, longe da caçapa do meio
-		var spots := [Vector2(end_x, -r * 1.02), Vector2(end_x, r * 1.02),
+		var mid := r + VAO * 0.5 # centro de cada bola até o meio da tabela
+		var spots := [Vector2(end_x, -mid), Vector2(end_x, mid),
 			Vector2(long_x, -(half_h - r)), Vector2(long_x, half_h - r)]
 		for i in 4:
 			list.append([MINE[player][i], spots[i]])
