@@ -11,8 +11,7 @@ const Sfx := preload("res://scripts/sfx.gd")
 const Worlds := preload("res://scripts/worlds.gd")
 const Malhas := preload("res://scripts/malhas.gd")
 const Materiais := preload("res://scripts/materiais.gd")
-const COLORS := [Color("fffbea"), Color("ffc300"), Color("1b5fe6"), Color("ef233c"), Color("8e2de2"),
-	Color("ff7b00"), Color("13a34a"), Color("9b2226"), Color("161616")]
+const Estilo := preload("res://scripts/estilo.gd")
 
 enum Cam { FIRST, OPEN, TOP }
 const CAM_NAMES := ["1ª pessoa", "Aberta", "De cima"]
@@ -33,6 +32,7 @@ var _pockets: Array = []
 var _extras: Array = []
 var _trail: CPUParticles3D
 var _lines: Array[MeshInstance3D] = [] ## Segmentos da projeção da mira.
+var _stick_gap := 0.0 ## Distância da sola até a branca na mira (o taco anda isso na tacada).
 var _ghost: MeshInstance3D ## Anel da "bola fantasma": onde a branca vai encostar.
 var _falling := {} ## num -> Tween da bola descendo na caçapa.
 var _stick: Node3D
@@ -378,7 +378,18 @@ static func _along(axis: Vector3) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 static func ball_color(num: int) -> Color:
-	return COLORS[num - 8 if num > 8 else num]
+	return Estilo.cor(num)
+
+## Sopro da Sinuca do Bar: o anel da mira (o da bola fantasma) abraça a bola escolhida.
+## num < 0 esconde.
+func mark_ball(table: Table, num: int) -> void:
+	var b := table.ball(num) if num >= 0 else {}
+	_ghost.visible = not b.is_empty() and b.alive
+	if _ghost.visible:
+		# Anel maior que a bola, deitado no pano (do tamanho dela, ficaria escondido por dentro).
+		_ghost.scale = Vector3.ONE * 1.8
+		_ghost.position = Vector3(b.pos.x, 0.004, b.pos.y)
+		_ghost.material_override.albedo_color = Color("ffd60a")
 
 func build_balls(table: Table) -> void:
 	_table = table
@@ -396,9 +407,9 @@ func build_balls(table: Table) -> void:
 	var fancy := mood > 0
 	for b in table.balls:
 		var num: int = b.num
-		var striped := num > 8
+		var striped := Estilo.listrada(num)
 		var color := ball_color(num)
-		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(COLORS[0] if striped else color), Vector3.ZERO)
+		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(Estilo.BRANCA if striped else color), Vector3.ZERO)
 		# Contorno fino de desenho: separa a bola do pano em tela pequena (e casa com os bonecos).
 		node.material_override.next_pass = Toon.outline(0.0022)
 		if striped:
@@ -412,7 +423,7 @@ func build_balls(table: Table) -> void:
 			ring.mesh = band
 			ring.material_override = Materiais.bola(color)
 			node.add_child(ring)
-		if num > 0:
+		if Estilo.numerada(num):
 			var label := Label3D.new()
 			label.text = str(num)
 			label.font_size = 48
@@ -648,11 +659,12 @@ func sync(table: Table, delta: float) -> void:
 			_falling.erase(b.num)
 			node.scale = Vector3.ONE
 		node.visible = b.alive
-		node.position = Vector3(b.pos.x, Table.R, b.pos.y)
-		var v: Vector2 = b.vel
-		if v.length() > 0.001:
-			var axis := Vector3(v.y, 0, -v.x).normalized()
-			node.global_rotate(axis, v.length() * delta / Table.R)
+		node.position = Vector3(b.pos.x, Table.R + b.h, b.pos.y)
+		# A física guarda a rotação de verdade (ω, nos eixos do Godot): rolando, escorregando
+		# com efeito (a bola gira contra o movimento na puxada) ou girando em pé.
+		var w: Vector3 = b.w
+		if w.length() > 0.01:
+			node.global_rotate(w.normalized(), w.length() * delta)
 	if _trail:
 		_trail.emitting = table.ball(0).alive and table.ball(0).vel.length() > 0.3 and (mood > 0 or _built == "ouro")
 
@@ -755,20 +767,66 @@ func shake(amount: float) -> void:
 
 # ---------- Mira e taco ----------
 
-func _line(node: MeshInstance3D, from: Vector2, to: Vector2, color: Color) -> void:
-	var d := to - from
-	node.visible = d.length() > 0.001
-	node.position = Vector3((from.x + to.x) * 0.5, Table.R, (from.y + to.y) * 0.5)
-	node.rotation = Vector3(0, -d.angle(), 0)
-	node.scale = Vector3(maxf(d.length(), 0.001), 1, 1)
+## Um segmento da mira. h0/h1 = altura da bola nas pontas (no pulo a linha sobe junto).
+func _line(node: MeshInstance3D, from: Vector2, to: Vector2, color: Color, h0 := 0.0, h1 := 0.0) -> void:
+	var a := Vector3(from.x, Table.R + h0, from.y)
+	var b := Vector3(to.x, Table.R + h1, to.y)
+	var d := b - a
+	var length := d.length()
+	node.visible = length > 0.001
+	if not node.visible:
+		var k := _lines.find(node)
+		if k >= 0:
+			_under[k].visible = false
+		return
+	# Base com x ao longo do segmento (a caixa da linha é comprida em x) e a largura deitada.
+	var x := d / length
+	var z := x.cross(Vector3.UP).normalized()
+	var y := z.cross(x)
+	node.position = (a + b) * 0.5
+	node.basis = Basis(x * length, y, z)
 	node.material_override.albedo_color = color
 	var i := _lines.find(node)
 	if i >= 0: # contorno escuro: a linha aparece em qualquer pano (azul, juta, verde)
 		var under := _under[i]
-		under.visible = node.visible
-		under.position = node.position - Vector3(0, 0.0005, 0)
-		under.rotation = node.rotation
-		under.scale = Vector3(node.scale.x + 0.01, 1, 1)
+		under.visible = true
+		under.position = node.position - y * 0.0005
+		under.basis = Basis(x * (length + 0.01), y, z)
+
+## Segmento número i da mira (cria mais se a curva do efeito pedir).
+func _seg(i: int) -> MeshInstance3D:
+	while _lines.size() <= i:
+		var under := _flat_line(Color(0.06, 0.03, 0.08, 0.55), 0.018)
+		under.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		under.visible = false
+		_under.append(under)
+		var line := _flat_line(Color.WHITE)
+		line.visible = false
+		_lines.append(line)
+	return _lines[i]
+
+## Desenha uma linha quebrada (com alturas) até `reach` metros. Devolve o próximo segmento livre.
+func _polyline(points: PackedVector2Array, heights: PackedFloat32Array, color: Color, used: int, reach := INF) -> int:
+	var left := reach
+	for i in points.size() - 1:
+		if left <= 0.0:
+			break
+		var a := points[i]
+		var b := points[i + 1]
+		var h0 := heights[i] if i < heights.size() else 0.0
+		var h1 := heights[i + 1] if i + 1 < heights.size() else 0.0
+		var length := a.distance_to(b)
+		if length > left: # corta o último pedaço no limite
+			var k := left / length
+			b = a.lerp(b, k)
+			h1 = lerpf(h0, h1, k)
+			length = left
+		if length < 0.0005:
+			continue
+		_line(_seg(used), a, b, color, h0, h1)
+		used += 1
+		left -= length
+	return used
 
 func hide_aim() -> void:
 	for node in _lines + _under:
@@ -797,8 +855,8 @@ func strike() -> float:
 		tw.tween_interval(0.35)
 		tw.tween_callback(func(): _stick.visible = false)
 		return COCK
-	var tip_gap := _stick.position.distance_to(Vector3(_aim_from.x, _stick.position.y, _aim_from.y)) - 0.555
-	tw.tween_property(_stick, "position", _stick.position + dir * tip_gap, clampf(0.06 + tip_gap * 0.12, 0.06, 0.16))
+	var tip_gap := _stick_gap
+	tw.tween_property(_stick, "position", _stick.position + _stick.basis.y.normalized() * tip_gap, clampf(0.06 + tip_gap * 0.12, 0.06, 0.16))
 	if _built == "ouro" and fx:
 		tw.tween_callback(func():
 			fx.burst(Vector3(_aim_from.x, Table.R, _aim_from.y), Color("ffd60a"), 28, 1.0, 0.035)
@@ -829,35 +887,36 @@ func _gunshot() -> void:
 ## Projeção estilo mesa de bar profissional: caminho da branca (com tabelas), bola fantasma,
 ## rumo da bola atingida (amarelo) e para onde a branca escapa depois do choque (azul).
 ## level = qualidade da mira: 0 curta, 1 normal, 2+ mais tabelas (perk Olho de Águia).
-func show_aim(table: Table, dir: Vector2, power: float, level: int, english := Vector2.ZERO) -> void:
+func show_aim(table: Table, dir: Vector2, power: float, level: int, english := Vector2.ZERO, elevation := 0.0) -> void:
 	var from: Vector2 = table.ball(0).pos
 	_aim_from = from
 	_aim_dir = dir
 	_watching = false
 	hide_aim()
-	var plan := table.predict(dir, english, mini(level, 2))
-	var path: PackedVector2Array = plan.path
+	var plan := table.predict(dir, english, mini(level, 2), power, elevation)
 	var white := Color.WHITE
-	var used := 0
-	for i in path.size() - 1:
-		_line(_lines[used], path[i], path[i + 1], white)
-		used += 1
+	var used := _polyline(plan.path, plan.air, white, 0)
 	if plan.ghost != null:
 		_ghost.visible = true
+		_ghost.scale = Vector3.ONE # o sopro aumenta o anel; na mira ele é do tamanho da bola
 		_ghost.position = Vector3(plan.ghost.x, Table.R, plan.ghost.y)
 		_ghost.material_override.albedo_color = white
 		var reach := 0.3 if level == 0 else 99.0
+		var air: PackedFloat32Array = plan.air
+		_ghost.position.y += air[-1] # encostou ainda no ar (pulo)
 		var target: PackedVector2Array = plan.target
-		_line(_lines[used], target[0], target[0] + (target[1] - target[0]).limit_length(reach), Color("ffd54a"))
+		_line(_seg(used), target[0], target[0] + (target[1] - target[0]).limit_length(reach), Color("ffd54a"))
 		used += 1
-		var after: PackedVector2Array = plan.after
-		if after.size() == 2:
-			_line(_lines[used], after[0], after[0] + (after[1] - after[0]).limit_length(reach * 0.5), Color("8ecae6"))
+		# Para onde a branca vai depois do choque (já com a curva da puxada / seguida).
+		_polyline(plan.after, PackedFloat32Array(), Color("8ecae6"), used, minf(reach * 0.5, 0.6))
+	# O taco encosta onde a sola vai bater (efeito) e com a inclinação escolhida (pulo / massé).
+	# Deitado ele ainda desce um tiquinho (0.1), como na mão de alguém.
+	var hit := Table.cue_contact(dir, english, maxf(elevation, 0.1))
+	var axis: Vector3 = hit.axis
+	_stick_gap = 0.02 + power * 0.18
 	_stick.visible = true
-	var back := 0.6 + power * 0.18
-	var center := from - dir * back
-	_stick.position = Vector3(center.x, Table.R + 0.06, center.y)
-	_stick.basis = _along(Vector3(dir.x, -0.1, dir.y))
+	_stick.basis = _along(axis)
+	_stick.position = Vector3(from.x, Table.R, from.y) + hit.at - axis * (0.553 + _stick_gap)
 
 ## Converte um toque na tela em um ponto sobre a mesa.
 func screen_to_table(screen: Vector2) -> Vector2:
@@ -877,6 +936,8 @@ func react(e: Dictionary) -> void:
 	match e.t:
 		"cue":
 			sfx.play("cue", 0.4 + e.power * 0.6)
+			if e.get("jump", 0.0) > 0.3 and fancy:
+				fx.popup("PULOU!", p + Vector3(0, 0.12, 0), Color("8ecae6"), 0.9)
 			if fancy and e.power > 0.75:
 				fx.shockwave(p, Color("ffd54a"), 0.3)
 				fx.popup("POW!", p + Vector3(0, 0.12, 0), Color("ffd54a"))
@@ -887,6 +948,11 @@ func react(e: Dictionary) -> void:
 			if fancy and e.speed > 1.5:
 				fx.burst(p, Color.WHITE, 10, 0.8, 0.05)
 				shake(0.12)
+		"land": # a bola cai de um pulo: batida seca na ardósia
+			if e.speed > 0.2:
+				sfx.play("rail", clampf(e.speed / 2.5, 0.08, 0.7), 0.55)
+				if e.speed > 1.0:
+					shake(0.08)
 		"rail":
 			if e.speed > 0.05:
 				sfx.play("rail", clampf(e.speed / 3.0, 0.05, 0.8))

@@ -63,24 +63,47 @@ class PowerBar extends Control:
 		s.set_corner_radius_all(14)
 		return s
 
-## Bola branca de efeito: um toque abre a bola grande para escolher onde o taco bate.
+## Bola branca de efeito: um toque abre a bola grande para escolher onde o taco bate e quanto o
+## taco fica inclinado (vista de lado, ao lado da bola). Bater bem embaixo ou inclinar o taco faz a
+## branca pular; inclinado e de lado, ela faz curva (massé).
 class SpinPad extends Control:
 	signal changed(spin: Vector2)
+	signal tilted(elevation: float) ## Inclinação do taco em radianos (0 = deitado).
+	const MAX_TILT := 1.13 ## 65°, igual ao limite da física (physics.gd MAX_ELEVATION).
+	## Até onde a sola bate sem escorregar (o cone do giz, em unidades da bolinha): em cima/lados e
+	## embaixo (embaixo o alcance é maior; passou da linha, a sola cava a bola e ela pula).
+	const SAFE_UP := 0.73
+	const SAFE_LOW := 0.54
 	var spin := Vector2.ZERO
+	var elevation := 0.0
 	var big := false
 	var _corner: Array = []
+	var _dragging_tilt := false
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(110, 110)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
 	func _ball() -> Array:
-		var r := minf(size.x, size.y) * (0.3 if big else 0.45)
-		return [size * 0.5, r]
+		if not big:
+			return [size * 0.5, minf(size.x, size.y) * 0.45]
+		var wide := size.x > size.y * 1.2 # paisagem: bola à esquerda, o taco de lado à direita
+		var r := minf(size.y * 0.3, size.x * 0.17) if wide else minf(size.x, size.y) * 0.26
+		return [Vector2(size.x * 0.4, size.y * 0.5) if wide else Vector2(size.x * 0.5, size.y * 0.4), r]
+
+	## Vista de lado: [centro da bolinha, raio dela, comprimento do taco].
+	func _side() -> Array:
+		var ball := _ball()
+		var r: float = ball[1]
+		var wide := size.x > size.y * 1.2
+		var at: Vector2 = ball[0] + (Vector2(r * 1.6, r * 0.45) if wide else Vector2(-r * 0.6, r * 2.3))
+		return [at, r * 0.22, r * 1.1]
 
 	func _gui_input(event: InputEvent) -> void:
 		var pressed: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 		var drag: bool = event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0
+		if event is InputEventMouseButton and not event.pressed:
+			_dragging_tilt = false
 		if not pressed and not drag:
 			return
 		accept_event()
@@ -89,6 +112,15 @@ class SpinPad extends Control:
 				open(true)
 			return
 		var ball := _ball()
+		var side := _side()
+		var near_side: bool = event.position.distance_to(side[0]) < side[1] + side[2] * 1.3 and event.position.x > ball[0].x + ball[1] * 1.15
+		if pressed:
+			_dragging_tilt = near_side
+		if _dragging_tilt:
+			# Arraste o taco para cima: o ângulo é o da linha entre a bolinha e o dedo.
+			var rel: Vector2 = event.position - side[0]
+			_set_tilt(atan2(-rel.y, maxf(rel.x, 0.001)))
+			return
 		var rel: Vector2 = (event.position - ball[0]) / ball[1]
 		if pressed and rel.length() > 1.25:
 			open(false) # toque fora da bola fecha
@@ -100,8 +132,18 @@ class SpinPad extends Control:
 		changed.emit(Vector2(spin.x, -spin.y))
 		queue_redraw()
 
+	func _set_tilt(value: float) -> void:
+		value = clampf(value, 0.0, MAX_TILT)
+		if value < deg_to_rad(4.0):
+			value = 0.0 # perto de deitado gruda no zero
+		if value != elevation:
+			elevation = value
+			tilted.emit(elevation)
+			queue_redraw()
+
 	func reset() -> void:
 		spin = Vector2.ZERO
+		elevation = 0.0
 		queue_redraw()
 
 	## Analógico do controle: empurra o ponto de batida (mesmo sentido da tela).
@@ -109,6 +151,10 @@ class SpinPad extends Control:
 		spin = (spin + amount).limit_length(0.85)
 		changed.emit(Vector2(spin.x, -spin.y))
 		queue_redraw()
+
+	## Analógico direito do controle: + levanta o taco.
+	func tilt_by(amount: float) -> void:
+		_set_tilt(elevation + amount)
 
 	## Aberta, ocupa a tela toda; fechada, volta às âncoras do canto (que acompanham o tamanho da tela).
 	func open(on: bool) -> void:
@@ -132,19 +178,74 @@ class SpinPad extends Control:
 		var ball := _ball()
 		var c: Vector2 = ball[0]
 		var r: float = ball[1]
+		var font := get_theme_default_font()
 		if big:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
-			var font := get_theme_default_font()
 			draw_string(font, Vector2(0, c.y - r - 40), "ONDE O TACO BATE NA BRANCA?", HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, Color("fff3c4"))
-			draw_multiline_string(font, Vector2(0, c.y + r + 40), "em cima: segue  •  embaixo: volta  •  lados: muda a tabela\ntoque fora para fechar",
+			draw_multiline_string(font, Vector2(0, c.y + r + 40),
+				"em cima: segue  •  embaixo: volta  •  bem embaixo: cava e pula  •  lados: muda a tabela\n"
+				+ "taco inclinado: pula a bola  •  inclinado e de lado: faz curva (massé)  •  toque fora para fechar",
 				HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, -1, Color("fff3c4"))
 		draw_circle(c, r + 4.0, INK)
 		draw_circle(c, r, Color("fffbea"))
-		draw_arc(c, r * 0.85, 0, TAU, 48, Color(0, 0, 0, 0.12), 2.0)
+		if big:
+			# Zona da cavada (embaixo, além do giz): a sola pega por baixo e a branca sobe.
+			var low := PackedVector2Array()
+			for i in 25:
+				var t := PI * i / 24.0
+				low.append(c + Vector2(cos(t), sin(t)) * r * 0.85)
+			for i in 25:
+				var t := PI - PI * i / 24.0
+				low.append(c + Vector2(cos(t) * SAFE_UP, sin(t) * SAFE_LOW) * r)
+			draw_colored_polygon(low, Color(0.56, 0.79, 0.9, 0.35))
+			draw_string(font, c + Vector2(-r, r * 0.74), "PULO", HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 18, Color("1d5c7a"))
+			# Linha do giz: dentro dela a sola não escorrega.
+			var safe := PackedVector2Array()
+			for i in 49:
+				var t := TAU * i / 48.0
+				safe.append(c + Vector2(cos(t) * SAFE_UP, sin(t) * (SAFE_LOW if sin(t) > 0.0 else SAFE_UP)) * r)
+			draw_polyline(safe, Color(0, 0, 0, 0.25), 2.0, true)
+		else:
+			draw_arc(c, r * 0.85, 0, TAU, 48, Color(0, 0, 0, 0.12), 2.0)
 		draw_line(c - Vector2(r, 0), c + Vector2(r, 0), Color(0, 0, 0, 0.12), 2.0)
 		draw_line(c - Vector2(0, r), c + Vector2(0, r), Color(0, 0, 0, 0.12), 2.0)
 		draw_circle(c + spin * r, r * 0.16 + 2.0, INK)
 		draw_circle(c + spin * r, r * 0.16, Color("ef233c"))
+		if big:
+			_draw_side(font)
+		elif elevation > 0.0: # fechada: lembrete pequeno de que o taco está inclinado
+			var tip := c + Vector2(-r * 0.95, -r * 0.1) # para a esquerda: no canto da tela não some
+			draw_line(tip, tip + Vector2(-cos(elevation), -sin(elevation)) * r * 0.9, Color("e9c46a"), 5.0)
+			draw_string_outline(font, c + Vector2(-r, -r - 8), "%d°" % roundi(rad_to_deg(elevation)), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 20, 6, INK)
+			draw_string(font, c + Vector2(-r, -r - 8), "%d°" % roundi(rad_to_deg(elevation)), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 20, Color("fff3c4"))
+
+	## Vista de lado: a branca no pano e o taco com a inclinação escolhida (arraste para mudar).
+	func _draw_side(font: Font) -> void:
+		var side := _side()
+		var at: Vector2 = side[0]
+		var rb: float = side[1]
+		var length: float = side[2]
+		var floor_y := at.y + rb
+		draw_line(Vector2(at.x - rb * 2.0, floor_y), Vector2(at.x + rb + length * 1.1, floor_y), Color("2d6a4f"), 6.0)
+		# Marcas de 0°, 15°, 30°, 45° e 60°.
+		for deg in [0, 15, 30, 45, 60]:
+			var a := deg_to_rad(deg)
+			var d := Vector2(cos(a), -sin(a))
+			draw_line(at + d * (rb + length * 1.02), at + d * (rb + length * 1.1), Color("fff3c4"), 2.0)
+			draw_string(font, at + d * (rb + length * 1.18) + Vector2(-12, 7), "%d°" % deg, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("fff3c4"))
+		draw_circle(at, rb + 3.0, INK)
+		draw_circle(at, rb, Color("fffbea"))
+		var dir := Vector2(cos(elevation), -sin(elevation))
+		var tip := at + dir * (rb + 3.0)
+		draw_line(tip, tip + dir * length, INK, 12.0)
+		draw_line(tip, tip + dir * length, Color("e9c46a"), 7.0)
+		draw_line(tip, tip + dir * 8.0, Color("3a86ff"), 7.0)
+		var label := "TACO DEITADO" if elevation == 0.0 else ("INCLINADO %d° — PULA" % roundi(rad_to_deg(elevation)))
+		if elevation > deg_to_rad(50.0):
+			label = "EM PÉ %d° — MASSÉ" % roundi(rad_to_deg(elevation))
+		draw_string(font, Vector2(at.x - rb * 2.0, at.y - length * 1.2 - 20), "INCLINAÇÃO DO TACO", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("fff3c4"))
+		draw_string(font, Vector2(at.x - rb * 2.0, floor_y + 28), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("8ecae6"))
+		draw_string(font, Vector2(at.x - rb * 2.0, floor_y + 50), "arraste o taco", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.95, 0.77, 0.7))
 
 ## Roda de ajuste fino: arrastar para cima/baixo gira a mira bem devagar.
 class FineWheel extends Control:

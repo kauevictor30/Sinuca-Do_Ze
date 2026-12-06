@@ -132,6 +132,7 @@ func setup_floor(table) -> void:
 	table.pocket_radius = 0.065 * (1.0 + 0.12 * perk("boca")) * f.cacapas
 	table.friction = (0.45 - 0.09 * perk("liso") + f.atrito_extra) * w.atrito
 	table.bounce = w.quique
+	table.gravity = Table.G * w.gravidade
 	table.blast = 0.9 * perk("bomba")
 	table.magnet = 1.1 * perk("ima")
 	table.kick = 0.15 * perk("quentao")

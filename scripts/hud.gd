@@ -18,6 +18,7 @@ const BACK_WORDS := ["Voltar", "Cancelar", "Agora não", "Continuar", "Sair da s
 signal shot(power: float)
 signal power_changed(power: float)
 signal spin_changed(spin: Vector2)
+signal tilt_changed(elevation: float) ## Inclinação do taco (radianos): pulo e massé.
 signal fine(angle: float)
 signal pause_pressed
 signal camera_pressed
@@ -106,6 +107,7 @@ func _ready() -> void:
 	spin_pad = Widgets.SpinPad.new()
 	_place(spin_pad, Vector4(1, 1, 1, 1), Vector4(-140, -140, -20, -20))
 	spin_pad.changed.connect(spin_changed.emit)
+	spin_pad.tilted.connect(tilt_changed.emit)
 	cheat_button = Kit.button(self, "Trapacear", cheat_pressed.emit, Kit.RED, 24, "trapacear")
 	_place(cheat_button, Vector4(0, 1, 0, 1), Vector4(16, -84, 216, -16))
 	catch_button = Kit.button(self, "PEGA LADRÃO!", catch_pressed.emit, Kit.RED, 34, "pega")

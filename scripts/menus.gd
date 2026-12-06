@@ -7,10 +7,11 @@ extends RefCounted
 ## não mexe na lógica, e mexer na lógica não quebra o visual.
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Estilo := preload("res://scripts/estilo.gd")
 
 const BOTS := [
 	{"name": "FÁCIL", "flavor": "Tá aprendendo ainda", "ball": 1, "color": Color("13a34a")},
-	{"name": "MÉDIO", "flavor": "Joga toda sexta", "ball": 5, "color": Color("fb8500")},
+	{"name": "MÉDIO", "flavor": "Joga toda sexta", "ball": 9, "color": Color("fb8500")},
 	{"name": "DIFÍCIL", "flavor": "Mora no bar", "ball": 8, "color": Color("ef233c")},
 ]
 
@@ -30,7 +31,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 
 	var cards := Kit.hbox(row, 18)
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	var first := _mode_card(cards, "CLÁSSICO", "Bola 8 contra o bot. Valendo dinheiro ou só pela honra.",
+	var first := _mode_card(cards, "CLÁSSICO", "Sinuca do bar (ou bilhar) contra o bot. Valendo dinheiro ou só pela honra.",
 		"ball8", Kit.FELT, "JOGAR", on.classic, "classico", ["VS BOT", "APOSTAS"])
 	first.set_meta("first", true)
 	_mode_card(cards, "REI DA MESA", "Roguelite: 8 andares, perks e chefes. Chegue ao trono!",
@@ -99,14 +100,29 @@ static func _dock(parent: Control, icon: String, label: String, action: Callable
 
 # ---------- Clássico ----------
 
-## d: pocket, betting (valendo?), can_bet, broke_msg, level, bet, fee, cover[3], prize, cost.
-## on: back, mode(bool), level(int), step(int), ten, play.
+## d: pocket, estilo (Estilo.BOTECO/BILHAR), betting (valendo?), can_bet, broke_msg, level, bet, fee, cover[3], prize, cost.
+## on: back, estilo(int), mode(bool), level(int), step(int), ten, play.
 static func classic(hud, d: Dictionary, on: Dictionary) -> void:
-	var body: VBoxContainer = hud.page("CLÁSSICO • BOLA 8", on.back, d.pocket)
+	var body: VBoxContainer = hud.page("CLÁSSICO • " + Estilo.NOMES[d.estilo], on.back, d.pocket)
 	var row := Kit.hbox(body, 24)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var left := Kit.vbox(row, 14)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	# Seletor do jogo: Sinuca do Bar (padrão) ou bilhar (Bola 8 numerada). Vale também para a
+	# sala do multijogador (quem cria escolhe). O Rei da Mesa é sempre Bola 8.
+	var games := Kit.hbox(left, 10)
+	for e in [Estilo.BOTECO, Estilo.BILHAR]:
+		var on_e: bool = d.estilo == e
+		var b := Kit.button(games, Estilo.NOMES[e], on.estilo.bind(e), Kit.YELLOW if on_e else Color("3a2530"), 24,
+			"estilo_boteco" if e == Estilo.BOTECO else "estilo_bilhar")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rule := "Branca no meio e 4 bolas pra cada. Derrube as 4 dele! A branca tem que bater numa bola dele: " \
+		+ "bateu na sua ou em nenhuma, ele ganha um sopro. Branca na caçapa = perdeu."
+	if d.estilo == Estilo.BILHAR:
+		rule = "Lisas contra listradas, bolas numeradas. Falta = bola na mão em qualquer lugar."
+	var how := Kit.text(left, rule, 18, Kit.LIGHT, true, 6)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Seletor "valendo / livre" (segmentado, o escolhido fica aceso).
 	var seg := Kit.hbox(left, 10)
@@ -419,7 +435,8 @@ static func _volume_row(parent: Control, icon: String, label: String, value: flo
 
 # ---------- Radiola (janela) ----------
 
-## d: has_music, status, song, playing, paused, off, volume. on: back, pause, next, power, volume(v).
+## d: has_music, status, song, playing, paused, off, volume, count (discos), can_import, note.
+## on: back, pause, next, power, volume(v), import, discs.
 static func radiola(hud, d: Dictionary, on: Dictionary) -> void:
 	var box: VBoxContainer = hud.popup("RADIOLA", Kit.WOOD, Kit.WOOD_DARK)
 	hud.set_back(on.back)
@@ -458,8 +475,53 @@ static func radiola(hud, d: Dictionary, on: Dictionary) -> void:
 	for k in [play, nxt, pwr]:
 		k.disabled = not d.has_music
 	play.disabled = not d.has_music or d.off
-	(play if d.has_music else slider).set_meta("first", true)
+
+	# Discos: trazer músicas do aparelho e ver/escolher/tirar as que estão na radiola.
+	var shelf := Kit.hbox(box, 12)
+	var add := Kit.button(shelf, "Pôr disco", on.import, Kit.FELT, 24, "importar")
+	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add.disabled = not d.can_import
+	var list := Kit.button(shelf, "Discos (%d)" % d.count, on.discs, Kit.YELLOW, 24, "discos")
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.disabled = d.count == 0
+	if d.note != "":
+		var note := Kit.text(box, d.note, 20, Kit.INK, true)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 420
+	(play if d.has_music else add).set_meta("first", true)
 	Kit.button(box, "Voltar", on.back, Kit.CREAM, 26)
+
+## Lista dos discos da radiola. Tocar no nome toca a música; "Tirar" só aparece nos importados.
+## d: discs [{label, current, removable}], can_import. on: back, play(i), remove(i), import.
+static func discos(hud, d: Dictionary, on: Dictionary) -> void:
+	var box: VBoxContainer = hud.popup("DISCOS", Kit.WOOD, Kit.WOOD_DARK)
+	hud.set_back(on.back)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(620, 330)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var rows := Kit.vbox(scroll, 8)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in d.discs.size():
+		var disc: Dictionary = d.discs[i]
+		var row := Kit.hbox(rows, 8)
+		var pick := Kit.button(row, ("♪ " if disc.current else "") + disc.label, on.play.bind(i),
+			Kit.YELLOW if disc.current else Kit.CREAM, 22, "disco_%d" % i)
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pick.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		pick.clip_text = true
+		if disc.current:
+			pick.set_meta("first", true)
+		if disc.removable:
+			Kit.button(row, "Tirar", on.remove.bind(i), Kit.RED, 20, "tirar_%d" % i)
+	if not d.discs.any(func(x): return x.current) and not d.discs.is_empty():
+		rows.get_child(0).get_child(0).set_meta("first", true)
+	var keys := Kit.hbox(box, 12)
+	Kit.button(keys, "Voltar", on.back, Kit.CREAM, 26).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var add := Kit.button(keys, "Pôr disco", on.import, Kit.FELT, 26, "importar")
+	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add.disabled = not d.can_import
 
 # ---------- Perks do roguelite (janela) ----------
 

@@ -19,6 +19,7 @@ extends Resource
 @export var ladeira := Vector2.ZERO
 @export_range(0.2, 2.0, 0.05) var atrito := 1.0 ## Multiplica o atrito do pano (0.5 = bola desliza o dobro).
 @export_range(0.3, 1.0, 0.01) var quique := 0.78 ## Quanto a tabela devolve da velocidade (0.78 = normal).
+@export_range(0.1, 1.0, 0.05) var gravidade := 1.0 ## Multiplica a gravidade: a bola pulada voa mais alto e mais longe (Lua).
 @export var dica := "" ## Lembrete no topo da tela ("Mesa torta"). Com vento, o jogo escreve a força sozinho.
 
 @export_group("Armadilhas")

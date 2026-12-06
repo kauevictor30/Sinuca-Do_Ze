@@ -1,0 +1,230 @@
+# Gera o APK (Android) e o AppImage (Linux) e anexa os dois ao release do GitHub.
+#
+# Como disparar:
+#   - Empurrar uma tag de versão:  git tag v1.1 && git push origin v1.1
+#   - Ou manualmente: Actions > Release > Run workflow (com tag: publica no release; sem tag: só gera os arquivos)
+#
+# Assinatura do APK (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64    keystore de release em base64 (base64 -w0 minha.keystore)
+#   ANDROID_KEYSTORE_ALIAS     alias da chave dentro do keystore
+#   ANDROID_KEYSTORE_PASSWORD  senha do keystore
+# Sem esses secrets o APK sai assinado com uma chave descartável: instala, mas não atualiza
+# por cima de uma versão assinada com outra chave (o Android exige a mesma assinatura).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag do release (ex.: v1.1). Vazio = só gera os arquivos, sem publicar.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write  # criar o release e anexar os arquivos
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: '4.7'  # mesma versão de config/features em project.godot
+
+jobs:
+  version:
+    name: Versão
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      name: ${{ steps.v.outputs.name }}
+      code: ${{ steps.v.outputs.code }}
+    steps:
+      - id: v
+        name: Calcular versão a partir da tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; else tag="${INPUT_TAG}"; fi
+          name="${tag#v}"
+          [ -n "$name" ] || name="0.0.${GITHUB_RUN_NUMBER}"
+          # versionCode do Android: tem que crescer a cada versão. v1.2.3 -> 10203.
+          if [[ "$name" =~ ^([0-9]+)(\.([0-9]+))?(\.([0-9]+))? ]]; then
+            code=$(( BASH_REMATCH[1] * 10000 + ${BASH_REMATCH[3]:-0} * 100 + ${BASH_REMATCH[5]:-0} ))
+          else
+            code="${GITHUB_RUN_NUMBER}"
+          fi
+          echo "tag=$tag"   >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Versão $name (versionCode $code), tag '${tag:-nenhuma}'"
+
+  android:
+    name: APK (Android)
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          templates: android_release.apk
+
+      - name: Importar o projeto
+        run: godot --headless --import
+
+      - name: Apontar o SDK Android e o JDK nas configurações do editor
+        run: |
+          set -euo pipefail
+          settings="$HOME/.config/godot/editor_settings-${GODOT_VERSION}.tres"
+          test -f "$settings"
+          set_key() {
+            if grep -q "^$1 = " "$settings"; then
+              sed -i "s|^$1 = .*|$1 = \"$2\"|" "$settings"
+            else
+              echo "$1 = \"$2\"" >> "$settings"
+            fi
+          }
+          set_key export/android/android_sdk_path "$ANDROID_HOME"
+          set_key export/android/java_sdk_path "$JAVA_HOME"
+          grep "^export/android/" "$settings"
+
+      - name: Preparar o keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ks="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$ks"
+            alias="$KEYSTORE_ALIAS"; pass="$KEYSTORE_PASSWORD"
+          else
+            echo "::warning title=APK sem chave oficial::Secrets ANDROID_KEYSTORE_* ausentes. O APK foi assinado com uma chave descartável e não atualiza por cima de versões anteriores."
+            alias="ci"; pass="$(openssl rand -hex 16)"
+            echo "::add-mask::$pass"
+            keytool -genkeypair -v -keystore "$ks" -alias "$alias" -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$pass" -keypass "$pass" -dname "CN=Sinuca do Ze CI" >/dev/null
+          fi
+          # O Godot lê a chave de release destas variáveis de ambiente.
+          {
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$ks"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$alias"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$pass"
+          } >> "$GITHUB_ENV"
+
+      - name: Carimbar a versão no preset
+        env:
+          VERSION_NAME: ${{ needs.version.outputs.name }}
+          VERSION_CODE: ${{ needs.version.outputs.code }}
+        run: |
+          sed -i "s|^version/code=.*|version/code=${VERSION_CODE}|; s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" export_presets.cfg
+          grep -E "^version/(code|name)=" export_presets.cfg
+
+      # As mp3 da radiola não estão no repositório (são de terceiros). Sem elas, a radiola.tres
+      # aponta pra arquivos que não existem: tiramos a pasta do APK, como já faz o "Linux (lojas)".
+      - name: Tirar a radiola do APK
+        run: |
+          set -euo pipefail
+          awk '/^\[preset\.0\]$/ {p=1} /^\[preset\.1\]$/ {p=0}
+               p && /^exclude_filter=/ { sub(/"$/, ", musicas/*\""); }
+               { print }' export_presets.cfg > export_presets.tmp
+          mv export_presets.tmp export_presets.cfg
+          grep -n "^exclude_filter=" export_presets.cfg
+
+      - name: Exportar o APK
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --export-release "Android" build/SinucaDoZe.apk 2>&1 | tee export.log
+          test -s build/SinucaDoZe.apk || { echo "::error::O Godot não gerou o APK (veja o log acima)"; exit 1; }
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs build/SinucaDoZe.apk
+          mv build/SinucaDoZe.apk "build/SinucaDoZe-${{ needs.version.outputs.name }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: build/*.apk
+          if-no-files-found: error
+
+  linux:
+    name: AppImage (Linux)
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          templates: linux_release.x86_64
+
+      - name: Importar o projeto
+        run: godot --headless --import
+
+      # "Linux (lojas)" sai sem a pasta musicas/: as mp3 da radiola são de terceiros e nem estão no repositório.
+      - name: Exportar o executável
+        run: |
+          set -euo pipefail
+          mkdir -p build/lojas
+          godot --headless --export-release "Linux (lojas)" build/lojas/SinucaDoZe.x86_64
+          test -s build/lojas/SinucaDoZe.x86_64 || { echo "::error::O Godot não gerou o executável"; exit 1; }
+
+      - name: Instalar o appimagetool
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+
+      - name: Gerar o AppImage
+        env:
+          APPIMAGETOOL: ${{ runner.temp }}/appimagetool
+          APPIMAGE_EXTRACT_AND_RUN: '1'  # o runner não tem FUSE
+          VERSION: ${{ needs.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          packaging/appimage/build-appimage.sh build/lojas/SinucaDoZe.x86_64 "build/SinucaDoZe-${VERSION}-x86_64.AppImage"
+          # O executável solto também vai pro release: é dele que a receita do Flatpak baixa.
+          cp build/lojas/SinucaDoZe.x86_64 build/SinucaDoZe.x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            build/*.AppImage
+            build/SinucaDoZe.x86_64
+          if-no-files-found: error
+
+  release:
+    name: Publicar no release
+    needs: [version, android, linux]
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Somas SHA-256
+        working-directory: dist
+        run: sha256sum * | tee SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Sinuca do Zé ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*
