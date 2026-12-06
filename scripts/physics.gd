@@ -11,6 +11,10 @@ const RAIL_BOUNCE := 0.78
 const FOLLOW := 0.7   ## Quanto o efeito alto/baixo empurra a branca depois do choque.
 const SIDE_K := 0.5   ## Quanto o efeito lateral desvia a branca na tabela.
 const SIDE_KEEP := 0.5 ## Fração do efeito lateral que sobra depois de cada tabela.
+## Linha da cabeceira (a "linha" do bar): na sinuca de boteco, a bola na mão vai atrás dela (x < HEAD_X).
+const HEAD_X := -HALF_W * 0.5
+## Ponto da preta (centro do triângulo): onde ela volta se cair na saída do boteco.
+const FOOT_SPOT := Vector2(0.55 + 2 * R * 1.75, 0.0)
 
 var balls: Array = []
 var pocket_radius := 0.065
@@ -37,6 +41,7 @@ var _clock := 0.0 ## Tempo de bola rolando: o bicho só anda enquanto a mesa est
 # Registro da tacada atual
 var first_hit := -1
 var potted: Array = []
+var pocket_of := {} ## num -> índice da caçapa (em pockets()) onde a bola caiu nesta tacada.
 var blast_used := false
 # Acontecimentos da tacada (sons e efeitos leem isto). Quem consome limpa a lista.
 var events: Array = []
@@ -68,6 +73,7 @@ func ball(num: int) -> Dictionary:
 func shoot(dir: Vector2, power: float, english := Vector2.ZERO) -> void:
 	first_hit = -1
 	potted = []
+	pocket_of = {}
 	blast_used = false
 	golden_pots = 0
 	spin = english.limit_length(1.0)
@@ -146,6 +152,38 @@ func _pot(b: Dictionary, pocket: Vector2) -> void:
 		events.append({"t": "golden", "pos": pocket})
 	b.vel = Vector2.ZERO
 	potted.append(b.num)
+	pocket_of[b.num] = nearest_pocket(pocket)
+
+## Índice (em pockets()) da caçapa mais perto de um ponto.
+func nearest_pocket(p: Vector2) -> int:
+	var all := pockets()
+	var best := 0
+	for i in all.size():
+		if all[i].distance_to(p) < all[best].distance_to(p):
+			best = i
+	return best
+
+## Caçapa para onde a tacada manda a bola `num` (a mesma conta da mira).
+## É assim que a preta é "cantada": a caçapa da linha amarela no momento da tacada.
+## Se a mira não acerta a bola, vale a caçapa mais perto dela.
+func aimed_pocket(dir: Vector2, english: Vector2, num: int) -> int:
+	var plan := predict(dir, english, 0)
+	var target: PackedVector2Array = plan.target
+	var b := ball(num)
+	if plan.ghost != null and target.size() == 2 and b.pos.distance_to(target[0]) < 0.001:
+		# Rumo da bola atingida: a caçapa mais alinhada com ele (mesmo que a linha passe de leve).
+		var d: Vector2 = (target[1] - target[0]).normalized()
+		var all := pockets()
+		var best := -1
+		var best_score := -INF
+		for i in all.size():
+			var to: Vector2 = all[i] - target[0]
+			var score := d.dot(to.normalized()) - to.length() * 0.05
+			if score > best_score:
+				best_score = score
+				best = i
+		return best
+	return nearest_pocket(b.pos)
 
 func _collide() -> void:
 	for i in balls.size():
@@ -444,8 +482,10 @@ func load_state(s: Dictionary) -> void:
 	friction = s.friction
 
 ## Posição livre mais próxima do ponto desejado (bola na mão / reposição).
-func free_spot(want: Vector2) -> Vector2:
-	var p := Vector2(clampf(want.x, -HALF_W + R, HALF_W - R), clampf(want.y, -HALF_H + R, HALF_H - R))
+## max_x limita até onde ela pode ir (HEAD_X = atrás da linha da cabeceira).
+func free_spot(want: Vector2, max_x := INF) -> Vector2:
+	var right := minf(HALF_W - R, max_x)
+	var p := Vector2(clampf(want.x, -HALF_W + R, right), clampf(want.y, -HALF_H + R, HALF_H - R))
 	for attempt in 200:
 		var ok := true
 		for b in balls:
@@ -459,14 +499,33 @@ func free_spot(want: Vector2) -> Vector2:
 				ok = false
 		if ok:
 			return p
-		p = Vector2(randf_range(-1.0, 1.0), randf_range(-0.45, 0.45))
+		p = Vector2(randf_range(-1.0, minf(1.0, right)), randf_range(-0.45, 0.45))
 	return p
 
-func respot_cue(want: Vector2 = Vector2(-0.65, 0.0)) -> void:
+func respot_cue(want: Vector2 = Vector2(-0.65, 0.0), max_x := INF) -> void:
 	var cue := ball(0)
 	cue.alive = true
 	cue.vel = Vector2.ZERO
-	cue.pos = free_spot(want)
+	cue.pos = free_spot(want, max_x)
+
+## Devolve uma bola encaçapada à mesa, o mais perto possível de `want` (a preta no ponto dela).
+func respot_ball(num: int, want: Vector2 = FOOT_SPOT) -> void:
+	var b := ball(num)
+	b.vel = Vector2.ZERO
+	# Como no bar: se o ponto está ocupado, ela vai para trás dele (rumo ao fundo da mesa).
+	var p := want
+	while p.x < HALF_W - R and not _spot_clear(p, b):
+		p.x += R * 0.5
+	if not _spot_clear(p, b):
+		p = free_spot(want)
+	b.pos = p
+	b.alive = true
+
+func _spot_clear(p: Vector2, me: Dictionary) -> bool:
+	for other in balls:
+		if other.num != me.num and other.alive and other.pos.distance_to(p) < 2.05 * R:
+			return false
+	return true
 
 ## Monta um triângulo com as bolas informadas.
 func rack(numbers: Array) -> void:

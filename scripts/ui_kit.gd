@@ -21,9 +21,8 @@ const PURPLE := Color("6d3a8c")
 const SKY := Color("4f9fc4")
 const GRAY := Color("a8a294")
 const SHADE := Color(0.129, 0.078, 0.059, 0.84) ## INK translúcido: fichas e barras sobre o 3D.
-## Cores das bolas (iguais às da mesa em view.gd): índice = número da bola (lisas 1-8; listradas repetem).
-const BALL := [Color("fffbea"), Color("ffc300"), Color("1b5fe6"), Color("ef233c"), Color("8e2de2"),
-	Color("ff7b00"), Color("13a34a"), Color("9b2226"), Color("161616")]
+## Cores e nomes das bolas: ficam em estilo.gd (sinuca de boteco ou bilhar).
+const Estilo := preload("res://scripts/estilo.gd")
 
 static var _display: Font
 static var _script: Font
@@ -350,7 +349,7 @@ class Icon extends Control:
 		draw_set_transform(size * 0.5, 0.0, Vector2(s, s))
 		match kind:
 			"ball8": _ball(Vector2.ZERO, 40, 8)
-			"ball": _ball(Vector2.ZERO, 40, num)
+			"ball": _ball(Vector2.ZERO, 40, num, true)
 			"crown": _crown(Vector2(0, 6), 1.0)
 			"duo":
 				_ball(Vector2(-16, 8), 30, 9)
@@ -457,10 +456,13 @@ class Icon extends Control:
 	func _rect(r: Rect2, color: Color, line := 5.0) -> void:
 		_poly([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)], color, line)
 
-	## Bola de sinuca: listradas (9-15) têm faixa branca em volta da cor.
-	func _ball(c: Vector2, r: float, n: int) -> void:
-		var striped := n >= 9
-		var color: Color = BALL_C[n - 8 if striped else clampi(n, 0, 8)]
+	## Bola de sinuca. styled = segue o estilo da partida (Estilo.atual): no boteco, lisa vermelha,
+	## amarela ou preta, sem número; no bilhar, listradas (9-15) com faixa branca e número.
+	## Sem styled é o desenho do logo (a 8 numerada), igual nos dois estilos.
+	func _ball(c: Vector2, r: float, n: int, styled := false) -> void:
+		var estilo: int = Estilo.atual if styled else Estilo.BILHAR
+		var striped := Estilo.listrada(n, estilo)
+		var color: Color = Estilo.cor(n, estilo)
 		_disc(c, r, Color("fffbea") if striped else color)
 		if striped:
 			var h := r * 0.55
@@ -473,7 +475,7 @@ class Icon extends Control:
 				var t := lerpf(PI - a, PI + a, i / 12.0)
 				band.append(c + Vector2(cos(t), sin(t)) * r)
 			draw_colored_polygon(band, color)
-		if n > 0:
+		if Estilo.numerada(n, estilo):
 			draw_circle(c + Vector2(-2, -2), r * 0.42, Color("fffbea"), true, -1.0, true)
 			var font := get_theme_default_font()
 			var fs := int(r * 0.62)
@@ -482,8 +484,6 @@ class Icon extends Control:
 			draw_string(font, c + Vector2(-2 - w * 0.5, -2 + fs * 0.36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK_C)
 		draw_circle(c + Vector2(-r * 0.45, -r * 0.5), r * 0.16, Color(1, 1, 1, 0.75), true, -1.0, true)
 
-	const BALL_C := [Color("fffbea"), Color("ffc300"), Color("1b5fe6"), Color("ef233c"), Color("8e2de2"),
-		Color("ff7b00"), Color("13a34a"), Color("9b2226"), Color("161616")]
 
 	func _crown(c: Vector2, k: float) -> void:
 		var pts := [Vector2(-38, 22), Vector2(-42, -22), Vector2(-18, 0), Vector2(0, -32), Vector2(18, 0),

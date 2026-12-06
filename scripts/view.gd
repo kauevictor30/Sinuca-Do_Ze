@@ -11,8 +11,7 @@ const Sfx := preload("res://scripts/sfx.gd")
 const Worlds := preload("res://scripts/worlds.gd")
 const Malhas := preload("res://scripts/malhas.gd")
 const Materiais := preload("res://scripts/materiais.gd")
-const COLORS := [Color("fffbea"), Color("ffc300"), Color("1b5fe6"), Color("ef233c"), Color("8e2de2"),
-	Color("ff7b00"), Color("13a34a"), Color("9b2226"), Color("161616")]
+const Estilo := preload("res://scripts/estilo.gd")
 
 enum Cam { FIRST, OPEN, TOP }
 const CAM_NAMES := ["1ª pessoa", "Aberta", "De cima"]
@@ -30,6 +29,8 @@ var mood := 0        ## 0 clássico, 1 roguelite, 2 chefe.
 var bar: Bar
 var _balls := {}
 var _pockets: Array = []
+var _head_line: MeshInstance3D ## Linha da cabeceira: aparece com a bola na mão do boteco.
+var _called := -1 ## Caçapa cantada para a preta (fica acesa); -1 = nenhuma.
 var _extras: Array = []
 var _trail: CPUParticles3D
 var _lines: Array[MeshInstance3D] = [] ## Segmentos da projeção da mira.
@@ -277,6 +278,13 @@ func _build_table() -> void:
 		disc.position = Vector3(p.x, 0.003, p.y)
 		add_child(disc)
 		_pockets.append(disc)
+	# Linha da cabeceira, riscada de giz no pano (só aparece com a bola na mão atrás dela).
+	_head_line = _flat_line(Color(1, 1, 1, 0.55), 0.006)
+	(_head_line.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_head_line.scale.x = h
+	_head_line.rotation.y = PI * 0.5
+	_head_line.position = Vector3(Table.HEAD_X, 0.002, 0)
+	_head_line.visible = false
 
 func _flat(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -378,7 +386,27 @@ static func _along(axis: Vector3) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 static func ball_color(num: int) -> Color:
-	return COLORS[num - 8 if num > 8 else num]
+	return Estilo.cor(num)
+
+## Bola na mão atrás da linha (boteco): mostra a linha da cabeceira no pano.
+func show_kitchen(on: bool) -> void:
+	if _head_line:
+		_head_line.visible = on
+
+## Acende a caçapa cantada para a preta (-1 apaga). As outras voltam ao normal.
+func mark_call(index: int) -> void:
+	_called = index
+	_paint_pockets()
+
+func _paint_pockets() -> void:
+	var golden: int = _table.golden if _table else -1
+	for i in _pockets.size():
+		var c := Color("0a0608")
+		if i == golden:
+			c = Color("ffd60a")
+		if i == _called:
+			c = Color("f4f1de") # caçapa cantada: aro claro, dá para ver de longe
+		(_pockets[i].material_override as StandardMaterial3D).albedo_color = c
 
 func build_balls(table: Table) -> void:
 	_table = table
@@ -396,9 +424,9 @@ func build_balls(table: Table) -> void:
 	var fancy := mood > 0
 	for b in table.balls:
 		var num: int = b.num
-		var striped := num > 8
+		var striped := Estilo.listrada(num)
 		var color := ball_color(num)
-		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(COLORS[0] if striped else color), Vector3.ZERO)
+		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(Estilo.BRANCA if striped else color), Vector3.ZERO)
 		# Contorno fino de desenho: separa a bola do pano em tela pequena (e casa com os bonecos).
 		node.material_override.next_pass = Toon.outline(0.0022)
 		if striped:
@@ -412,7 +440,7 @@ func build_balls(table: Table) -> void:
 			ring.mesh = band
 			ring.material_override = Materiais.bola(color)
 			node.add_child(ring)
-		if num > 0:
+		if Estilo.numerada(num):
 			var label := Label3D.new()
 			label.text = str(num)
 			label.font_size = 48
@@ -437,8 +465,8 @@ func build_balls(table: Table) -> void:
 		for p in table.pockets():
 			_extras.append(fx.swirl(Vector3(p.x, 0.01, p.y), Color("4cc9f0")))
 	# Caçapa Coringa: a dourada brilha (as outras voltam ao preto).
-	for i in _pockets.size():
-		(_pockets[i].material_override as StandardMaterial3D).albedo_color = Color("ffd60a") if i == table.golden else Color("0a0608")
+	_called = -1
+	_paint_pockets()
 	if fx and table.golden >= 0:
 		var gp: Vector2 = table.pockets()[table.golden]
 		_extras.append(fx.swirl(Vector3(gp.x, 0.01, gp.y), Color("ffd60a")))
