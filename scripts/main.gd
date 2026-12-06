@@ -1320,6 +1320,11 @@ func _caught() -> void:
 # Assim os dois veem a mesma partida mesmo que um celular arredonde contas diferente do outro.
 
 func show_multiplayer() -> void:
+	if OS.has_feature("web"):
+		# O navegador não deixa abrir porta UDP nem achar salas na Wi-Fi (é o que o net.gd usa).
+		_menu("MULTIJOGADOR\nNo navegador não dá pra jogar online.\nBaixe o app para desafiar um amigo.",
+			[["Voltar", show_title]])
+		return
 	_leave_online()
 	_menu_mode()
 	Menus.multiplayer_page(hud, _pocket(), {
