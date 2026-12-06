@@ -19,6 +19,7 @@ const Menus := preload("res://scripts/menus.gd")
 const Cheat := preload("res://scripts/trapaca.gd")
 const Manhas := preload("res://scripts/manhas.gd")
 const Estilo := preload("res://scripts/estilo.gd")
+const Discoteca := preload("res://scripts/discoteca.gd")
 ## O adversário do clássico: um boneco de madeira (é ele quem vigia a trapaça).
 const DUMMY := preload("res://cenas/personagens/boneco.tscn")
 const BOT_NAMES := ["fácil", "médio", "difícil"]
@@ -41,6 +42,8 @@ var _bet_choice := 10
 var _betting := true ## Clássico: valendo dinheiro (true) ou modo livre.
 var _skin_sel := "" ## Taco selecionado na loja ("" = o equipado).
 var _skin_note := "" ## Aviso da loja (comprou, falta dinheiro...).
+var _music_picker: FileDialog ## Seletor de músicas (o do sistema quando existe; senão o do Godot).
+var _music_back := Callable() ## Para onde a radiola volta depois de importar.
 var _wobble := 0.0
 var pad: Pad
 var _pad_peak := 0.0 ## Força máxima do R2 nesta puxada (soltar taca com ela).
@@ -313,8 +316,8 @@ func show_run() -> void:
 		"shop": show_shop.bind(show_run),
 	})
 
-## Radiola (janela). back = para onde voltar (bar ou tela inicial).
-func show_radiola(back := Callable()) -> void:
+## Radiola (janela). back = para onde voltar (bar ou tela inicial). note = aviso no rodapé (importação).
+func show_radiola(back := Callable(), note := "") -> void:
 	if not back.is_valid():
 		back = show_menu
 	_menu_mode()
@@ -327,18 +330,88 @@ func show_radiola(back := Callable()) -> void:
 	Menus.radiola(hud, {
 		"has_music": lobby.has_music(),
 		"status": status,
-		"song": lobby.song_name() if lobby.has_music() else "Sem disco na radiola",
+		"song": lobby.song_name() if lobby.has_music() else "Ponha um disco!",
 		"playing": lobby.has_music() and not lobby.is_off() and not lobby.is_paused(),
 		"paused": lobby.is_paused(),
 		"off": lobby.is_off(),
 		"volume": lobby.volume,
+		"count": lobby.discos.size(),
+		"can_import": lobby.can_import(),
+		"note": note,
 	}, {
 		"back": back,
 		"pause": redo.bind(lobby.music_pause),
 		"next": redo.bind(lobby.music_next),
 		"power": redo.bind(lobby.music_power),
 		"volume": _set_volume.bind("music"),
+		"import": _pick_music.bind(func(n: String): show_radiola(back, n)),
+		"discs": show_discos.bind(back),
 	})
+
+## Lista de discos. back = para onde a radiola volta (a lista sempre volta pra radiola).
+func show_discos(back: Callable) -> void:
+	var discs := []
+	for i in lobby.discos.size():
+		discs.append({
+			"label": lobby.discos.label(i),
+			"current": lobby.has_music() and i == lobby.track_index() and not lobby.is_off(),
+			"removable": lobby.discos.is_imported(i),
+		})
+	if discs.is_empty():
+		show_radiola(back)
+		return
+	Menus.discos(hud, {"discs": discs, "can_import": lobby.can_import()}, {
+		"back": show_radiola.bind(back),
+		"play": func(i: int):
+			lobby.play_index(i)
+			show_discos(back),
+		"remove": func(i: int):
+			hud.dialog("TIRAR DISCO?\n%s\n\nO arquivo original continua no aparelho." % lobby.discos.label(i), [
+				["Tirar", func():
+					lobby.remove_music(i)
+					show_discos(back), Kit.RED],
+				["Voltar", show_discos.bind(back)],
+			]),
+		"import": _pick_music.bind(func(_n: String): show_discos(back)), # a lista não tem rodapé
+	})
+
+## Abre o seletor de arquivos. Ao escolher, importa e chama after(note) com o resumo.
+## (Lambda e não bind: o bind põe os argumentos dele depois do note, trocando a ordem.)
+## Com use_native_dialog o Godot usa o seletor do sistema (Android, portal do Linux/Flatpak/Snap)
+## e, onde não existe, cai no FileDialog dele mesmo.
+func _pick_music(after: Callable) -> void:
+	if _music_picker == null:
+		_music_picker = FileDialog.new()
+		_music_picker.title = "Escolha as músicas"
+		_music_picker.file_mode = FileDialog.FILE_MODE_OPEN_FILES
+		_music_picker.access = FileDialog.ACCESS_FILESYSTEM
+		_music_picker.use_native_dialog = true
+		_music_picker.filters = PackedStringArray(Discoteca.FILTERS)
+		_music_picker.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_MUSIC)
+		_music_picker.files_selected.connect(_on_music_picked)
+		add_child(_music_picker)
+	_music_back = after
+	_music_picker.popup_file_dialog()
+
+func _on_music_picked(paths: PackedStringArray) -> void:
+	var note := _import_note(lobby.import_music(paths))
+	if _music_back.is_valid():
+		_music_back.call(note)
+
+## Resumo da importação pro rodapé da radiola.
+static func _import_note(r: Dictionary) -> String:
+	var parts := []
+	if r.added > 0:
+		parts.append("%d música%s na radiola!" % [r.added, "" if r.added == 1 else "s"])
+	if r.repeated > 0:
+		parts.append("%d já estava%s aqui." % [r.repeated, "" if r.repeated == 1 else "m"])
+	var bad: Array = r.invalid
+	if not bad.is_empty():
+		var names := ", ".join(bad.slice(0, 2))
+		if bad.size() > 2:
+			names += " e mais %d" % (bad.size() - 2)
+		parts.append("Não deu pra tocar: %s (use MP3, OGG ou WAV)." % names)
+	return " ".join(parts)
 
 ## Só troca a tela (não mexe no estado), então serve tanto no menu quanto na pausa.
 func show_options(back: Callable) -> void:

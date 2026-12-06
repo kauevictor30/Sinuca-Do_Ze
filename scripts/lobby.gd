@@ -9,6 +9,7 @@ signal picked(id: String) ## "mesa", "radiola" ou "ze": o main abre a janela cer
 const View := preload("res://scripts/view.gd")
 const Toon := preload("res://scripts/toon.gd")
 const Economy := preload("res://scripts/economy.gd")
+const Discoteca := preload("res://scripts/discoteca.gd")
 const SIPS := 3
 const TARGETS := {
 	"mesa": {"prompt": "Jogar sinuca", "radius": 1.3},
@@ -30,7 +31,7 @@ var active := false:
 var _eye: Vector3
 var _bottle_home: Vector3
 var _radiola: Vector3
-var _tracks: Array[AudioStream] = []
+var discos := Discoteca.new() ## As músicas da radiola (as do jogo e as importadas).
 var _track := 0
 var _music_off := false
 var volume := 0.8 ## 0 a 1; vai no bus "Musica" (a distância da radiola é o nó 3D que calcula).
@@ -55,10 +56,12 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_build_hud()
-	_load_tracks()
-	if not _tracks.is_empty():
-		music.finished.connect(music_next)
-		_apply_volume()
+	if music == null:
+		return
+	discos.load_all(PLAYLIST)
+	music.finished.connect(music_next)
+	_apply_volume()
+	if has_music():
 		_play_track()
 
 # ---------- Olhar e mira ----------
@@ -89,8 +92,6 @@ func _target_on(forward: Vector3) -> String:
 	var best := ""
 	var best_miss := 1.0
 	for id in TARGETS:
-		if id == "radiola" and _tracks.is_empty():
-			continue
 		var rel := _target_pos(id) - _eye
 		var along := rel.dot(forward)
 		if along <= 0.0:
@@ -230,55 +231,89 @@ func _after_sip() -> void:
 
 # ---------- Radiola (músicas da playlist do nó de áudio) ----------
 
-## A playlist não tem "pular faixa", então lemos as faixas dela e tocamos uma de cada vez.
-const PLAYLIST := "res://musicas/radiola.tres" ## Fica fora da cena: a versão das lojas sai sem a pasta musicas/.
-
-func _load_tracks() -> void:
-	if music == null:
-		return
-	if music.stream == null and ResourceLoader.exists(PLAYLIST):
-		music.stream = load(PLAYLIST)
-	if music.stream == null:
-		return # sem disco: a radiola vira só decoração
-	if music.stream is AudioStreamPlaylist:
-		var playlist: AudioStreamPlaylist = music.stream
-		for i in playlist.stream_count:
-			var s := playlist.get_list_stream(i)
-			if s:
-				_tracks.append(s)
-	else:
-		_tracks.append(music.stream)
+## A playlist do jogo fica fora da cena: a versão das lojas sai sem a pasta musicas/.
+const PLAYLIST := "res://musicas/radiola.tres"
 
 func has_music() -> bool:
-	return not _tracks.is_empty()
+	return music != null and not discos.is_empty()
 
+## Sem o player na cena não há onde tocar: nem adianta importar.
+func can_import() -> bool:
+	return music != null
+
+func track_index() -> int:
+	return _track
+
+## Toca a faixa atual. Arquivo estragado (apagado ou corrompido por fora) é pulado;
+## se nenhum tocar, a radiola desliga em vez de ficar tentando em loop.
 func _play_track() -> void:
-	music.stream = _tracks[_track]
-	music.stream_paused = false
-	music.play()
+	for _try in discos.size():
+		var s := discos.stream(_track)
+		if s:
+			music.stream = s
+			music.stream_paused = false
+			music.play()
+			_sync_radiola()
+			return
+		_track = (_track + 1) % discos.size()
+	_music_off = true
+	music.stop()
 	_sync_radiola()
 
 func music_next() -> void:
-	if _tracks.is_empty():
+	if not has_music():
 		return
-	_track = (_track + 1) % _tracks.size()
+	_track = (_track + 1) % discos.size()
+	_music_off = false
+	_play_track()
+
+## Toca um disco escolhido na lista.
+func play_index(i: int) -> void:
+	if i < 0 or i >= discos.size():
+		return
+	_track = i
 	_music_off = false
 	_play_track()
 
 func music_pause() -> void:
-	if _tracks.is_empty() or _music_off:
+	if not has_music() or _music_off:
 		return
 	music.stream_paused = not music.stream_paused
 	_sync_radiola()
 
 func music_power() -> void:
-	if _tracks.is_empty():
+	if not has_music():
 		return
 	_music_off = not _music_off
 	if _music_off:
 		music.stop()
 		_sync_radiola()
 	else:
+		_play_track()
+
+## Importa os arquivos escolhidos e já toca o primeiro disco novo. Devolve o relatório da Discoteca.
+func import_music(paths: PackedStringArray) -> Dictionary:
+	var report := discos.import_files(paths)
+	if report.first >= 0:
+		play_index(report.first)
+	return report
+
+## Tira um disco importado. Se era o que tocava, passa pro próximo (ou cala, se acabou o disco).
+func remove_music(i: int) -> void:
+	if not discos.is_imported(i):
+		return
+	var was_current := i == _track
+	discos.remove(i)
+	if i < _track:
+		_track -= 1
+	if not has_music():
+		_track = 0
+		music.stop()
+		music.stream = null
+		_sync_radiola()
+		return
+	_track = _track % discos.size()
+	if was_current and not _music_off:
 		_play_track()
 
 func music_volume(step: float) -> void:
@@ -306,17 +341,15 @@ func is_off() -> bool:
 	return _music_off
 
 func music_status() -> String:
-	if _tracks.is_empty():
+	if not has_music():
 		return "Sem disco na radiola"
 	if _music_off:
 		return "Desligada"
 	return ("Pausada: " if music.stream_paused else "Tocando: ") + song_name()
 
-## Nome da faixa atual (o nome do arquivo, sem extensão); "" sem disco.
+## Nome da faixa atual ("Artista - Título" ou o nome do arquivo); "" sem disco.
 func song_name() -> String:
-	if _tracks.is_empty():
-		return ""
-	return _tracks[_track].resource_path.get_file().get_basename()
+	return discos.label(_track)
 
 func _sync_radiola() -> void:
 	view.bar.music_on = not _music_off and not music.stream_paused

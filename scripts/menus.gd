@@ -435,7 +435,8 @@ static func _volume_row(parent: Control, icon: String, label: String, value: flo
 
 # ---------- Radiola (janela) ----------
 
-## d: has_music, status, song, playing, paused, off, volume. on: back, pause, next, power, volume(v).
+## d: has_music, status, song, playing, paused, off, volume, count (discos), can_import, note.
+## on: back, pause, next, power, volume(v), import, discs.
 static func radiola(hud, d: Dictionary, on: Dictionary) -> void:
 	var box: VBoxContainer = hud.popup("RADIOLA", Kit.WOOD, Kit.WOOD_DARK)
 	hud.set_back(on.back)
@@ -474,8 +475,53 @@ static func radiola(hud, d: Dictionary, on: Dictionary) -> void:
 	for k in [play, nxt, pwr]:
 		k.disabled = not d.has_music
 	play.disabled = not d.has_music or d.off
-	(play if d.has_music else slider).set_meta("first", true)
+
+	# Discos: trazer músicas do aparelho e ver/escolher/tirar as que estão na radiola.
+	var shelf := Kit.hbox(box, 12)
+	var add := Kit.button(shelf, "Pôr disco", on.import, Kit.FELT, 24, "importar")
+	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add.disabled = not d.can_import
+	var list := Kit.button(shelf, "Discos (%d)" % d.count, on.discs, Kit.YELLOW, 24, "discos")
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.disabled = d.count == 0
+	if d.note != "":
+		var note := Kit.text(box, d.note, 20, Kit.INK, true)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 420
+	(play if d.has_music else add).set_meta("first", true)
 	Kit.button(box, "Voltar", on.back, Kit.CREAM, 26)
+
+## Lista dos discos da radiola. Tocar no nome toca a música; "Tirar" só aparece nos importados.
+## d: discs [{label, current, removable}], can_import. on: back, play(i), remove(i), import.
+static func discos(hud, d: Dictionary, on: Dictionary) -> void:
+	var box: VBoxContainer = hud.popup("DISCOS", Kit.WOOD, Kit.WOOD_DARK)
+	hud.set_back(on.back)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(620, 330)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var rows := Kit.vbox(scroll, 8)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in d.discs.size():
+		var disc: Dictionary = d.discs[i]
+		var row := Kit.hbox(rows, 8)
+		var pick := Kit.button(row, ("♪ " if disc.current else "") + disc.label, on.play.bind(i),
+			Kit.YELLOW if disc.current else Kit.CREAM, 22, "disco_%d" % i)
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pick.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		pick.clip_text = true
+		if disc.current:
+			pick.set_meta("first", true)
+		if disc.removable:
+			Kit.button(row, "Tirar", on.remove.bind(i), Kit.RED, 20, "tirar_%d" % i)
+	if not d.discs.any(func(x): return x.current) and not d.discs.is_empty():
+		rows.get_child(0).get_child(0).set_meta("first", true)
+	var keys := Kit.hbox(box, 12)
+	Kit.button(keys, "Voltar", on.back, Kit.CREAM, 26).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var add := Kit.button(keys, "Pôr disco", on.import, Kit.FELT, 26, "importar")
+	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add.disabled = not d.can_import
 
 # ---------- Perks do roguelite (janela) ----------
 

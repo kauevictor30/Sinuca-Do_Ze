@@ -14,6 +14,28 @@ Sinuca 3D para Android feita em Godot 4.4.
 4. Projeto > Exportar > Adicionar > Android. Defina o nome do pacote.
 5. Exportar Projeto (com "Exportar com Depuração" marcado) e instale o `.apk` no celular.
 
+## Releases automáticos (APK + AppImage)
+O workflow `.github/workflows/release.yml` gera o **APK** (Android) e o **AppImage** (Linux) e anexa os dois
+ao release do GitHub, junto do executável Linux solto (usado pelo Flatpak) e um `SHA256SUMS.txt`.
+
+- **Publicar uma versão:** `git tag v1.1 && git push origin v1.1`. O `versionCode` do Android sai da tag (`v1.2.3` → `10203`).
+- **Só testar o build:** Actions > Release > Run workflow, com a tag vazia (os arquivos ficam nos artefatos da execução).
+- **Assinatura do APK:** cadastre em Settings > Secrets and variables > Actions o mesmo keystore usado no editor:
+  `ANDROID_KEYSTORE_BASE64` (`base64 -w0 minha.keystore`), `ANDROID_KEYSTORE_ALIAS` e `ANDROID_KEYSTORE_PASSWORD`.
+  Sem eles o APK sai com uma chave descartável: instala, mas não atualiza por cima de uma versão anterior.
+- As músicas da radiola não estão no repositório, então os builds do CI saem sem elas (o jogador põe as dele, veja abaixo).
+- AppImage na mão: `packaging/appimage/build-appimage.sh build/lojas/SinucaDoZe.x86_64 build/SinucaDoZe-x86_64.AppImage`
+  (precisa do [appimagetool](https://github.com/AppImage/appimagetool/releases)).
+
+## Radiola: músicas do jogador
+Na radiola (no bar ou no dock da tela inicial), **Pôr disco** abre o seletor de arquivos do aparelho e
+importa músicas **MP3, OGG (Vorbis) ou WAV**. Dá pra escolher várias de uma vez. **Discos** lista tudo:
+tocar no nome toca a música e **Tirar** remove.
+- O arquivo é copiado para `user://musicas/`, então continua tocando mesmo que o original seja apagado ou movido.
+- Título e artista vêm das etiquetas do arquivo (ID3 no MP3); sem etiqueta, vale o nome do arquivo.
+- A mesma música importada duas vezes não duplica (o arquivo é identificado pelo conteúdo).
+- Spotify e YouTube Music não entram: nenhum dos dois deixa um jogo tocar o áudio deles.
+
 ## Como jogar
 Arraste na mesa para mirar, use `<` e `>` para ajuste fino, escolha a força e toque em TACADA.
 
@@ -75,6 +97,7 @@ O Rei da Mesa é montado em cima da Bola 8 e roda sempre no bilhar.
 | `main.gd` | Estados, modos (clássico, roguelite, rede), menus, pausa e entrada |
 | `hud.gd` | Interface: status, controles da partida e as duas camadas de menu (tela cheia `page()` e janela `popup()`/`dialog()`) |
 | `placar.gd` | Placar no topo da partida: duelo (cartão de cada jogador, bolas do grupo, placar, de quem é a vez) ou desafio (mundo, vidas, tacadas, bolas) + perks |
+| `discoteca.gd` | Músicas da radiola: importa (valida o formato pelos bytes, lê título/artista), salva a lista e entrega a faixa pra tocar. Sem tela e sem player |
 | `menus.gd` | Telas: tela inicial (modos + dock), Clássico, Rei da Mesa, Multijogador, Oficina, Loja de tacos, Opções, Radiola e perks. Só layout: recebe dados e ações do `main.gd` |
 | `ui_kit.gd` | Kit visual: cores, fonte de letreiro, botões, cartões, fichas e ícones desenhados em código |
 | `widgets.gd` | Controles de toque: barra de força (puxar e soltar), bola de efeito, roda de ajuste fino |

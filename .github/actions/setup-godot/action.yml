@@ -1,0 +1,56 @@
+# Instala o Godot (headless) e só os modelos de exportação que o job pede.
+# O pacote oficial de modelos tem ~1,3 GB com todas as plataformas; extrair só o necessário
+# deixa o cache pequeno e os próximos builds rápidos.
+name: Setup Godot
+description: Baixa o Godot e os modelos de exportação escolhidos, com cache.
+
+inputs:
+  version:
+    description: 'Versão do Godot (ex.: 4.7 ou 4.7.1)'
+    required: true
+  templates:
+    description: 'Arquivos de dentro de templates/ para extrair, separados por espaço'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Cache do Godot
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/godot-bin
+          ~/.local/share/godot/export_templates
+        key: godot-${{ inputs.version }}-${{ runner.os }}-${{ hashFiles('.github/actions/setup-godot/action.yml') }}-${{ inputs.templates }}
+
+    - name: Baixar Godot e modelos
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        TEMPLATES: ${{ inputs.templates }}
+      run: |
+        set -euo pipefail
+        base="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
+        tmp="$(mktemp -d)"
+
+        curl -fsSL --retry 3 -o "$tmp/godot.zip" "$base/Godot_v${VERSION}-stable_linux.x86_64.zip"
+        mkdir -p ~/godot-bin
+        unzip -q "$tmp/godot.zip" -d ~/godot-bin
+        mv ~/godot-bin/Godot_v${VERSION}-stable_linux.x86_64 ~/godot-bin/godot
+        chmod +x ~/godot-bin/godot
+
+        curl -fsSL --retry 3 -o "$tmp/templates.tpz" "$base/Godot_v${VERSION}-stable_export_templates.tpz"
+        dest=~/.local/share/godot/export_templates/${VERSION}.stable
+        mkdir -p "$dest"
+        files="templates/version.txt"
+        for f in $TEMPLATES; do files="$files templates/$f"; done
+        unzip -q -j "$tmp/templates.tpz" $files -d "$dest"
+        rm -rf "$tmp"
+
+    - name: Pôr o Godot no PATH
+      shell: bash
+      run: |
+        echo "$HOME/godot-bin" >> "$GITHUB_PATH"
+        ~/godot-bin/godot --version
