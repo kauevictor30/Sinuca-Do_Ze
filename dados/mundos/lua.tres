@@ -18,5 +18,6 @@ icone = "moon"
 cena = ExtResource("1_8hj3g")
 atrito = 0.5
 quique = 0.92
+gravidade = 0.4
 dica = "Gravidade baixa"
 armadilhas = Array[ExtResource("arm_script")]([ExtResource("arm_pedra"), ExtResource("arm_cratera")])

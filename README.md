@@ -66,6 +66,34 @@ Arraste na mesa para mirar, use `<` e `>` para ajuste fino, escolha a força e t
 
 Em **1ª pessoa**, arraste para os lados para girar a mira; o botão "Câm" alterna as câmeras.
 
+## Física das bolas
+A `physics.gd` simula a bola como uma esfera maciça de verdade: além de posição e velocidade no pano,
+cada bola tem **altura** (ela pode pular) e **rotação 3D** (o vetor ω). Nenhum efeito é uma regra
+inventada: todos saem da rotação e do atrito, como numa mesa real.
+
+**Na bolinha de efeito** (toque nela para abrir) você escolhe onde a sola bate e a **inclinação do taco**
+(arraste o taco desenhado de lado; no controle, analógico direito):
+
+| Onde bate / como | O que acontece | Por quê |
+|---|---|---|
+| Centro, de perto | A branca **para** no lugar do choque | Chega escorregando sem girar e entrega toda a velocidade |
+| Em cima | A branca **segue** a bola e vai junto (pode empurrá-la de novo) | Gira para a frente; depois do choque o atrito com o pano a puxa para a frente |
+| Embaixo | A branca **volta** | Gira para trás; o atrito inverte o movimento |
+| Bem embaixo (faixa **PULO**) | A sola **cava** a bola e ela **pula** | Passou do limite do giz: o empurrão vira para cima |
+| Lados | Muda o ângulo na **tabela** e "joga" um pouco a bola acertada | Gira em pé; o atrito com a tabela/bola puxa para o lado |
+| Taco **inclinado** (~30–50°) | A branca **pula** por cima de uma bola no caminho | Prensada contra a ardósia, ela quica |
+| Taco **em pé** + lado | **Massé**: a branca faz **curva** para contornar uma bola | O eixo de rotação deitado faz o atrito do pano curvar o caminho |
+
+A **linha da mira** é a própria física rodando numa cópia da branca: ela mostra a curva do massé, o arco
+do pulo (a linha sobe), o rumo real da bola acertada (com o "throw") e o caminho da branca depois do choque.
+O bot usa a mesma previsão para compensar o throw nos cortes.
+
+Valores (constantes no topo de `physics.gd`): atrito do pano escorregando 0,2; tabela 0,14; giz 0,6
+(limite de ~0,5 raio fora do centro sem escorregar); bola-bola ~0,01–0,12 (cai com a velocidade);
+quique bola-bola 0,95, ardósia 0,5; bico da tabela 0,4 raio acima do centro. Cada mundo do roguelite pode
+mudar a **gravidade** (`MundoDados.gravidade`): na Lua a bola pulada voa mais alto e mais longe.
+Na rede, o snapshot leva altura e rotação de cada bola (9 números por bola).
+
 ## Guia do level designer
 Tudo que é cenário, andar, mundo, perk e personagem se edita no editor do Godot, sem programar.
 

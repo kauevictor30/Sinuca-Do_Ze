@@ -57,6 +57,7 @@ var level := 1
 var aim := Vector2.RIGHT
 var power := 0.0 ## Força enquanto o taco está sendo puxado (0 = solto).
 var english := Vector2.ZERO ## Efeito escolhido na bolinha branca.
+var elevation := 0.0 ## Inclinação do taco (radianos): pulo e massé.
 var targets: Array = []
 var match_id := 0
 var paused := false
@@ -118,6 +119,9 @@ func _ready() -> void:
 		_refresh_aim())
 	hud.spin_changed.connect(func(s):
 		english = s
+		_refresh_aim())
+	hud.tilt_changed.connect(func(e):
+		elevation = e
 		_refresh_aim())
 	hud.fine.connect(_nudge)
 	hud.pause_pressed.connect(show_pause)
@@ -527,6 +531,7 @@ func _next_turn() -> void:
 	hud.show_match(true)
 	view.orbit = false
 	english = Vector2.ZERO
+	elevation = 0.0
 	hud.spin_pad.reset()
 	power = 0.0
 	if mode == Mode.NET and multiplayer.is_server():
@@ -753,7 +758,7 @@ func _shoot(strength: float) -> void:
 		var shaky := _aim_now().rotated(randfn(0.0, 0.07 * wallet.impairment()))
 		_last_power = strength
 		wallet.sober(0.25)
-		_fire(shaky, strength, english)
+		_fire(shaky, strength, english, elevation)
 
 ## Mira com o balanço da bebedeira (é ela que aparece na tela e que vale na tacada).
 func _aim_now() -> Vector2:
@@ -799,6 +804,7 @@ func _pad_aim(delta: float) -> void:
 	var left := pad.stick()
 	if hud.spin_pad.big:
 		hud.spin_pad.move_by(left * delta * 1.6)
+		hud.spin_pad.tilt_by(-pad.fine().y * delta * 1.2) # analógico direito: levanta o taco
 		return
 	if state == State.PLACE:
 		if left != Vector2.ZERO:
@@ -874,11 +880,11 @@ func _pad_buttons(event: InputEvent) -> bool:
 		return false
 	return true
 
-func _fire(dir: Vector2, strength: float, spin: Vector2) -> void:
+func _fire(dir: Vector2, strength: float, spin: Vector2, tilt := 0.0) -> void:
 	hud.show_aim_controls(false)
 	if mode == Mode.NET and not multiplayer.is_server():
 		# O convidado só pede a tacada; quem simula é o anfitrião.
-		_net_shot.rpc_id(1, dir, strength, spin, table.ball(0).pos)
+		_net_shot.rpc_id(1, dir, strength, spin, table.ball(0).pos, tilt)
 		state = State.WAIT
 		view.strike()
 		return
@@ -894,7 +900,7 @@ func _fire(dir: Vector2, strength: float, spin: Vector2) -> void:
 		await get_tree().create_timer(delay).timeout
 		if current != match_id:
 			return
-	table.shoot(dir, strength, spin)
+	table.shoot(dir, strength, spin, tilt)
 	state = State.ROLLING
 
 func _physics_process(delta: float) -> void:
@@ -1275,17 +1281,18 @@ func _net_turn(table_state: Dictionary, rules_state: Array) -> void:
 		_next_turn()
 
 @rpc("any_peer", "call_remote", "reliable")
-func _net_shot(dir: Vector2, strength: float, spin: Vector2, cue_pos: Vector2) -> void:
+func _net_shot(dir: Vector2, strength: float, spin: Vector2, cue_pos: Vector2, tilt: float) -> void:
 	# Quem manda é o convidado: só aceita na vez dele e com valores dentro do possível.
 	if not multiplayer.is_server() or mode != Mode.NET or state != State.WAIT or rules.turn == me:
 		return
-	if not (dir.is_finite() and spin.is_finite() and cue_pos.is_finite() and is_finite(strength)):
+	if not (dir.is_finite() and spin.is_finite() and cue_pos.is_finite() and is_finite(strength) and is_finite(tilt)):
 		return
 	if rules.ball_in_hand:
 		table.respot_cue(cue_pos)
 		rules.ball_in_hand = false
-	view.show_aim(table, dir.normalized(), clampf(strength, 0.0, 1.0), 0)
-	_fire(dir.normalized(), clampf(strength, 0.05, 1.0), spin.limit_length(1.0))
+	tilt = clampf(tilt, 0.0, Table.MAX_ELEVATION)
+	view.show_aim(table, dir.normalized(), clampf(strength, 0.0, 1.0), 0, spin.limit_length(1.0), tilt)
+	_fire(dir.normalized(), clampf(strength, 0.05, 1.0), spin.limit_length(1.0), tilt)
 
 @rpc("authority", "call_remote", "reliable")
 func _net_strike(dir: Vector2) -> void:
@@ -1365,7 +1372,7 @@ func _refresh_aim() -> void:
 	var sight := run.perk("mira") if mode == Mode.RUN else 1
 	if wallet.impairment() > 0.5:
 		sight = 0 # muito bêbado: a projeção fica curtinha
-	view.show_aim(table, _aim_now(), power, sight, english)
+	view.show_aim(table, _aim_now(), power, sight, english, elevation)
 	if mode == Mode.NET and Time.get_ticks_msec() - _aim_sent > 50: # ~20 vezes por segundo basta
 		_aim_sent = Time.get_ticks_msec()
 		_net_aim.rpc(_aim_now(), power)

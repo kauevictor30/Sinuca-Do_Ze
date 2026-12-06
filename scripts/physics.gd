@@ -1,16 +1,38 @@
 @tool
 extends RefCounted
-## Física pura da mesa (plano 2D). Não conhece nada de tela: o 3D só desenha o resultado.
+## Física pura da mesa. Não conhece nada de tela: o 3D só desenha o resultado.
+##
+## Cada bola tem posição e velocidade no plano do pano (Vector2), altura acima do pano (h, vh: a
+## bola pode pular) e a ROTAÇÃO DE VERDADE, um vetor ω em 3D (w). Todo efeito sai dessa rotação
+## e do atrito, como numa mesa de verdade, sem regra inventada para cada caso:
+##  - taco em cima da bola: ela roda para a frente e "segue" depois do choque;
+##  - taco embaixo: roda para trás e "volta"; bem embaixo a sola cava a bola e ela pula;
+##  - taco no lado: gira em pé (efeito lateral), muda o ângulo na tabela e "joga" a bola acertada;
+##  - taco inclinado: empurra a bola contra a ardósia e ela quica (pulo); inclinado e de lado, faz
+##    curva (massé) para contornar uma bola no caminho.
+##
+## Eixos: o plano (x, y) do pano é o (x, z) do Godot, e "para cima" é o +Y do Godot. Assim w e os
+## pontos de contato usam a mesma convenção do 3D, e o view.gd gira a bola direto com w.
 
 const HALF_W := 1.27
 const HALF_H := 0.635
 const R := 0.0286
 const SUBSTEPS := 10
-const MAX_SPEED := 5.0
+const MAX_SPEED := 6.0
 const RAIL_BOUNCE := 0.78
-const FOLLOW := 0.7   ## Quanto o efeito alto/baixo empurra a branca depois do choque.
-const SIDE_K := 0.5   ## Quanto o efeito lateral desvia a branca na tabela.
-const SIDE_KEEP := 0.5 ## Fração do efeito lateral que sobra depois de cada tabela.
+const G := 9.81 ## Gravidade da Terra (m/s²). A da mesa (gravity) muda na Lua.
+# Atritos e quiques (valores de mesa de verdade; ver o README, seção "Física das bolas").
+const MU_SLIDE := 0.2 ## Pano x bola escorregando (puxada, seguida, massé e o começo de toda tacada).
+const MU_RAIL := 0.14 ## Tabela x bola: é ele que faz o efeito lateral abrir ou fechar o ângulo.
+const MU_TIP := 0.6 ## Sola do taco com giz. Define até onde dá para bater fora do centro sem escorregar.
+const E_BALL := 0.95 ## Quanto um choque entre bolas devolve (resina é quase perfeita).
+const E_SLATE := 0.5 ## Quanto a ardósia devolve quando a bola cai de um pulo.
+const SPIN_DECAY := 10.0 ## rad/s²: o efeito lateral (bola girando em pé) se gasta no pano.
+const RAIL_LIFT := 0.4 ## Altura do bico da tabela acima do centro da bola, em raios (7R/5 do pano).
+const HOP_MIN := 0.12 ## Abaixo disso (m/s para cima) a bola nem sai do pano.
+const TIP_REACH := 0.7 ## Efeito máximo (1.0 na bolinha) = 70% do raio em cima e dos lados...
+const TIP_REACH_LOW := 0.95 ## ...e 95% embaixo: dá para "cavar" a bola (pulo sem inclinar o taco).
+const MAX_ELEVATION := 1.13 ## 65°: taco quase em pé (massé).
 
 var balls: Array = []
 var pocket_radius := 0.065
@@ -21,12 +43,11 @@ var blast := 0.0
 var wind := Vector2.ZERO ## Brisa da praia: aceleração constante nas bolas que estão rolando.
 var tilt := Vector2.ZERO ## Mesa torta do arraial: idem, a ladeira puxa as bolas que rolam.
 var bounce := RAIL_BOUNCE ## Quanto a tabela devolve (Lua: mais elástica).
+var gravity := G ## Puxa a bola pulada de volta para o pano (Lua: ela voa longe).
 var cue_drag := 0.0 ## Bota de Astronauta: atrito extra só na branca.
 var kick := 0.0 ## Quentão: a branca empurra mais forte as bolas que acerta.
 var golden := -1 ## Caçapa Coringa: índice da caçapa dourada (-1 = nenhuma).
 var golden_pots := 0 ## Bolas que caíram na caçapa dourada nesta tacada.
-## Efeito da branca: x = lado (+ direita), y = altura (+ em cima segue, - embaixo volta).
-var spin := Vector2.ZERO
 ## Armadilhas do roguelite (copo, poça, caranguejo, bombinha, cratera...). Cada uma é um
 ## dicionário {kind, pos, r, power, look, alive}; quem cria é place_trap(), a partir dos dados
 ## (scripts/dados/armadilha_dados.gd). O 3D só desenha (scripts/armadilhas.gd).
@@ -57,7 +78,8 @@ func open_pockets() -> Array:
 	return list
 
 func add_ball(num: int, pos: Vector2) -> void:
-	balls.append({"num": num, "pos": pos, "vel": Vector2.ZERO, "alive": true})
+	balls.append({"num": num, "pos": pos, "vel": Vector2.ZERO, "alive": true,
+		"w": Vector3.ZERO, "h": 0.0, "vh": 0.0})
 
 func ball(num: int) -> Dictionary:
 	for b in balls:
@@ -65,18 +87,76 @@ func ball(num: int) -> Dictionary:
 			return b
 	return {}
 
-func shoot(dir: Vector2, power: float, english := Vector2.ZERO) -> void:
+## Tacada. english = onde a sola bate na branca, vista por quem taca (x: + direita, y: + em cima),
+## de -1 a 1 (a bolinha de efeito). elevation = inclinação do taco em radianos (0 = deitado).
+func shoot(dir: Vector2, power: float, english := Vector2.ZERO, elevation := 0.0) -> void:
 	first_hit = -1
 	potted = []
 	blast_used = false
 	golden_pots = 0
-	spin = english.limit_length(1.0)
-	ball(0).vel = dir.normalized() * clampf(power, 0.05, 1.0) * MAX_SPEED
-	events.append({"t": "cue", "pos": ball(0).pos, "power": power})
+	var cue := ball(0)
+	var hop := _launch(cue, dir, power, english, elevation)
+	events.append({"t": "cue", "pos": cue.pos, "power": power, "jump": hop})
+
+## Põe a branca em movimento como a sola do taco manda. Devolve a velocidade do pulo (0 = no pano).
+func _launch(cue: Dictionary, dir: Vector2, power: float, english: Vector2, elevation: float) -> float:
+	var hit := strike(dir, power, english, elevation)
+	var v: Vector3 = hit.vel
+	cue.vel = Vector2(v.x, v.z)
+	cue.w = hit.w
+	cue.h = 0.0
+	cue.vh = 0.0
+	if v.y < 0.0:
+		_bounce_slate(cue, -v.y) # taco inclinado: a bola é prensada na ardósia e quica
+	elif v.y > HOP_MIN:
+		cue.vh = v.y # a sola pegou por baixo e levantou a bola ("cavada")
+	return cue.vh
+
+## Onde a sola encosta na branca (relativo ao centro, eixos do Godot) e o eixo do taco (apontando
+## para dentro da bola). O view.gd usa isto para desenhar o taco no lugar certo.
+static func cue_contact(dir: Vector2, english: Vector2, elevation: float) -> Dictionary:
+	var f := Vector3(dir.x, 0.0, dir.y).normalized()
+	var right := f.cross(Vector3.UP)
+	var el := clampf(elevation, 0.0, MAX_ELEVATION)
+	var axis := f * cos(el) - Vector3.UP * sin(el)
+	var up := right.cross(axis)
+	var e := english.limit_length(1.0)
+	var off := Vector2(e.x * TIP_REACH, e.y * (TIP_REACH if e.y > 0.0 else TIP_REACH_LOW)).limit_length(0.95)
+	var at := Vector3.ZERO
+	for i in 20:
+		at = (right * off.x + up * off.y - axis * sqrt(1.0 - off.length_squared())) * R
+		if at.y > -0.8 * R: # o taco não atravessa o pano: com ele inclinado, não dá para ir tão embaixo
+			break
+		off.y += 0.05
+	return {"at": at, "axis": axis}
+
+## O choque do taco: velocidade (3D, a parte y é vertical) e rotação que a branca ganha.
+## A sola só empurra de lado até o limite do atrito do giz (cone de MU_TIP em volta da normal da
+## bola). Bem fora do centro, o empurrão vira para a normal: embaixo a bola sobe (pulo), dos lados
+## ela espirra um pouco para fora e sai mais fraca (quase um "escorregão" do taco).
+static func strike(dir: Vector2, power: float, english := Vector2.ZERO, elevation := 0.0) -> Dictionary:
+	var hit := cue_contact(dir, english, elevation)
+	var at: Vector3 = hit.at
+	var axis: Vector3 = hit.axis
+	var inward := -at / R
+	var speed := clampf(power, 0.05, 1.0) * MAX_SPEED
+	var push := axis
+	var angle := axis.angle_to(inward)
+	var cone := atan(MU_TIP)
+	if angle > cone:
+		var slide := (axis - inward * axis.dot(inward)).normalized()
+		push = (inward * cos(cone) + slide * sin(cone)).normalized()
+		speed *= cos(angle - cone)
+	# Bola maciça: I = 2/5 m R², então ω = (r × J) / I = 5/(2R²) · (r × v).
+	return {"vel": push * speed, "w": at.cross(push) * speed * 2.5 / (R * R), "miscue": angle > cone}
+
+## Parada de verdade: sem andar, sem pular e sem escorregar (girar em pé não segura a vez).
+static func resting(b: Dictionary) -> bool:
+	return b.vel == Vector2.ZERO and b.h == 0.0 and b.vh == 0.0 and b.w.x == 0.0 and b.w.z == 0.0
 
 func moving() -> bool:
 	for b in balls:
-		if b.alive and b.vel.length_squared() > 0.0:
+		if b.alive and not resting(b):
 			return true
 	return false
 
@@ -89,24 +169,97 @@ func step(delta: float) -> void:
 		_collide()
 		_hit_traps()
 
-func _move(dt: float) -> void:
-	for b in balls:
-		if not b.alive or b.vel == Vector2.ZERO:
-			continue
-		b.pos += b.vel * dt
-		# Vento e ladeira só empurram quem já rola (bola parada fica parada, senão a vez nunca acaba).
-		# O roguelite garante que essa força é menor que o atrito, então a bola sempre acaba parando.
+# ---------- Movimento de uma bola ----------
+
+## Velocidade do ponto da bola que encosta no pano. Zero = rolando; outra coisa = escorregando.
+static func slip(b: Dictionary) -> Vector2:
+	return Vector2(b.vel.x + R * b.w.z, b.vel.y - R * b.w.x)
+
+## Impulso (por unidade de massa, eixos do Godot) aplicado no ponto `at` da superfície da bola.
+static func _impulse(b: Dictionary, at: Vector3, j: Vector3) -> void:
+	b.vel += Vector2(j.x, j.z)
+	b.vh += j.y
+	b.w += at.cross(j) * (2.5 / (R * R))
+
+## Atrito do pano: puxa o ponto de contato contra o escorregão. O ponto de contato muda 7/2 vezes
+## mais rápido que o centro (o atrito também gira a bola), daí o 3.5. Devolve true se já rola.
+static func _grip(b: Dictionary, most: float) -> bool:
+	var u := slip(b)
+	var us := u.length()
+	if us == 0.0:
+		return true
+	var f := minf(most, us / 3.5)
+	_impulse(b, Vector3(0.0, -R, 0.0), Vector3(-u.x / us * f, 0.0, -u.y / us * f))
+	return f < most
+
+## A bola bate no pano vindo de cima (ou é prensada pelo taco) com velocidade `into`.
+func _bounce_slate(b: Dictionary, into: float) -> void:
+	_grip(b, MU_SLIDE * (1.0 + E_SLATE) * into) # o quique também morde o pano
+	var up := E_SLATE * into
+	b.vh = up if up > HOP_MIN else 0.0
+
+## Anda um passo: no ar (voo) ou no pano (escorregando até pegar o rolamento, depois rolando).
+## ideal = sem vento, ladeira e resistência ao rolamento (a mira mostra só a geometria do efeito).
+func _advance(b: Dictionary, dt: float, ideal := false) -> void:
+	b.pos += b.vel * dt
+	if not ideal:
+		# Vento e ladeira só empurram quem já se mexe (bola parada fica parada, senão a vez nunca
+		# acaba). O roguelite garante que essa força é menor que o atrito: a bola sempre para.
 		b.vel += (wind + tilt) * dt
+	if b.h > 0.0 or b.vh > 0.0:
+		b.h += b.vh * dt
+		b.vh -= gravity * dt
+		if b.h <= 0.0:
+			var into: float = -b.vh
+			b.h = 0.0
+			b.vh = 0.0
+			_bounce_slate(b, into)
+			if not ideal:
+				events.append({"t": "land", "pos": b.pos, "speed": into, "num": b.num})
+		return
+	var scale := clampf(friction / 0.45, 0.3, 2.0) # perks e mundos que mexem no pano valem aqui também
+	if _grip(b, MU_SLIDE * G * scale * dt) and not ideal:
+		# Rolando: só a resistência ao rolamento (o pano afunda um tiquinho na frente da bola).
 		var speed: float = b.vel.length()
 		var drag := friction + (cue_drag if b.num == 0 else 0.0) + _sticky(b.pos)
 		var new_speed := maxf(0.0, speed - (drag + speed * 0.25) * dt)
 		b.vel = b.vel * (new_speed / speed) if new_speed > 0.01 else Vector2.ZERO
-		if b.num == 0:
-			spin *= exp(-speed * dt * 0.4) # o efeito se gasta conforme a branca rola
+		b.w.x = b.vel.y / R
+		b.w.z = -b.vel.x / R
+	b.w.y = move_toward(b.w.y, 0.0, SPIN_DECAY * dt)
+	if b.vel == Vector2.ZERO:
+		b.w = Vector3.ZERO
+
+## Tabela. O bico fica acima do centro da bola, então o choque também mexe na rotação: a bola que
+## chega rolando sai meio "freada", e o atrito com o efeito lateral abre ou fecha o ângulo.
+## Devolve true se bateu (estava indo contra ela).
+func _cushion(b: Dictionary, axis: int, side: float) -> bool:
+	var n := Vector3(side, 0.0, 0.0) if axis == 0 else Vector3(0.0, 0.0, side)
+	var into: float = b.vel[axis] * side
+	if into <= 0.0:
+		return false
+	var at := (n * sqrt(1.0 - RAIL_LIFT * RAIL_LIFT) + Vector3.UP * RAIL_LIFT) * R
+	var jn := (1.0 + bounce) * into
+	_impulse(b, at, -n * jn)
+	var u: Vector3 = Vector3(b.vel.x, b.vh, b.vel.y) + b.w.cross(at)
+	u -= n * u.dot(n)
+	var ul := u.length()
+	if ul > 0.0:
+		_impulse(b, at, -u / ul * minf(MU_RAIL * jn, ul / 3.5))
+	if b.h == 0.0 and b.vh < HOP_MIN:
+		b.vh = 0.0 # o pano segura: só uma pancada forte faz a bola saltar da tabela
+	return true
+
+func _move(dt: float) -> void:
+	for b in balls:
+		if not b.alive or resting(b):
+			continue
+		_advance(b, dt)
 		var mouth = null
+		var low: bool = b.h < R # no ar, a bola passa por cima da caçapa
 		for p in open_pockets():
 			var dist: float = b.pos.distance_to(p)
-			if dist < pocket_radius:
+			if dist < pocket_radius and low:
 				_pot(b, p)
 				break
 			if dist < pocket_radius * 1.7:
@@ -115,7 +268,7 @@ func _move(dt: float) -> void:
 					b.vel += (p - b.pos).normalized() * magnet * dt
 		if not b.alive:
 			continue
-		if mouth != null:
+		if mouth != null and low:
 			# Na boca da caçapa não há tabela; se escapar da mesa ali, caiu.
 			if absf(b.pos.x) > HALF_W or absf(b.pos.y) > HALF_H:
 				_pot(b, mouth)
@@ -123,20 +276,11 @@ func _move(dt: float) -> void:
 		for axis in 2:
 			var limit := (HALF_W if axis == 0 else HALF_H) - R
 			if absf(b.pos[axis]) > limit:
-				b.pos[axis] = signf(b.pos[axis]) * limit
-				events.append({"t": "rail", "pos": b.pos, "speed": absf(b.vel[axis])})
-				b.vel = bank(b.vel, axis, spin.x if b.num == 0 else 0.0, bounce)
-				if b.num == 0:
-					spin.x *= SIDE_KEEP
-
-## Rebote na tabela. O efeito lateral empurra a bola para o lado do efeito
-## (visto por quem tacou), proporcional à força com que ela bateu.
-static func bank(v: Vector2, axis: int, side: float, k := RAIL_BOUNCE) -> Vector2:
-	var right := v.rotated(PI * 0.5)
-	var push := absf(v[axis]) * side * SIDE_K
-	v[axis] *= -k
-	v[1 - axis] += signf(right[1 - axis]) * push
-	return v
+				var side := signf(b.pos[axis])
+				b.pos[axis] = side * limit
+				var speed := absf(b.vel[axis])
+				if _cushion(b, axis, side):
+					events.append({"t": "rail", "pos": b.pos, "speed": speed})
 
 func _pot(b: Dictionary, pocket: Vector2) -> void:
 	b.alive = false
@@ -145,7 +289,43 @@ func _pot(b: Dictionary, pocket: Vector2) -> void:
 		golden_pots += 1
 		events.append({"t": "golden", "pos": pocket})
 	b.vel = Vector2.ZERO
+	b.w = Vector3.ZERO
+	b.h = 0.0
+	b.vh = 0.0
 	potted.append(b.num)
+
+## Choque entre duas bolas, já encostadas (centros a 2R, em 3D: uma pode estar no ar).
+## Normal: troca de velocidade quase perfeita (E_BALL). Tangente: o atrito entre as bolas "joga" a
+## bola acertada um pouco para o lado do corte (e do efeito lateral) — o "throw" de verdade.
+## Devolve a velocidade de aproximação (0 = não estavam se aproximando).
+static func _hit(a: Dictionary, b: Dictionary, kick := 0.0) -> float:
+	var d := Vector3(b.pos.x - a.pos.x, b.h - a.h, b.pos.y - a.pos.y)
+	var n := d.normalized()
+	var va := Vector3(a.vel.x, a.vh, a.vel.y)
+	var vb := Vector3(b.vel.x, b.vh, b.vel.y)
+	var rel := (va - vb).dot(n)
+	if rel <= 0.0:
+		return 0.0
+	var jn := rel * (1.0 + E_BALL) * 0.5
+	_impulse(a, n * R, -n * jn)
+	_impulse(b, -n * R, n * jn)
+	var s: Vector3 = (Vector3(a.vel.x, a.vh, a.vel.y) + a.w.cross(n * R)) - (Vector3(b.vel.x, b.vh, b.vel.y) + b.w.cross(-n * R))
+	s -= n * s.dot(n)
+	var sl := s.length()
+	if sl > 0.0:
+		# Atrito bola-bola cai com a velocidade de escorregão (medido em bolas de resina).
+		var mu := 0.00995 + 0.108 * exp(-1.088 * sl)
+		var jt := minf(mu * jn, sl / 7.0) # 7 = 3.5 de cada bola
+		_impulse(a, n * R, -s / sl * jt)
+		_impulse(b, -n * R, s / sl * jt)
+	if kick > 0.0 and (a.num == 0) != (b.num == 0): # Quentão: a bola acertada sai mais forte
+		var other: Dictionary = b if a.num == 0 else a
+		var push := (n if a.num == 0 else -n) * rel * kick
+		other.vel += Vector2(push.x, push.z)
+	for x in [a, b]:
+		if x.h == 0.0 and x.vh < HOP_MIN:
+			x.vh = 0.0 # bola no pano: a mesa segura o empurrão para baixo
+	return rel
 
 func _collide() -> void:
 	for i in balls.size():
@@ -156,50 +336,52 @@ func _collide() -> void:
 			var b: Dictionary = balls[j]
 			if not b.alive:
 				continue
-			var d: Vector2 = b.pos - a.pos
+			var d := Vector3(b.pos.x - a.pos.x, b.h - a.h, b.pos.y - a.pos.y)
 			var dist := d.length()
 			if dist >= 2.0 * R or dist == 0.0:
 				continue
 			# Descobrimos o choque já com as bolas sobrepostas, e a linha dos centros sai torta
 			# (uns 2 graus num corte). Então voltamos as duas ao instante exato do encosto:
 			# |d - w*s| = 2R é uma equação do 2º grau em s (s = quanto tempo voltar).
-			var w: Vector2 = b.vel - a.vel
+			var w := Vector3(b.vel.x - a.vel.x, b.vh - a.vh, b.vel.y - a.vel.y)
 			var dw := d.dot(w)
 			var back := 0.0
 			if dw < 0.0:
 				var ww := w.length_squared()
-				back = (dw + sqrt(dw * dw - ww * (dist * dist - 4.0 * R * R))) / ww
-				a.pos -= a.vel * back
-				b.pos -= b.vel * back
-				d = b.pos - a.pos
-				dist = d.length()
-			var n := d / dist
-			var rel: float = (a.vel - b.vel).dot(n)
+				back = (dw + sqrt(maxf(0.0, dw * dw - ww * (dist * dist - 4.0 * R * R)))) / ww
+				_rewind(a, back)
+				_rewind(b, back)
+			var rel := _hit(a, b, kick)
 			if rel <= 0.0:
-				# Encostadas sem se aproximar (ex.: no triângulo): só desgruda.
+				# Encostadas sem se aproximar (ex.: no triângulo): só desgruda, no plano.
+				var flat := Vector2(d.x, d.z)
+				if flat == Vector2.ZERO:
+					continue
+				var n := flat.normalized()
 				var overlap := 2.0 * R - dist
 				a.pos -= n * overlap * 0.5
 				b.pos += n * overlap * 0.5
 				continue
-			events.append({"t": "ball", "pos": a.pos + n * R, "speed": rel})
-			var cue_dir: Vector2 = a.vel.normalized() if a.num == 0 else b.vel.normalized()
-			var impulse := n * rel * 0.975
-			a.vel -= impulse
-			b.vel += impulse
-			if kick > 0.0 and (a.num == 0) != (b.num == 0): # Quentão: a bola acertada sai mais forte
-				var other: Dictionary = b if a.num == 0 else a
-				other.vel += (n if a.num == 0 else -n) * rel * kick
+			events.append({"t": "ball", "pos": (a.pos + b.pos) * 0.5, "speed": rel})
+			_climb(a, back)
+			_climb(b, back)
 			a.pos += a.vel * back # devolve o tempo que voltamos, já com as velocidades novas
 			b.pos += b.vel * back
 			if first_hit == -1 and (a.num == 0 or b.num == 0):
 				first_hit = b.num if a.num == 0 else a.num
-				# Efeito alto/baixo: no primeiro choque a rotação da branca vira "segue" ou "volta".
-				var cue: Dictionary = a if a.num == 0 else b
-				cue.vel += cue_dir * spin.y * rel * FOLLOW
-				spin.y = 0.0
 				if blast > 0.0 and not blast_used:
 					blast_used = true
-					_explode(a.pos + n * R)
+					_explode((a.pos + b.pos) * 0.5)
+
+## Volta a bola `s` segundos em linha reta (no plano e na altura).
+static func _rewind(b: Dictionary, s: float) -> void:
+	b.pos -= b.vel * s
+	_climb(b, -s)
+
+## Só a altura: anda `s` segundos com a velocidade vertical (nunca abaixo do pano).
+static func _climb(b: Dictionary, s: float) -> void:
+	if b.h > 0.0 or b.vh != 0.0:
+		b.h = maxf(0.0, b.h + b.vh * s)
 
 func _explode(center: Vector2) -> void:
 	events.append({"t": "blast", "pos": center})
@@ -330,46 +512,111 @@ func _cast_trap(from: Vector2, d: Vector2) -> float:
 
 # ---------- Previsão (mira) ----------
 
-## Caminho da branca (rebatendo em até `banks` tabelas), bola fantasma no contato, rumo da
-## bola atingida e desvio da branca depois do choque. Usa as mesmas regras de step(),
-## então a mira mostra o que a física vai fazer (menos o atrito, que só encurta o caminho).
-func predict(dir: Vector2, english: Vector2, banks: int) -> Dictionary:
-	var pos: Vector2 = ball(0).pos
-	var d := dir.normalized()
-	var side := english.x
-	var out := {"path": PackedVector2Array([pos]), "ghost": null, "target": PackedVector2Array(),
-		"after": PackedVector2Array(), "pocket": false, "blocked": false}
-	for i in banks + 1:
-		var wall := _trace(pos, d)
-		var hit := _cast(pos, d, pos.distance_to(wall.to))
-		var block := _cast_trap(pos, d)
-		if block < hit.t: # um copo (ou caranguejo) no caminho: a linha para nele
-			out.path.append(pos + d * block)
-			out.blocked = true
-			return out
-		if not hit.ball.is_empty():
-			var ghost: Vector2 = pos + d * hit.t
-			out.path.append(ghost)
-			out.ghost = ghost
-			var n: Vector2 = (hit.ball.pos - ghost).normalized()
-			var obj := _trace(hit.ball.pos, n)
-			out.target = PackedVector2Array([hit.ball.pos, obj.to])
-			out.pocket = obj.pocket
-			# Mesmo choque do _collide (com velocidade 1): perde a parte na linha dos centros e ganha o efeito.
-			var hit_cos := d.dot(n)
-			var v := d - n * hit_cos * 0.975 + d * english.y * hit_cos * FOLLOW
-			if v.length() > 0.03:
-				var leave := _trace(ghost, v.normalized())
-				var reach := minf(ghost.distance_to(leave.to), 0.45 * v.length())
-				out.after = PackedVector2Array([ghost, ghost + v.normalized() * reach])
-			return out
-		out.path.append(wall.to)
-		if wall.pocket:
-			return out
-		d = bank(d, wall.axis, side, bounce).normalized()
-		side *= SIDE_KEEP
-		pos = wall.to
+## Caminho da branca (rebatendo em até `banks` tabelas), bola fantasma no contato, rumo da bola
+## atingida e o caminho da branca depois do choque. Não é uma conta à parte: é a MESMA física de
+## step() rodando numa cópia da branca (sem vento, ladeira e resistência ao rolamento, que só
+## encurtam o caminho). Por isso a linha faz a curva do massé, o arco do pulo, o "joga" da bola
+## acertada e a volta/seguida da branca exatamente como vai acontecer.
+## `air` traz a altura de cada ponto de `path` (o view levanta a linha onde a branca voa).
+func predict(dir: Vector2, english: Vector2, banks: int, power := 0.0, elevation := 0.0) -> Dictionary:
+	var out := {"path": PackedVector2Array(), "air": PackedFloat32Array(), "ghost": null,
+		"target": PackedVector2Array(), "after": PackedVector2Array(), "pocket": false, "blocked": false}
+	var me := _copy(ball(0))
+	_launch(me, dir, power if power > 0.05 else 0.5, english, elevation)
+	var run := _trail(me, out.path, out.air, banks, true)
+	out.pocket = run.end == "pocket"
+	out.blocked = run.end == "trap"
+	if run.end != "ball":
+		return out
+	var obj := _copy(run.ball)
+	_hit(me, obj)
+	out.ghost = Vector2(out.path[-1])
+	var heading: Vector2 = obj.vel.normalized() if obj.vel != Vector2.ZERO else Vector2(obj.pos - out.ghost).normalized()
+	var line := _trace(obj.pos, heading)
+	out.target = PackedVector2Array([obj.pos, line.to])
+	out.pocket = line.pocket
+	var heights := PackedFloat32Array()
+	out.after.append(me.pos)
+	heights.append(me.h)
+	_trail(me, out.after, heights, 1, false, 0.6)
 	return out
+
+## Cópia solta de uma bola (mexer nela não mexe na mesa).
+static func _copy(b: Dictionary) -> Dictionary:
+	return {"num": b.num, "pos": b.pos, "vel": b.vel, "alive": true, "w": b.w, "h": b.h, "vh": b.vh}
+
+## Roda a física só para `me` (as outras bolas paradas), anotando os pontos do caminho onde ele
+## faz curva, bate ou muda de altura. Para na bola encostada (end = "ball"), na caçapa, numa
+## armadilha sólida, depois de `banks` tabelas + 1, quando para ou ao andar `reach` metros.
+func _trail(me: Dictionary, path: PackedVector2Array, air: PackedFloat32Array, banks: int, hits: bool, reach := 8.0) -> Dictionary:
+	const DT := 1.0 / 300.0
+	path.append(me.pos)
+	air.append(me.h)
+	var heading: Vector2 = me.vel.normalized()
+	var rails := 0
+	var walked := 0.0
+	var mark: Vector2 = me.pos
+	for i in 1500: # 5 s de bola andando
+		var before: Vector2 = me.pos
+		_advance(me, DT, true)
+		walked += before.distance_to(me.pos)
+		if resting(me) or walked > reach:
+			break
+		if hits:
+			for b in balls:
+				if not b.alive or b.num == 0:
+					continue
+				var d := Vector3(b.pos.x - me.pos.x, b.h - me.h, b.pos.y - me.pos.y)
+				if d.length() < 2.0 * R:
+					# Volta ao encosto exato (mesma conta do _collide, com a outra bola parada).
+					var v := Vector3(-me.vel.x, -me.vh, -me.vel.y)
+					var dv := d.dot(v)
+					var vv := v.length_squared()
+					if dv < 0.0 and vv > 0.0:
+						_rewind(me, (dv + sqrt(maxf(0.0, dv * dv - vv * (d.length_squared() - 4.0 * R * R)))) / vv)
+					path.append(me.pos)
+					air.append(me.h)
+					return {"end": "ball", "ball": b}
+			for t in traps:
+				if is_solid(t) and me.pos.distance_to(t.pos) < t.r + R:
+					path.append(me.pos)
+					air.append(me.h)
+					return {"end": "trap"}
+		if me.h < R:
+			for p in open_pockets():
+				var dist: float = me.pos.distance_to(p)
+				if dist < pocket_radius or (dist < pocket_radius * 1.7 and (absf(me.pos.x) > HALF_W or absf(me.pos.y) > HALF_H)):
+					path.append(me.pos)
+					air.append(me.h)
+					return {"end": "pocket"}
+		var bumped := false
+		for axis in 2:
+			var limit := (HALF_W if axis == 0 else HALF_H) - R
+			if absf(me.pos[axis]) > limit and not _near_pocket(me.pos):
+				var side := signf(me.pos[axis])
+				me.pos[axis] = side * limit
+				bumped = _cushion(me, axis, side) or bumped
+		var now: Vector2 = me.vel.normalized()
+		var flying: bool = me.h > 0.0
+		# Ponto novo onde a linha dobra: tabela, curva do efeito ou, no ar, a cada 2 cm (o arco).
+		if bumped or now.dot(heading) < 0.9994 or (flying and me.pos.distance_to(mark) > 0.02) or (flying != (air[-1] > 0.0)):
+			path.append(me.pos)
+			air.append(me.h)
+			heading = now
+			mark = me.pos
+		if bumped:
+			rails += 1
+			if rails > banks:
+				return {"end": "rail"}
+	path.append(me.pos)
+	air.append(me.h)
+	return {"end": "stop"}
+
+func _near_pocket(p: Vector2) -> bool:
+	for q in open_pockets():
+		if p.distance_to(q) < pocket_radius * 1.7:
+			return true
+	return false
 
 ## Até onde a bola anda em linha reta antes de bater na tabela ou cair numa caçapa.
 func _trace(from: Vector2, d: Vector2) -> Dictionary:
@@ -415,19 +662,26 @@ func _cast(from: Vector2, d: Vector2, max_t: float) -> Dictionary:
 
 # ---------- Rede ----------
 
-## Posição, velocidade e "viva" de cada bola, na ordem de `balls` (o outro lado usa a mesma ordem).
+## Posição, velocidade, "viva", altura e rotação de cada bola, na ordem de `balls` (o outro lado
+## usa a mesma ordem). A rotação vai junto para o convidado ver a bola girar e pular igual.
+const SNAP := 9
+
 func snapshot() -> PackedFloat32Array:
 	var data := PackedFloat32Array()
 	for b in balls:
-		data.append_array([b.pos.x, b.pos.y, b.vel.x, b.vel.y, 1.0 if b.alive else 0.0])
+		data.append_array([b.pos.x, b.pos.y, b.vel.x, b.vel.y, 1.0 if b.alive else 0.0,
+			b.h, b.w.x, b.w.y, b.w.z])
 	return data
 
 func apply_snapshot(data: PackedFloat32Array) -> void:
-	for i in mini(balls.size(), data.size() / 5):
+	for i in mini(balls.size(), data.size() / SNAP):
 		var b: Dictionary = balls[i]
-		b.pos = Vector2(data[i * 5], data[i * 5 + 1])
-		b.vel = Vector2(data[i * 5 + 2], data[i * 5 + 3])
-		b.alive = data[i * 5 + 4] > 0.5
+		var k := i * SNAP
+		b.pos = Vector2(data[k], data[k + 1])
+		b.vel = Vector2(data[k + 2], data[k + 3])
+		b.alive = data[k + 4] > 0.5
+		b.h = data[k + 5]
+		b.w = Vector3(data[k + 6], data[k + 7], data[k + 8])
 
 func state() -> Dictionary:
 	var list: Array = []
@@ -466,6 +720,9 @@ func respot_cue(want: Vector2 = Vector2(-0.65, 0.0)) -> void:
 	var cue := ball(0)
 	cue.alive = true
 	cue.vel = Vector2.ZERO
+	cue.w = Vector3.ZERO
+	cue.h = 0.0
+	cue.vh = 0.0
 	cue.pos = free_spot(want)
 
 ## Monta um triângulo com as bolas informadas.
