@@ -279,10 +279,10 @@ func _load_style() -> void:
 func _new_rules() -> Rules:
 	return RulesBar.new() if Estilo.atual == Estilo.BOTECO else Rules.new()
 
-## Monta a mesa do jogo em uso: Sinuca do Bar (branca no centro, 4 + 4) ou triângulo da Bola 8.
+## Monta a mesa do jogo em uso: Sinuca do Bar (branca no centro, bolas nas tabelas) ou triângulo da Bola 8.
 func _rack(t: Table) -> void:
 	if Estilo.atual == Estilo.BOTECO:
-		t.place(Vector2.ZERO, RulesBar.layout(Table.HALF_W))
+		t.place(Vector2.ZERO, RulesBar.layout(Table.HALF_W, Table.HALF_H, Table.R))
 	else:
 		t.rack(CLASSIC_RACK)
 
@@ -609,9 +609,11 @@ func _next_turn() -> void:
 	hud.show_aim_controls(true)
 	if randf() < 0.35:
 		view.sfx.play("chalk", 0.5) # de vez em quando o jogador passa giz antes de mirar
+	# A mira começa numa bola que vale acertar (na Sinuca do Bar, nunca numa sua).
 	var cue: Dictionary = table.ball(0)
+	var valid: Array = rules.legal_targets(table.balls, me) if rules else []
 	for b in table.balls:
-		if b.alive and b.num != 0:
+		if b.alive and b.num != 0 and (valid.is_empty() or valid.has(b.num)):
 			aim = (b.pos - cue.pos).normalized()
 			break
 	_refresh_aim()

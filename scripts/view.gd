@@ -385,7 +385,9 @@ func mark_ball(table: Table, num: int) -> void:
 	var b := table.ball(num) if num >= 0 else {}
 	_ghost.visible = not b.is_empty() and b.alive
 	if _ghost.visible:
-		_ghost.position = Vector3(b.pos.x, Table.R, b.pos.y)
+		# Anel maior que a bola, deitado no pano (do tamanho dela, ficaria escondido por dentro).
+		_ghost.scale = Vector3.ONE * 1.8
+		_ghost.position = Vector3(b.pos.x, 0.004, b.pos.y)
 		_ghost.material_override.albedo_color = Color("ffd60a")
 
 func build_balls(table: Table) -> void:
@@ -852,6 +854,7 @@ func show_aim(table: Table, dir: Vector2, power: float, level: int, english := V
 		used += 1
 	if plan.ghost != null:
 		_ghost.visible = true
+		_ghost.scale = Vector3.ONE # o sopro aumenta o anel; na mira ele é do tamanho da bola
 		_ghost.position = Vector3(plan.ghost.x, Table.R, plan.ghost.y)
 		_ghost.material_override.albedo_color = white
 		var reach := 0.3 if level == 0 else 99.0

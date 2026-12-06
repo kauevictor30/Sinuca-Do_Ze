@@ -14,20 +14,24 @@ extends "res://scripts/rules.gd"
 ## física, o bot e a trapaça funcionam sem saber que o jogo é outro. As cores vêm de estilo.gd.
 
 const MINE := [[1, 2, 3, 4], [9, 10, 11, 12]] ## Bolas de cada jogador.
-const GAP := 0.13 ## Distância do centro do losango até cada bola.
 
 func _init() -> void:
 	group = [1, 2] # os grupos já nascem definidos: não existe "mesa aberta"
 
-## Mesa montada: a branca no centro e um losango de 4 bolas no meio de cada lado
-## (as do jogador 0 à esquerda, as do jogador 1 à direita). Lista de [num, posição].
-static func layout(half_w: float) -> Array:
+## Mesa montada como no bar: a branca no centro e as bolas ENCOSTADAS NAS TABELAS, cada cor
+## na sua metade (jogador 0 à esquerda, jogador 1 à direita): 2 juntinhas no meio da tabela
+## curta e 1 em cada tabela comprida. Medidas da física (meia largura, meia altura, raio).
+## Devolve a lista de [num, posição].
+static func layout(half_w: float, half_h: float, r: float) -> Array:
 	var list: Array = []
-	var offsets := [Vector2(-GAP, 0), Vector2(0, -GAP), Vector2(0, GAP), Vector2(GAP, 0)]
 	for player in 2:
-		var center := Vector2((-1.0 if player == 0 else 1.0) * half_w * 0.5, 0.0)
+		var side := -1.0 if player == 0 else 1.0
+		var end_x := side * (half_w - r) # encostada na tabela curta
+		var long_x := side * half_w * 0.45 # no meio da sua metade, longe da caçapa do meio
+		var spots := [Vector2(end_x, -r * 1.02), Vector2(end_x, r * 1.02),
+			Vector2(long_x, -(half_h - r)), Vector2(long_x, half_h - r)]
 		for i in 4:
-			list.append([MINE[player][i], center + offsets[i]])
+			list.append([MINE[player][i], spots[i]])
 	return list
 
 static func _alive(balls: Array, g: int) -> Array:

@@ -19,7 +19,7 @@ Arraste na mesa para mirar, use `<` e `>` para ajuste fino, escolha a força e t
 
 ## Jogo
 Escolha no topo da tela do Clássico (vale também para a sala do multijogador, onde quem cria escolhe):
-- **Sinuca do Bar** (padrão): a da mesa de ficha do boteco. Branca no centro da mesa e 4 bolas lisas
+- **Sinuca do Bar** (padrão): a da mesa de ficha do boteco. Branca no centro da mesa e 4 bolas lisas encostadas nas tabelas
   para cada jogador (você: vermelhas; ele: amarelas).
   - Objetivo: derrubar as 4 bolas do adversário. Quem fica sem bola perde.
   - Toda tacada é na branca, e ela tem que encostar em pelo menos uma bola do adversário.
