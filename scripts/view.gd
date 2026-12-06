@@ -11,8 +11,7 @@ const Sfx := preload("res://scripts/sfx.gd")
 const Worlds := preload("res://scripts/worlds.gd")
 const Malhas := preload("res://scripts/malhas.gd")
 const Materiais := preload("res://scripts/materiais.gd")
-const COLORS := [Color("fffbea"), Color("ffc300"), Color("1b5fe6"), Color("ef233c"), Color("8e2de2"),
-	Color("ff7b00"), Color("13a34a"), Color("9b2226"), Color("161616")]
+const Estilo := preload("res://scripts/estilo.gd")
 
 enum Cam { FIRST, OPEN, TOP }
 const CAM_NAMES := ["1ª pessoa", "Aberta", "De cima"]
@@ -379,7 +378,18 @@ static func _along(axis: Vector3) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 static func ball_color(num: int) -> Color:
-	return COLORS[num - 8 if num > 8 else num]
+	return Estilo.cor(num)
+
+## Sopro da Sinuca do Bar: o anel da mira (o da bola fantasma) abraça a bola escolhida.
+## num < 0 esconde.
+func mark_ball(table: Table, num: int) -> void:
+	var b := table.ball(num) if num >= 0 else {}
+	_ghost.visible = not b.is_empty() and b.alive
+	if _ghost.visible:
+		# Anel maior que a bola, deitado no pano (do tamanho dela, ficaria escondido por dentro).
+		_ghost.scale = Vector3.ONE * 1.8
+		_ghost.position = Vector3(b.pos.x, 0.004, b.pos.y)
+		_ghost.material_override.albedo_color = Color("ffd60a")
 
 func build_balls(table: Table) -> void:
 	_table = table
@@ -397,9 +407,9 @@ func build_balls(table: Table) -> void:
 	var fancy := mood > 0
 	for b in table.balls:
 		var num: int = b.num
-		var striped := num > 8
+		var striped := Estilo.listrada(num)
 		var color := ball_color(num)
-		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(COLORS[0] if striped else color), Vector3.ZERO)
+		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(Estilo.BRANCA if striped else color), Vector3.ZERO)
 		# Contorno fino de desenho: separa a bola do pano em tela pequena (e casa com os bonecos).
 		node.material_override.next_pass = Toon.outline(0.0022)
 		if striped:
@@ -413,7 +423,7 @@ func build_balls(table: Table) -> void:
 			ring.mesh = band
 			ring.material_override = Materiais.bola(color)
 			node.add_child(ring)
-		if num > 0:
+		if Estilo.numerada(num):
 			var label := Label3D.new()
 			label.text = str(num)
 			label.font_size = 48
@@ -888,6 +898,7 @@ func show_aim(table: Table, dir: Vector2, power: float, level: int, english := V
 	var used := _polyline(plan.path, plan.air, white, 0)
 	if plan.ghost != null:
 		_ghost.visible = true
+		_ghost.scale = Vector3.ONE # o sopro aumenta o anel; na mira ele é do tamanho da bola
 		_ghost.position = Vector3(plan.ghost.x, Table.R, plan.ghost.y)
 		_ghost.material_override.albedo_color = white
 		var reach := 0.3 if level == 0 else 99.0

@@ -33,7 +33,9 @@ func clear() -> void:
 		child.queue_free()
 
 ## 1 contra 1. data = {
-##   left/right: {name, color, group (0 aberta, 1 lisas, 2 listradas), potted: [números], active: bool},
+##   left/right: {name, color, group (0 aberta, 1 = bolas 1-7, 2 = bolas 9-15), potted: [números], active: bool},
+##   balls (opcional): bolas fixas do cartão (Sinuca do Bar: as 4 do jogador); sem ela, as do grupo.
+##   (as cores das bolinhas vêm do jogo em uso: estilo.gd)
 ##   score: [esquerda, direita], sub: texto embaixo do placar, foul: bool, tags: [{icon, color, text}] }
 func duelo(data: Dictionary) -> void:
 	clear()
@@ -132,6 +134,11 @@ func _player(parent: Control, p: Dictionary, mirror: bool) -> PanelContainer:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if mirror else HORIZONTAL_ALIGNMENT_LEFT
 	var balls := Kit.hbox(col, 1)
 	balls.alignment = BoxContainer.ALIGNMENT_END if mirror else BoxContainer.ALIGNMENT_BEGIN
+	var fixed: Array = p.get("balls", [])
+	if not fixed.is_empty():
+		for n in fixed:
+			_mini(balls, n, p.potted.has(n))
+		return card
 	match int(p.group):
 		0:
 			var open := Kit.text(balls, "mesa aberta", 15, Kit.GRAY, true, 4)

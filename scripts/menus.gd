@@ -7,10 +7,11 @@ extends RefCounted
 ## não mexe na lógica, e mexer na lógica não quebra o visual.
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Estilo := preload("res://scripts/estilo.gd")
 
 const BOTS := [
 	{"name": "FÁCIL", "flavor": "Tá aprendendo ainda", "ball": 1, "color": Color("13a34a")},
-	{"name": "MÉDIO", "flavor": "Joga toda sexta", "ball": 5, "color": Color("fb8500")},
+	{"name": "MÉDIO", "flavor": "Joga toda sexta", "ball": 9, "color": Color("fb8500")},
 	{"name": "DIFÍCIL", "flavor": "Mora no bar", "ball": 8, "color": Color("ef233c")},
 ]
 
@@ -30,7 +31,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 
 	var cards := Kit.hbox(row, 18)
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	var first := _mode_card(cards, "CLÁSSICO", "Bola 8 contra o bot. Valendo dinheiro ou só pela honra.",
+	var first := _mode_card(cards, "CLÁSSICO", "Sinuca do bar (ou bilhar) contra o bot. Valendo dinheiro ou só pela honra.",
 		"ball8", Kit.FELT, "JOGAR", on.classic, "classico", ["VS BOT", "APOSTAS"])
 	first.set_meta("first", true)
 	_mode_card(cards, "REI DA MESA", "Roguelite: 8 andares, perks e chefes. Chegue ao trono!",
@@ -99,14 +100,29 @@ static func _dock(parent: Control, icon: String, label: String, action: Callable
 
 # ---------- Clássico ----------
 
-## d: pocket, betting (valendo?), can_bet, broke_msg, level, bet, fee, cover[3], prize, cost.
-## on: back, mode(bool), level(int), step(int), ten, play.
+## d: pocket, estilo (Estilo.BOTECO/BILHAR), betting (valendo?), can_bet, broke_msg, level, bet, fee, cover[3], prize, cost.
+## on: back, estilo(int), mode(bool), level(int), step(int), ten, play.
 static func classic(hud, d: Dictionary, on: Dictionary) -> void:
-	var body: VBoxContainer = hud.page("CLÁSSICO • BOLA 8", on.back, d.pocket)
+	var body: VBoxContainer = hud.page("CLÁSSICO • " + Estilo.NOMES[d.estilo], on.back, d.pocket)
 	var row := Kit.hbox(body, 24)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var left := Kit.vbox(row, 14)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	# Seletor do jogo: Sinuca do Bar (padrão) ou bilhar (Bola 8 numerada). Vale também para a
+	# sala do multijogador (quem cria escolhe). O Rei da Mesa é sempre Bola 8.
+	var games := Kit.hbox(left, 10)
+	for e in [Estilo.BOTECO, Estilo.BILHAR]:
+		var on_e: bool = d.estilo == e
+		var b := Kit.button(games, Estilo.NOMES[e], on.estilo.bind(e), Kit.YELLOW if on_e else Color("3a2530"), 24,
+			"estilo_boteco" if e == Estilo.BOTECO else "estilo_bilhar")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rule := "Branca no meio e 4 bolas pra cada. Derrube as 4 dele! A branca tem que bater numa bola dele: " \
+		+ "bateu na sua ou em nenhuma, ele ganha um sopro. Branca na caçapa = perdeu."
+	if d.estilo == Estilo.BILHAR:
+		rule = "Lisas contra listradas, bolas numeradas. Falta = bola na mão em qualquer lugar."
+	var how := Kit.text(left, rule, 18, Kit.LIGHT, true, 6)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Seletor "valendo / livre" (segmentado, o escolhido fica aceso).
 	var seg := Kit.hbox(left, 10)

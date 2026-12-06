@@ -42,7 +42,10 @@ static func choose(table: Table, targets: Array, level: int) -> Dictionary:
 	if not best.is_empty():
 		best.dir = _against_throw(table, best)
 	if best.is_empty():
-		var target: Dictionary = table.ball(targets.pick_random())
+		# Sem tacada boa: ao menos acerta direto uma bola alvo com o caminho livre (bater noutra
+		# antes é falta — na Sinuca do Bar, encostar numa bola dele mesmo dá sopro para você).
+		var free := targets.filter(func(n): return _clear(table, cue.pos, table.ball(n).pos, [0, n]))
+		var target: Dictionary = table.ball((free if not free.is_empty() else targets).pick_random())
 		var fallback: Vector2 = target.pos - cue.pos
 		best = {"dir": fallback.normalized(), "power": 0.45}
 	best.dir = best.dir.rotated(randfn(0.0, ERROR[level]))

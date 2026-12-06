@@ -57,6 +57,7 @@ var closed: Array = [] ## Caçapas tampadas (índices de pockets()): a cartola d
 var _clock := 0.0 ## Tempo de bola rolando: o bicho só anda enquanto a mesa está viva.
 # Registro da tacada atual
 var first_hit := -1
+var cue_hits: Array = [] ## Todas as bolas que a branca encostou nesta tacada (na ordem).
 var potted: Array = []
 var blast_used := false
 # Acontecimentos da tacada (sons e efeitos leem isto). Quem consome limpa a lista.
@@ -91,6 +92,7 @@ func ball(num: int) -> Dictionary:
 ## de -1 a 1 (a bolinha de efeito). elevation = inclinação do taco em radianos (0 = deitado).
 func shoot(dir: Vector2, power: float, english := Vector2.ZERO, elevation := 0.0) -> void:
 	first_hit = -1
+	cue_hits = []
 	potted = []
 	blast_used = false
 	golden_pots = 0
@@ -367,6 +369,10 @@ func _collide() -> void:
 			_climb(b, back)
 			a.pos += a.vel * back # devolve o tempo que voltamos, já com as velocidades novas
 			b.pos += b.vel * back
+			if a.num == 0 or b.num == 0:
+				var touched: int = b.num if a.num == 0 else a.num
+				if not cue_hits.has(touched):
+					cue_hits.append(touched)
 			if first_hit == -1 and (a.num == 0 or b.num == 0):
 				first_hit = b.num if a.num == 0 else a.num
 				if blast > 0.0 and not blast_used:
@@ -724,6 +730,14 @@ func respot_cue(want: Vector2 = Vector2(-0.65, 0.0)) -> void:
 	cue.h = 0.0
 	cue.vh = 0.0
 	cue.pos = free_spot(want)
+
+## Monta a mesa com posições livres: branca em `cue` e cada bola em [num, Vector2].
+## (A Sinuca do Bar usa isto: a branca no centro e as bolas de cada jogador no seu lado.)
+func place(cue: Vector2, list: Array) -> void:
+	balls = []
+	add_ball(0, cue)
+	for e in list:
+		add_ball(int(e[0]), e[1])
 
 ## Monta um triângulo com as bolas informadas.
 func rack(numbers: Array) -> void:
