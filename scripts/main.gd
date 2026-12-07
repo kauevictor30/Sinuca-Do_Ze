@@ -20,6 +20,7 @@ const Cheat := preload("res://scripts/trapaca.gd")
 const Manhas := preload("res://scripts/manhas.gd")
 const Estilo := preload("res://scripts/estilo.gd")
 const Discoteca := preload("res://scripts/discoteca.gd")
+const Reforma := preload("res://scripts/reforma.gd")
 ## O adversário do clássico: um boneco de madeira (é ele quem vigia a trapaça).
 const DUMMY := preload("res://cenas/personagens/boneco.tscn")
 const BOT_NAMES := ["fácil", "médio", "difícil"]
@@ -54,6 +55,7 @@ var rival_skin := "classico" ## Taco do adversário (bot ou amigo): sorteado a c
 var pitacos: PitacosDados = load("res://dados/pitacos.tres")
 var view: View
 var lobby: Lobby
+var reforma: Reforma ## Modo Reforma: montar o salão do bar (móveis na grade).
 var hud: Hud
 var net: Net
 var state := State.MENU
@@ -138,6 +140,13 @@ func _ready() -> void:
 	hud.cheat_pressed.connect(_on_cheat_pressed)
 	hud.catch_pressed.connect(_on_catch_pressed)
 	_apply_volumes()
+	reforma = Reforma.new()
+	reforma.view = view
+	reforma.wallet = wallet
+	reforma.hud = hud
+	add_child(reforma)
+	reforma.closed.connect(lobby.refresh_spots) # o balcão ou a radiola podem ter mudado de lugar
+	reforma.closed.connect(show_title)
 	_rack(table) # a mesa do fundo já aparece do jeito do jogo salvo
 	view.build_balls(table)
 	show_title()
@@ -179,12 +188,20 @@ func show_title() -> void:
 		"run": show_run,
 		"net": show_multiplayer,
 		"bar": show_menu,
+		"reforma": show_reforma,
 		"skins": show_skins,
 		"shop": show_shop.bind(show_title),
 		"radio": show_radiola.bind(show_title),
 		"options": show_options.bind(show_title),
 		"quit": _confirm_quit,
 	})
+
+## Reforma do salão: câmera de cima, móveis na grade. "Pronto" volta pra tela inicial.
+func show_reforma() -> void:
+	_menu_mode()
+	hud.close()
+	view.orbit = false
+	reforma.open()
 
 func _confirm_quit() -> void:
 	_menu("JÁ VAI, PARCEIRO?\nO Zé guarda sua mesa.", [

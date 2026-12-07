@@ -42,6 +42,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 	var dock := Kit.hbox(body, 14)
 	dock.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dock(dock, "bar", "Bar do Zé", on.bar)
+	_dock(dock, "wrench", "Reforma", on.reforma)
 	_dock(dock, "cue", "Tacos", on.skins)
 	_dock(dock, "chalk", "Oficina", on.shop)
 	_dock(dock, "note", "Radiola", on.radio)
@@ -399,7 +400,7 @@ static func options(hud, d: Dictionary, on: Dictionary) -> void:
 	var cv := Kit.vbox(credits, 10)
 	Kit.text(cv, "CRÉDITOS", 30, Kit.YELLOW, true, 8)
 	for line in ["Um jogo da Lost Boys Studio", "Sons de sinuca: alex_jauk e freesound_community (Pixabay)",
-			"Fontes: Alfa Slab One (JM Solé) e Shrikhand (Jonny Pinhorn), licença OFL", "Feito com Godot Engine"]:
+			"Fontes: Ga Maamli (Sorkin Type), Alfa Slab One (JM Solé) e Shrikhand (Jonny Pinhorn), licença OFL", "Feito com Godot Engine"]:
 		var l := Kit.text(cv, line, 20, Kit.LIGHT, false, 6)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Kit.spacer(cv)

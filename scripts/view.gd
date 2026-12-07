@@ -22,6 +22,8 @@ var orbit := false   ## Menus: a câmera passeia pelo bar.
 var placing := false ## Bola na mão: força a vista de cima para tocar na mesa.
 var seated := false  ## Menu: olhar do jogador sentado no bar (o lobby atualiza "seat").
 var seat := Transform3D()
+var framing := false ## Reforma: câmera parada em "frame", vendo o salão de cima (o reforma.gd atualiza).
+var frame := Transform3D()
 var fx: Fx
 var sfx: Sfx
 var mood := 0        ## 0 clássico, 1 roguelite, 2 chefe.
@@ -56,6 +58,7 @@ var _table: Table ## Mesa que está sendo desenhada (as armadilhas leem dela).
 var rival: Node3D ## Adversário em pé ao lado da mesa (cenas/personagens/*.tscn), ou null.
 var spectating := false ## Vez do adversário: câmera do outro lado da mesa, olhando ele jogar.
 var _spectate_from := Vector2.ZERO ## Onde ele vai tacar (a câmera fica do lado oposto).
+var _rival_fade := 0.0 ## Transparência do adversário agora (0 inteiro .. 0.75 fantasma).
 var _bot_tip := 0.05 ## Distância da ponta do taco até a branca quando o adversário segura.
 ## Pose de tacada do personagem (personagem.gd): a mão do taco fica GRIP_FWD à frente dos pés
 ## (negativo = atrás) e a mão da ponte BRIDGE_FROM_GRIP mais à frente, no taco.
@@ -490,6 +493,7 @@ func set_rival(scene: PackedScene) -> Node3D:
 	if scene == null or worlds == null:
 		return null
 	rival = scene.instantiate()
+	_rival_fade = 0.0
 	add_child(rival)
 	_place_rival()
 	return rival
@@ -685,6 +689,34 @@ func _process(delta: float) -> void:
 		basis = basis.rotated(Vector3.UP, sin(t * 0.9) * 0.05 * _drunk).rotated(_view.basis.z, sin(t * 0.6) * 0.07 * _drunk)
 	camera.transform = Transform3D(basis, _view.origin + jitter)
 	_update_dof()
+	_fade_rival(delta)
+
+## Adversário entre a câmera e a mesa (na 1ª pessoa ele fica bem na frente da branca): vira um
+## fantasma para não tapar a jogada. Na vez dele não: é ele que a gente quer ver.
+func _fade_rival(delta: float) -> void:
+	if rival == null:
+		return
+	var next := move_toward(_rival_fade, 0.75 if _rival_blocks() else 0.0, delta * 4.0)
+	if next == _rival_fade:
+		return
+	_rival_fade = next
+	for g in rival.find_children("*", "GeometryInstance3D", true, false):
+		g.transparency = next
+
+## Algum ponto do corpo dele (canela, quadril, peito, cabeça) aparece no meio da tela e perto da câmera.
+func _rival_blocks() -> bool:
+	if orbit or seated or spectating or preview != "":
+		return false
+	var screen := get_viewport().get_visible_rect()
+	screen = screen.grow(-screen.size.y * 0.1)
+	var eye := camera.global_position
+	for h in [0.4, 0.9, 1.3, 1.6]:
+		var p: Vector3 = rival.global_position + Vector3.UP * h
+		if camera.is_position_behind(p) or Vector2(p.x - eye.x, p.z - eye.z).length() > 2.4:
+			continue
+		if screen.has_point(camera.unproject_position(p)):
+			return true
+	return false
 
 ## Desfoque de fundo só nos menus (o bar vira pano de fundo e o letreiro salta) e na bebedeira.
 ## Na partida, não: no renderizador de celular (Mobile) o desfoque de longe borrou a tela inteira
@@ -710,6 +742,10 @@ func _camera_target(delta: float) -> Transform3D:
 		eye = Vector3(0.0, 0.55, 1.35)
 		look = Vector3(0.38, 0.28, 0.0) # olha à direita do taco: ele fica à esquerda e a janela da loja à direita
 		return Transform3D(Basis.looking_at(look - eye, Vector3.UP), eye)
+	if framing:
+		camera.cull_mask = all_layers & ~(1 << (Bar.CEILING_LAYER - 1)) # a luminária taparia a mesa vista de cima
+		_fov = 60.0
+		return frame
 	if seated:
 		_fov = 70.0
 		return seat
@@ -719,13 +755,13 @@ func _camera_target(delta: float) -> Transform3D:
 		look = Vector3(0, -0.05, 0)
 		_fov = 55.0
 	elif spectating and not placing:
-		# Do outro lado da mesa, olhando o adversário de frente enquanto ele mira e taca.
-		# A luminária (camada do teto) ficaria bem na frente do rosto dele: some só nessa vista.
+		# Do lado comprido oposto ao dele, alta e afastada: a mesa inteira cabe e ele aparece
+		# jogando do outro lado. A luminária (camada do teto) ficaria na frente: some nessa vista.
 		camera.cull_mask = all_layers & ~(1 << (Bar.CEILING_LAYER - 1))
-		var opposite := -_spectate_from.normalized()
-		eye = Vector3(opposite.x * 2.0, 0.95, opposite.y * 1.6)
-		look = Vector3(_spectate_from.x * 0.55, 0.2, _spectate_from.y * 0.55)
-		_fov = 50.0
+		var side := -signf(_spectate_from.y) if absf(_spectate_from.y) > 0.01 else 1.0
+		eye = Vector3(0, 1.7, 2.0 * side)
+		look = Vector3(0, -0.1, -0.15 * side)
+		_fov = 52.0
 	elif placing or cam_mode != Cam.FIRST:
 		# Luminária e bandeirinhas (camada 2) sumiriam na frente da mesa vista de cima.
 		camera.cull_mask = all_layers & ~(1 << (Bar.CEILING_LAYER - 1))

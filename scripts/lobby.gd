@@ -1,6 +1,6 @@
 @tool
 extends Node3D
-## Menu em 1ª pessoa: o jogador sentado na mesa de plástico do bar.
+## Menu em 1ª pessoa: o Zé em pé atrás do balcão do bar dele.
 ## Arrastar olha em volta; tocar (ou E) interage com o que está na mira:
 ## garrafa = beber (ou pedir uma pro Zé), radiola = controles da música, mesa de sinuca = menu de modos.
 
@@ -25,18 +25,20 @@ var music: AudioStreamPlayer3D ## O player da cena (com a playlist); pode faltar
 var active := false:
 	set(value):
 		active = value
+		if value:
+			refresh_spots()
 		_capture(value)
 
-## Posições lidas dos marcadores da cena do bar (%Assento, %LugarDaGarrafa, %MiraRadiola).
+## Lugares lidos do salão (salao_3d.gd): mudam quando a reforma mexe no balcão ou na radiola.
 var _eye: Vector3
 var _bottle_home: Vector3
-var _radiola: Vector3
+var _base_yaw := 0.0 ## Do balcão olhando para a mesa; _yaw gira a partir daqui.
 var discos := Discoteca.new() ## As músicas da radiola (as do jogo e as importadas).
 var _track := 0
 var _music_off := false
 var volume := 0.8 ## 0 a 1; vai no bus "Musica" (a distância da radiola é o nó 3D que calcula).
-var _yaw := -0.45
-var _pitch := -0.2
+var _yaw := 0.0
+var _pitch := -0.5 # olhando por cima do balcão: a garrafa embaixo, a mesa no meio
 var _time := 0.0
 var _sips := 0 ## Goles que restam na garrafa aberta (começa sem nenhuma).
 var _busy := false
@@ -49,12 +51,11 @@ var _cross: Label
 var _prompt: Label
 
 func _ready() -> void:
-	_eye = view.bar.spot("Assento")
-	_bottle_home = view.bar.spot("LugarDaGarrafa")
-	_radiola = view.bar.spot("MiraRadiola")
 	_build_bottle()
 	if Engine.is_editor_hint():
+		_bottle.visible = false # no editor o salão não é montado: a garrafa não tem balcão
 		return
+	refresh_spots()
 	_build_hud()
 	if music == null:
 		return
@@ -63,6 +64,18 @@ func _ready() -> void:
 	_apply_volume()
 	if has_music():
 		_play_track()
+
+## Relê do salão onde o Zé fica, a garrafa e a radiola (e leva o som até ela).
+func refresh_spots() -> void:
+	var salao = view.bar.salao
+	if salao == null:
+		return
+	_eye = salao.eye()
+	_bottle_home = salao.bottle_spot()
+	_bottle.global_position = _bottle_home
+	_base_yaw = atan2(-_eye.z, -_eye.x) # a mesa fica na origem
+	if music:
+		music.global_position = salao.music_spot()
 
 # ---------- Olhar e mira ----------
 
@@ -76,7 +89,7 @@ func _process(delta: float) -> void:
 		_turn(look.limit_length(1.0) * delta * 2.2)
 	# Depois de uns goles o olhar balança sozinho (uma cerveja já se sente; seis é o máximo do balanço).
 	var drunk := minf(wallet.drunk / 3.0, 2.0)
-	var yaw := _yaw + sin(_time * 1.1) * 0.07 * drunk
+	var yaw := _base_yaw + _yaw + sin(_time * 1.1) * 0.07 * drunk
 	var pitch := _pitch + sin(_time * 0.8) * 0.05 * drunk
 	var forward := Vector3(cos(pitch) * cos(yaw), sin(pitch), cos(pitch) * sin(yaw))
 	var basis := Basis.looking_at(forward, Vector3.UP).rotated(forward, sin(_time * 0.7) * 0.06 * drunk)
@@ -92,6 +105,8 @@ func _target_on(forward: Vector3) -> String:
 	var best := ""
 	var best_miss := 1.0
 	for id in TARGETS:
+		if id == "radiola" and not view.bar.salao.has_radiola():
+			continue
 		var rel := _target_pos(id) - _eye
 		var along := rel.dot(forward)
 		if along <= 0.0:
@@ -107,7 +122,7 @@ func _target_pos(id: String) -> Vector3:
 		"garrafa":
 			return _bottle.global_position + Vector3(0, 0.15, 0)
 		"radiola":
-			return _radiola
+			return view.bar.salao.radiola_spot()
 	return Vector3.ZERO
 
 ## Celular não tem mouse: lá o olhar é por arrastar o dedo.
@@ -144,7 +159,7 @@ func _mouse_look(event: InputEvent) -> void:
 		_capture(false)
 
 func _turn(amount: Vector2) -> void:
-	_yaw = clampf(_yaw + amount.x, -2.2, 1.4)
+	_yaw = clampf(_yaw + amount.x, -1.9, 1.9)
 	_pitch = clampf(_pitch - amount.y, -1.1, 0.7)
 
 ## Celular: arrastar olha; um toque sem arrastar interage.

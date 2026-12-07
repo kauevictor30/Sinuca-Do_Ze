@@ -23,13 +23,9 @@ func _ready() -> void:
 ## Liga um cenário (null = o bar). second = 2º andar do mundo (praia à noite, fogos, trono).
 func show_world(scene: PackedScene, second := false) -> void:
 	var outdoor := scene != null
-	# Do bar só fica a iluminação da mesa; paredes, balcão e teto somem.
-	for child in bar.get_children():
-		if child.name != "Iluminacao":
-			child.visible = not outdoor
+	bar.set_outdoor(outdoor) # do bar só fica a iluminação da mesa
 	for other in _scenes:
 		_scenes[other].visible = false
-	bar.outdoor = outdoor
 	current = _world(scene) if outdoor else null
 	if not outdoor:
 		_ambient.environment = _bar_sky
