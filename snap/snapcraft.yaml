@@ -1,14 +1,16 @@
-# Receita do Snap. Build (precisa do LXD): snapcraft   |   envio: snapcraft upload --release=edge sinuca-do-ze_1.0_amd64.snap
+# Receita do Snap. Build (precisa do LXD): snapcraft   |   envio: snapcraft upload --release=edge sinuca-do-ze_1.1_amd64.snap
 name: sinuca-do-ze
 title: Sinuca do Zé
 base: core24
-version: '1.0'
+version: '1.1'
 summary: Bar pool with bets and a roguelite
 description: |
   Pull up a chair at Zé's bar: cold beer, plastic tables and a pool table waiting for a challenger.
 
   - Classic 8-ball against bots, for fun or betting your money
-  - Roguelite mode "The King of the Table": perks, duels and bosses
+  - Roguelite mode "The King of the Table": 4 themed worlds, perks, table traps and bosses with their own tricks
+  - Cheat when nobody's looking, but get caught and you pay the fine
+  - Opponents who walk to the table, lean over the shot and comment on every play
   - Aim with ball path projection and cue ball spin
   - Multiplayer on the same Wi-Fi or with a room code
   - Cue shop with collectible skins and gamepad support
