@@ -12,10 +12,12 @@ const Toon := preload("res://scripts/toon.gd")
 const Worlds := preload("res://scripts/worlds.gd")
 const HEIGHT := 3.81 ## Pé-direito: o teto fica onde a luminária da mesa está pendurada.
 const TILE_H := 1.4 ## Altura do azulejo na parede.
-const EYE := 1.6 ## Altura do olho do Zé em pé atrás do balcão.
+const BODY := 0.2 ## Meia largura do corpo do Zé andando: ele não encosta o nariz na parede.
 
 var planta := Salao.new()
 var ceiling_layer := 1 ## Camada visual do teto (o bar passa a dele, que as câmeras de cima escondem).
+## Materiais da sala antiga (bar.gd passa os de cenas/bar.tscn): chao, azulejo, parede, friso, teto.
+var materials := {}
 var room: Node3D ## Tudo do salão, em metros a partir do canto (0, 0) da planta.
 var nodes: Array[Node3D] = [] ## Desenho de cada móvel, na mesma ordem de planta.items.
 var _shell: Node3D
@@ -41,18 +43,20 @@ func rebuild() -> void:
 	var side := planta.size() * Salao.CELL
 	var mid := side * 0.5
 	var floor_node := _quad(Vector2(side, side), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(mid, 0, mid)))
-	floor_node.material_override = Toon.checker(Color("9e3b2f"), Color("86301f"), 0.25, 0.6) # lajota vermelhona
+	floor_node.material_override = materials.get("chao")
 	var ceiling := _quad(Vector2(side, side), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(mid, HEIGHT, mid)))
-	ceiling.material_override = Toon.material(Color("d8ccb0"))
+	ceiling.material_override = materials.get("teto")
 	ceiling.layers = 1 << (ceiling_layer - 1)
-	var tiles := Toon.checker(Color("f4f1ea"), Color("dcd8cf"), 0.15, 0.3)
-	var paint := Toon.material(Color("e8dcc0"))
 	# Cada parede olha para dentro: [giro em y, ponto do pé no meio da parede].
 	for wall in [[0.0, Vector3(mid, 0, 0)], [PI, Vector3(mid, 0, side)], [PI * 0.5, Vector3(0, 0, mid)], [-PI * 0.5, Vector3(side, 0, mid)]]:
 		var basis := Basis(Vector3.UP, wall[0])
 		var foot: Vector3 = wall[1]
-		_quad(Vector2(side, TILE_H), Transform3D(basis, foot + Vector3.UP * TILE_H * 0.5)).material_override = tiles
-		_quad(Vector2(side, HEIGHT - TILE_H), Transform3D(basis, foot + Vector3.UP * (TILE_H + HEIGHT) * 0.5)).material_override = paint
+		_quad(Vector2(side, TILE_H), Transform3D(basis, foot + Vector3.UP * TILE_H * 0.5)).material_override = materials.get("azulejo")
+		_quad(Vector2(side, HEIGHT - TILE_H), Transform3D(basis, foot + Vector3.UP * (TILE_H + HEIGHT) * 0.5)).material_override = materials.get("parede")
+		# Friso de madeira onde o azulejo acaba (o roda-meio da sala antiga).
+		var trim := Toon.box(_shell, Vector3(side, 0.06, 0.04), Vector3.ZERO, Color.WHITE)
+		trim.transform = Transform3D(basis, foot + Vector3.UP * TILE_H + basis.z * 0.02)
+		trim.material_override = materials.get("friso")
 	for item in planta.items:
 		var node := Node3D.new()
 		_furniture.add_child(node)
@@ -84,9 +88,34 @@ func _first(id: String) -> int:
 			return i
 	return -1
 
-## Olho do Zé em pé atrás do balcão.
-func eye() -> Vector3:
-	return nodes[_first("balcao_cimento")].global_transform * Vector3(0, EYE, -0.15)
+# ---------- Andar (o lobby pergunta aqui onde o Zé pode pisar) ----------
+
+## Célula da planta embaixo de um ponto do mundo.
+func cell_at(world: Vector3) -> Vector2i:
+	var local := room.global_transform.affine_inverse() * world
+	return Vector2i(floori(local.x / Salao.CELL), floori(local.z / Salao.CELL))
+
+## Dá pra ficar em pé aqui? Os quatro cantos do corpo têm que cair em chão livre.
+func free_at(feet: Vector3) -> bool:
+	for corner in [Vector3(-BODY, 0, -BODY), Vector3(BODY, 0, -BODY), Vector3(-BODY, 0, BODY), Vector3(BODY, 0, BODY)]:
+		if not planta.walkable(cell_at(feet + corner)):
+			return false
+	return true
+
+## Onde o Zé começa (pé no chão): encostado na frente do balcão, ou no chão livre mais perto dali.
+func start_spot() -> Vector3:
+	var want := nodes[_first("balcao_cimento")].global_transform * Vector3(0, 0, 0.75)
+	if free_at(want):
+		return want
+	var best := want
+	var best_d := INF
+	for y in planta.size():
+		for x in planta.size():
+			var p := room.global_transform * Vector3((x + 0.5) * Salao.CELL, 0, (y + 0.5) * Salao.CELL)
+			if free_at(p) and p.distance_to(want) < best_d:
+				best_d = p.distance_to(want)
+				best = p
+	return best
 
 ## Onde a garrafa dele fica: na beirada da frente do balcão, à direita (entra na vista de cara).
 func bottle_spot() -> Vector3:

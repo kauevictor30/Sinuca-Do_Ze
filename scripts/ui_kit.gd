@@ -838,7 +838,7 @@ class Sign extends Control:
 	const KIT := preload("res://scripts/ui_kit.gd")
 	var title := "Sinuca do Zé"
 	var subtitle := "CERVEJA GELADA • TIRA-GOSTO"
-	var since := "desde 1987"
+	var since := "desde 2010"
 	var _t := 0.0
 
 	func _init() -> void:

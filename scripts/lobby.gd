@@ -1,10 +1,11 @@
 @tool
 extends Node3D
-## Menu em 1ª pessoa: o Zé em pé atrás do balcão do bar dele.
-## Arrastar olha em volta; tocar (ou E) interage com o que está na mira:
+## Menu em 1ª pessoa: o Zé andando pelo bar dele. Começa encostado no balcão, olhando a mesa.
+## Andar: WASD, analógico esquerdo ou o joystick da tela (celular). Olhar: mouse, analógico
+## direito ou arrastar o dedo. Tocar (ou E) interage com o que está na mira:
 ## garrafa = beber (ou pedir uma pro Zé), radiola = controles da música, mesa de sinuca = menu de modos.
 
-signal picked(id: String) ## "mesa", "radiola" ou "ze": o main abre a janela certa.
+signal picked(id: String) ## "mesa", "radiola" ou "freezer": o main abre a janela certa.
 
 const View := preload("res://scripts/view.gd")
 const Toon := preload("res://scripts/toon.gd")
@@ -16,6 +17,9 @@ const TARGETS := {
 	"radiola": {"prompt": "Mexer na radiola", "radius": 0.7},
 	"garrafa": {"prompt": "Tomar uma", "radius": 0.13},
 }
+const EYE := 1.6 ## Altura do olho do Zé.
+const SPEED := 1.6 ## Metros por segundo, andando sem pressa.
+const REACH := 2.2 ## Garrafa e radiola: só de perto. A mesa vale de qualquer canto do bar.
 
 var view: View
 var wallet: Economy ## economy.gd: cervejas compradas e o quanto o jogador já bebeu.
@@ -30,15 +34,17 @@ var active := false:
 		_capture(value)
 
 ## Lugares lidos do salão (salao_3d.gd): mudam quando a reforma mexe no balcão ou na radiola.
+var _feet: Vector3 ## Onde o Zé pisa (o salão diz se dá pra pisar: salao_3d.free_at).
 var _eye: Vector3
 var _bottle_home: Vector3
-var _base_yaw := 0.0 ## Do balcão olhando para a mesa; _yaw gira a partir daqui.
+var _base_yaw := 0.0 ## Olhando para a mesa ao entrar no bar; _yaw gira a partir daqui.
+var _stride := 0.0 ## Quanto já andou: balança a cabeça a cada passo.
 var discos := Discoteca.new() ## As músicas da radiola (as do jogo e as importadas).
 var _track := 0
 var _music_off := false
 var volume := 0.8 ## 0 a 1; vai no bus "Musica" (a distância da radiola é o nó 3D que calcula).
 var _yaw := 0.0
-var _pitch := -0.5 # olhando por cima do balcão: a garrafa embaixo, a mesa no meio
+var _pitch := -0.25
 var _time := 0.0
 var _sips := 0 ## Goles que restam na garrafa aberta (começa sem nenhuma).
 var _busy := false
@@ -46,6 +52,9 @@ var _bottle: Node3D
 var _aimed := ""
 var _press_pos := Vector2.ZERO
 var _dragged := false
+var _look_finger := -1 ## Dedo que está olhando (celular); o outro pode estar no joystick.
+var _move_finger := -1
+var _stick: Stick ## Joystick da tela (só no celular).
 var _hud: Control
 var _cross: Label
 var _prompt: Label
@@ -70,10 +79,13 @@ func refresh_spots() -> void:
 	var salao = view.bar.salao
 	if salao == null:
 		return
-	_eye = salao.eye()
+	_feet = salao.start_spot()
+	_eye = _feet + Vector3.UP * EYE
 	_bottle_home = salao.bottle_spot()
 	_bottle.global_position = _bottle_home
-	_base_yaw = atan2(-_eye.z, -_eye.x) # a mesa fica na origem
+	_base_yaw = atan2(-_feet.z, -_feet.x) # a mesa fica na origem
+	_yaw = 0.0
+	_pitch = -0.25
 	if music:
 		music.global_position = salao.music_spot()
 
@@ -83,17 +95,16 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint() or view == null:
 		return
 	_time += delta
-	if active and not _busy: # controle: os dois analógicos olham em volta
-		var look := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down") \
-			+ Input.get_vector("fine_left", "fine_right", "fine_up", "fine_down")
-		_turn(look.limit_length(1.0) * delta * 2.2)
+	if active and not _busy: # controle: analógico direito olha, o esquerdo anda
+		_turn(Input.get_vector("fine_left", "fine_right", "fine_up", "fine_down") * delta * 2.2)
+		_walk(_move_input(), delta)
 	# Depois de uns goles o olhar balança sozinho (uma cerveja já se sente; seis é o máximo do balanço).
 	var drunk := minf(wallet.drunk / 3.0, 2.0)
 	var yaw := _base_yaw + _yaw + sin(_time * 1.1) * 0.07 * drunk
 	var pitch := _pitch + sin(_time * 0.8) * 0.05 * drunk
 	var forward := Vector3(cos(pitch) * cos(yaw), sin(pitch), cos(pitch) * sin(yaw))
 	var basis := Basis.looking_at(forward, Vector3.UP).rotated(forward, sin(_time * 0.7) * 0.06 * drunk)
-	view.seat = Transform3D(basis, _eye)
+	view.seat = Transform3D(basis, _eye + Vector3.UP * sin(_stride * 7.0) * 0.025)
 	_aimed = _target_on(forward) if active and not _busy else ""
 	_hud.visible = active
 	_bottle.visible = _busy or _sips > 0 or wallet.beers > 0
@@ -106,6 +117,8 @@ func _target_on(forward: Vector3) -> String:
 	var best_miss := 1.0
 	for id in TARGETS:
 		if id == "radiola" and not view.bar.salao.has_radiola():
+			continue
+		if id != "mesa" and _target_pos(id).distance_to(_eye) > REACH:
 			continue
 		var rel := _target_pos(id) - _eye
 		var along := rel.dot(forward)
@@ -159,23 +172,100 @@ func _mouse_look(event: InputEvent) -> void:
 		_capture(false)
 
 func _turn(amount: Vector2) -> void:
-	_yaw = clampf(_yaw + amount.x, -1.9, 1.9)
+	_yaw = wrapf(_yaw + amount.x, -PI, PI)
 	_pitch = clampf(_pitch - amount.y, -1.1, 0.7)
 
-## Celular: arrastar olha; um toque sem arrastar interage.
+## Celular: um dedo no canto de baixo à esquerda anda (joystick); outro dedo arrastando olha,
+## e um toque sem arrastar interage. Cada dedo tem seu número (index): dá pra andar e olhar juntos.
+## Os eventos de "mouse de mentira" que o celular também manda ficam de fora.
 func _touch_look(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventScreenTouch:
 		if event.pressed:
-			_press_pos = event.position
-			_dragged = false
-		elif not _dragged:
-			interact()
-	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-		# Só vira "arrastar" depois de andar uns pixels; senão um toque tremido não interagiria.
-		if event.position.distance_to(_press_pos) > 12.0:
-			_dragged = true
-		if _dragged:
-			_turn(event.relative * 0.005)
+			if _move_finger < 0 and _stick.grabs(event.position):
+				_move_finger = event.index
+				_stick.press(event.position)
+			elif _look_finger < 0:
+				_look_finger = event.index
+				_press_pos = event.position
+				_dragged = false
+		elif event.index == _move_finger:
+			_move_finger = -1
+			_stick.release()
+		elif event.index == _look_finger:
+			_look_finger = -1
+			if not _dragged:
+				interact()
+	elif event is InputEventScreenDrag:
+		if event.index == _move_finger:
+			_stick.drag(event.position)
+		elif event.index == _look_finger:
+			# Só vira "arrastar" depois de andar uns pixels; senão um toque tremido não interagiria.
+			if event.position.distance_to(_press_pos) > 12.0:
+				_dragged = true
+			if _dragged:
+				_turn(event.relative * 0.005)
+
+# ---------- Andar ----------
+
+## Para onde andar: x = para a direita, y = para a frente (comprimento até 1).
+func _move_input() -> Vector2:
+	var keys := Vector2(
+		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))
+			- float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
+		float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+			- float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)))
+	var pad := Input.get_vector("aim_left", "aim_right", "aim_down", "aim_up")
+	return (keys + pad + _stick.value).limit_length(1.0)
+
+## Dá o passo. Cada eixo é testado sozinho: andando torto contra a parede (ou a mesa) o Zé
+## escorrega rente a ela em vez de travar.
+func _walk(move: Vector2, delta: float) -> void:
+	if move == Vector2.ZERO:
+		return
+	var yaw := _base_yaw + _yaw
+	var ahead := Vector3(cos(yaw), 0, sin(yaw))
+	var right := Vector3(-sin(yaw), 0, cos(yaw))
+	var step := (ahead * move.y + right * move.x) * SPEED * delta
+	var salao = view.bar.salao
+	for part in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
+		if salao.free_at(_feet + part):
+			_feet += part
+	_eye = _feet + Vector3.UP * EYE
+	_stride += step.length()
+
+## Joystick da tela: aparece num canto e segue o dedo que encostar na área de baixo à esquerda.
+class Stick extends Control:
+	const RADIUS := 80.0
+	var value := Vector2.ZERO ## x = direita, y = frente; comprimento até 1.
+	var _held := false
+	var _center := Vector2.ZERO
+	var _knob := Vector2.ZERO
+
+	func grabs(p: Vector2) -> bool:
+		var screen := get_viewport_rect().size
+		return p.x < screen.x * 0.4 and p.y > screen.y * 0.4
+
+	func press(p: Vector2) -> void:
+		_held = true
+		_center = p
+		drag(p)
+
+	func drag(p: Vector2) -> void:
+		_knob = (p - _center).limit_length(RADIUS)
+		value = Vector2(_knob.x, -_knob.y) / RADIUS
+		queue_redraw()
+
+	func release() -> void:
+		_held = false
+		_knob = Vector2.ZERO
+		value = Vector2.ZERO
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := _center if _held else Vector2(RADIUS + 50.0, get_viewport_rect().size.y - RADIUS - 70.0)
+		draw_circle(c, RADIUS, Color(0.13, 0.08, 0.06, 0.35))
+		draw_arc(c, RADIUS, 0.0, TAU, 48, Color(1.0, 0.95, 0.82, 0.6), 4.0, true)
+		draw_circle(c + _knob, 34.0, Color(1.0, 0.95, 0.82, 0.85))
 
 func _prompt_for(id: String) -> String:
 	if id != "garrafa":
@@ -183,8 +273,8 @@ func _prompt_for(id: String) -> String:
 	if _sips > 0:
 		return "Tomar uma"
 	if wallet.beers > 0:
-		return "Abrir uma gelada (%d na mesa)" % wallet.beers
-	return "Pedir uma pro Zé (R$ %d)" % Economy.BEER
+		return "Abrir uma gelada (%d no balcão)" % wallet.beers
+	return "Pegar uma no freezer (R$ %d)" % Economy.BEER
 
 func interact() -> void:
 	match _aimed:
@@ -200,14 +290,14 @@ func interact() -> void:
 				view.sfx.play("clink", 0.7)
 				_drink()
 			else:
-				picked.emit("ze")
+				picked.emit("freezer")
 		_:
 			picked.emit(_aimed)
 
-## O Zé trouxe a cerveja (o main já cobrou).
+## O Zé tirou uma do freezer (o main já descontou do caixa).
 func served() -> void:
 	view.sfx.play("clink", 0.8)
-	view.fx.popup("SAIU UMA GELADA!", _bottle_home + Vector3(0, 0.45, 0), Color("ffd60a"), 0.8)
+	view.fx.popup("TRINCANDO DE GELADA!", _bottle_home + Vector3(0, 0.45, 0), Color("ffd60a"), 0.8)
 
 # ---------- Garrafa ----------
 
@@ -216,10 +306,10 @@ func _build_bottle() -> void:
 	_bottle.position = _bottle_home
 	add_child(_bottle)
 	var glass := Color("7f4f24")
-	Toon.cyl(_bottle, 0.036, 0.036, 0.21, Vector3(0, 0.105, 0), glass, 0.003, 0.15)
-	Toon.cyl(_bottle, 0.013, 0.033, 0.11, Vector3(0, 0.265, 0), glass, 0.003, 0.15)
-	Toon.cyl(_bottle, 0.0375, 0.0375, 0.08, Vector3(0, 0.11, 0), Color("ffd60a"), 0.0) # rótulo
-	Toon.cyl(_bottle, 0.015, 0.015, 0.012, Vector3(0, 0.326, 0), Color("c1121f"), 0.002, 0.3) # tampinha
+	Toon.cyl(_bottle, 0.036, 0.036, 0.21, Vector3(0, 0.105, 0), glass, 0.15)
+	Toon.cyl(_bottle, 0.013, 0.033, 0.11, Vector3(0, 0.265, 0), glass, 0.15)
+	Toon.cyl(_bottle, 0.0375, 0.0375, 0.08, Vector3(0, 0.11, 0), Color("ffd60a")) # rótulo
+	Toon.cyl(_bottle, 0.015, 0.015, 0.012, Vector3(0, 0.326, 0), Color("c1121f"), 0.3) # tampinha
 
 ## Leva a garrafa até a boca (inclinada para o rosto), dá os goles e devolve à mesa.
 func _drink() -> void:
@@ -380,6 +470,11 @@ func _build_hud() -> void:
 	layer.add_child(_hud)
 	_cross = _hud_label("+", 44, 0.0)
 	_prompt = _hud_label("", 30, 48.0)
+	_stick = Stick.new()
+	_stick.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stick.visible = not uses_mouse_look() # no PC anda no teclado
+	_hud.add_child(_stick)
 
 func _hud_label(text: String, size: int, below: float) -> Label:
 	var label := Label.new()

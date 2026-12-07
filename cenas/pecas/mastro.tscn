@@ -1,14 +1,6 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vanxm"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.006
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8n5qd"]
-next_pass = SubResource("StandardMaterial3D_vanxm")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.5411765, 0.3529412, 0.16862746, 1)

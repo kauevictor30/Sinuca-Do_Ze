@@ -58,7 +58,7 @@ var _table: Table ## Mesa que está sendo desenhada (as armadilhas leem dela).
 var rival: Node3D ## Adversário em pé ao lado da mesa (cenas/personagens/*.tscn), ou null.
 var spectating := false ## Vez do adversário: câmera do outro lado da mesa, olhando ele jogar.
 var _spectate_from := Vector2.ZERO ## Onde ele vai tacar (a câmera fica do lado oposto).
-var _rival_fade := 0.0 ## Transparência do adversário agora (0 inteiro .. 0.75 fantasma).
+var _hole := 0.0 ## Raio do buraco no adversário em volta da branca (shaders/recorte.gdshader), em alturas de tela.
 var _bot_tip := 0.05 ## Distância da ponta do taco até a branca quando o adversário segura.
 ## Pose de tacada do personagem (personagem.gd): a mão do taco fica GRIP_FWD à frente dos pés
 ## (negativo = atrás) e a mão da ponte BRIDGE_FROM_GRIP mais à frente, no taco.
@@ -158,6 +158,7 @@ func _ready() -> void:
 	camera.near = 0.02
 	camera.attributes = CameraAttributesPractical.new()
 	add_child(camera)
+	_build_outline()
 	if not Engine.is_editor_hint():
 		var layer := CanvasLayer.new()
 		layer.layer = 0 # acima do 3D, abaixo do HUD
@@ -327,17 +328,17 @@ func _build_skin(id: String) -> void:
 	_built = id
 	match id:
 		"vassoura":
-			Toon.cyl(_stick, 0.011, 0.011, 1.38, Vector3(0, -0.135, 0), Color("e8c07d"), 0.003)
-			Toon.cyl(_stick, 0.0125, 0.0125, 0.07, Vector3(0, -0.86, 0), Color("3a86ff"), 0.003) # ponteira de plástico
-			Toon.cyl(_stick, 0.0115, 0.0115, 0.012, Vector3(0, 0.549, 0), Color("ef233c"), 0.002) # rosca
+			Toon.cyl(_stick, 0.011, 0.011, 1.38, Vector3(0, -0.135, 0), Color("e8c07d"))
+			Toon.cyl(_stick, 0.0125, 0.0125, 0.07, Vector3(0, -0.86, 0), Color("3a86ff")) # ponteira de plástico
+			Toon.cyl(_stick, 0.0115, 0.0115, 0.012, Vector3(0, 0.549, 0), Color("ef233c")) # rosca
 		"brasil":
 			_classic_shape(Color("009c3b"), Color("ffdf00"), Color("ffdf00"), Color("002776"))
 			for y in [0.0, 0.12, 0.24, 0.36]:
-				Toon.cyl(_stick, 0.0112, 0.0112, 0.025, Vector3(0, y, 0), Color("009c3b"), 0.0)
+				Toon.cyl(_stick, 0.0112, 0.0112, 0.025, Vector3(0, y, 0), Color("009c3b"))
 		"neon":
 			_classic_shape(Color("1b1622"), Color("1b1622"), Color("2b2d42"), Color("4cc9f0"))
 			for i in 5:
-				var band := Toon.cyl(_stick, 0.0122, 0.0122, 0.018, Vector3(0, -0.4 + i * 0.2, 0), Color.WHITE, 0.0)
+				var band := Toon.cyl(_stick, 0.0122, 0.0122, 0.018, Vector3(0, -0.4 + i * 0.2, 0), Color.WHITE)
 				band.material_override = Toon.glow(Color("4cc9f0") if i % 2 == 0 else Color("ff4dd8"), 3.0)
 		"ouro":
 			_classic_shape(Color("b8860b"), Color("fff3b0"), Color("ffd60a"), Color("fff3b0"))
@@ -351,28 +352,28 @@ func _build_skin(id: String) -> void:
 		"espingarda":
 			var steel := Color("2b2d42")
 			var wood := Color("5c3317") # nogueira (a luz cartoon clareia bastante)
-			Toon.cyl(_stick, 0.012, 0.012, 0.5, Vector3(0, 0.305, 0), steel, 0.003, 0.25) # cano
-			Toon.cyl(_stick, 0.0145, 0.0145, 0.02, Vector3(0, 0.545, 0), Color("14141a"), 0.002, 0.25) # boca
-			Toon.box(_stick, Vector3(0.004, 0.008, 0.006), Vector3(0, 0.535, 0.014), Color("ffd60a"), 0.0) # mira
-			Toon.box(_stick, Vector3(0.03, 0.2, 0.024), Vector3(0, 0.2, -0.017), wood, 0.003) # telha de madeira
-			Toon.box(_stick, Vector3(0.032, 0.11, 0.045), Vector3(0, 0.0, -0.005), Color("3d405b"), 0.003, 0.3) # culatra
-			Toon.box(_stick, Vector3(0.006, 0.05, 0.02), Vector3(0, -0.01, -0.04), Color("14141a"), 0.0) # guarda-mato
-			Toon.box(_stick, Vector3(0.036, 0.3, 0.05), Vector3(0, -0.2, -0.03), wood, 0.003) # coronha
-			Toon.box(_stick, Vector3(0.04, 0.02, 0.07), Vector3(0, -0.355, -0.04), Color("2b1a10"), 0.003)
+			Toon.cyl(_stick, 0.012, 0.012, 0.5, Vector3(0, 0.305, 0), steel, 0.25) # cano
+			Toon.cyl(_stick, 0.0145, 0.0145, 0.02, Vector3(0, 0.545, 0), Color("14141a"), 0.25) # boca
+			Toon.box(_stick, Vector3(0.004, 0.008, 0.006), Vector3(0, 0.535, 0.014), Color("ffd60a")) # mira
+			Toon.box(_stick, Vector3(0.03, 0.2, 0.024), Vector3(0, 0.2, -0.017), wood) # telha de madeira
+			Toon.box(_stick, Vector3(0.032, 0.11, 0.045), Vector3(0, 0.0, -0.005), Color("3d405b"), 0.3) # culatra
+			Toon.box(_stick, Vector3(0.006, 0.05, 0.02), Vector3(0, -0.01, -0.04), Color("14141a")) # guarda-mato
+			Toon.box(_stick, Vector3(0.036, 0.3, 0.05), Vector3(0, -0.2, -0.03), wood) # coronha
+			Toon.box(_stick, Vector3(0.04, 0.02, 0.07), Vector3(0, -0.355, -0.04), Color("2b1a10"))
 			_hammer = Node3D.new()
 			_hammer.position = Vector3(0, -0.035, 0.018)
 			_stick.add_child(_hammer)
-			Toon.box(_hammer, Vector3(0.008, 0.01, 0.022), Vector3(0, 0, 0.01), Color("14141a"), 0.002)
+			Toon.box(_hammer, Vector3(0.008, 0.01, 0.022), Vector3(0, 0, 0.01), Color("14141a"))
 		_:
 			_classic_shape(Color("2b1a10"), Color("ffc300"), Color("e9c46a"), Color("3a86ff"))
 
 ## O formato do taco do bar (cabo, anel, haste, virola e ponta), com as cores de cada skin.
 func _classic_shape(butt: Color, ring: Color, shaft: Color, tip: Color) -> void:
-	Toon.cyl(_stick, 0.0118, 0.0165, 0.68, Vector3(0, -0.56, 0), butt, 0.003)
-	Toon.cyl(_stick, 0.0115, 0.0118, 0.03, Vector3(0, -0.205, 0), ring, 0.003)
-	Toon.cyl(_stick, 0.0075, 0.0115, 0.72, Vector3(0, 0.17, 0), shaft, 0.003)
-	Toon.cyl(_stick, 0.0075, 0.0075, 0.015, Vector3(0, 0.5375, 0), Color("fffbea"), 0.002)
-	Toon.cyl(_stick, 0.007, 0.0075, 0.008, Vector3(0, 0.549, 0), tip, 0.002)
+	Toon.cyl(_stick, 0.0118, 0.0165, 0.68, Vector3(0, -0.56, 0), butt)
+	Toon.cyl(_stick, 0.0115, 0.0118, 0.03, Vector3(0, -0.205, 0), ring)
+	Toon.cyl(_stick, 0.0075, 0.0115, 0.72, Vector3(0, 0.17, 0), shaft)
+	Toon.cyl(_stick, 0.0075, 0.0075, 0.015, Vector3(0, 0.5375, 0), Color("fffbea"))
+	Toon.cyl(_stick, 0.007, 0.0075, 0.008, Vector3(0, 0.549, 0), tip)
 
 ## Base com Y ao longo do taco e Z sempre "para cima" (a coronha da espingarda não gira de lado).
 static func _along(axis: Vector3) -> Basis:
@@ -413,8 +414,6 @@ func build_balls(table: Table) -> void:
 		var striped := Estilo.listrada(num)
 		var color := ball_color(num)
 		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(Estilo.BRANCA if striped else color), Vector3.ZERO)
-		# Contorno fino de desenho: separa a bola do pano em tela pequena (e casa com os bonecos).
-		node.material_override.next_pass = Toon.outline(0.0022)
 		if striped:
 			var band := CylinderMesh.new()
 			band.top_radius = Table.R * 1.012
@@ -493,8 +492,8 @@ func set_rival(scene: PackedScene) -> Node3D:
 	if scene == null or worlds == null:
 		return null
 	rival = scene.instantiate()
-	_rival_fade = 0.0
-	add_child(rival)
+	add_child(rival) # o corpo dele é montado aqui (no _ready do personagem)
+	Toon.cutout(rival) # abre buraco em volta da mira e some colado na câmera
 	_place_rival()
 	return rival
 
@@ -689,34 +688,33 @@ func _process(delta: float) -> void:
 		basis = basis.rotated(Vector3.UP, sin(t * 0.9) * 0.05 * _drunk).rotated(_view.basis.z, sin(t * 0.6) * 0.07 * _drunk)
 	camera.transform = Transform3D(basis, _view.origin + jitter)
 	_update_dof()
-	_fade_rival(delta)
+	_cut_rival(delta)
 
-## Adversário entre a câmera e a mesa (na 1ª pessoa ele fica bem na frente da branca): vira um
-## fantasma para não tapar a jogada. Na vez dele não: é ele que a gente quer ver.
-func _fade_rival(delta: float) -> void:
-	if rival == null:
-		return
-	var next := move_toward(_rival_fade, 0.75 if _rival_blocks() else 0.0, delta * 4.0)
-	if next == _rival_fade:
-		return
-	_rival_fade = next
-	for g in rival.find_children("*", "GeometryInstance3D", true, false):
-		g.transparency = next
+## Buraco no adversário em volta da branca (shaders/recorte.gdshader): na sua vez o corpo dele nunca
+## tapa a mira. Na vez dele o buraco fecha: é ele que a gente quer ver jogando.
+func _cut_rival(delta: float) -> void:
+	var cue: Node3D = _balls.get(0)
+	var aiming := rival != null and cue != null and not (orbit or seated or framing or spectating or preview != "")
+	_hole = move_toward(_hole, 0.22 if aiming else 0.0, delta * 1.5)
+	RenderingServer.global_shader_parameter_set("recorte_raio", _hole)
+	if cue and not camera.is_position_behind(cue.global_position):
+		var screen := get_viewport().get_visible_rect().size
+		RenderingServer.global_shader_parameter_set("recorte_centro", camera.unproject_position(cue.global_position) / screen)
 
-## Algum ponto do corpo dele (canela, quadril, peito, cabeça) aparece no meio da tela e perto da câmera.
-func _rival_blocks() -> bool:
-	if orbit or seated or spectating or preview != "":
-		return false
-	var screen := get_viewport().get_visible_rect()
-	screen = screen.grow(-screen.size.y * 0.1)
-	var eye := camera.global_position
-	for h in [0.4, 0.9, 1.3, 1.6]:
-		var p: Vector3 = rival.global_position + Vector3.UP * h
-		if camera.is_position_behind(p) or Vector2(p.x - eye.x, p.z - eye.z).length() > 2.4:
-			continue
-		if screen.has_point(camera.unproject_position(p)):
-			return true
-	return false
+## Contorno preto de tudo num passe de tela só (shaders/contorno.gdshader): um quadrado preso na
+## frente da câmera que o shader estica para cobrir a tela inteira.
+func _build_outline() -> void:
+	var quad := MeshInstance3D.new()
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(2, 2)
+	quad.mesh = mesh
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/contorno.gdshader")
+	quad.material_override = mat
+	quad.position = Vector3(0, 0, -1)
+	quad.extra_cull_margin = 16384.0 # o tamanho de verdade é a tela: nunca "sai" do enquadramento
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	camera.add_child(quad)
 
 ## Desfoque de fundo só nos menus (o bar vira pano de fundo e o letreiro salta) e na bebedeira.
 ## Na partida, não: no renderizador de celular (Mobile) o desfoque de longe borrou a tela inteira

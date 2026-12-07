@@ -1,6 +1,6 @@
 class_name PitacosDados
 extends Resource
-## Os pitacos do boteco: o que o adversário (nos duelos) e o Zé (nos desafios) falam depois de
+## Os pitacos do boteco: o que o adversário (nos duelos) e um freguês (nos desafios) falam depois de
 ## cada tacada. Cada lista é sorteada; a mesma frase nunca sai duas vezes seguidas.
 ## Edite à vontade em dados/pitacos.tres: uma frase por linha, curtinha (cabe num balão).
 
@@ -20,19 +20,19 @@ extends Resource
 @export var ele_errou: PackedStringArray = [] ## As desculpas.
 @export var ele_falta: PackedStringArray = []
 
-@export_group("Zé, do balcão (desafios do roguelite)")
-@export var ze_acertou: PackedStringArray = []
-@export var ze_combo: PackedStringArray = []
-@export var ze_errou: PackedStringArray = []
-@export var ze_bebeu: PackedStringArray = []
-@export var ze_ultima: PackedStringArray = [] ## Falta uma tacada só.
+@export_group("Freguês, do balcão, torcendo pelo Zé (desafios do roguelite)")
+@export var fregues_acertou: PackedStringArray = []
+@export var fregues_combo: PackedStringArray = []
+@export var fregues_errou: PackedStringArray = []
+@export var fregues_bebeu: PackedStringArray = []
+@export var fregues_ultima: PackedStringArray = [] ## Falta uma tacada só.
 
 ## Situações que sempre ganham comentário (não passam pela chance).
-const SEMPRE := ["voce_combo", "voce_bebeu", "ze_combo", "ze_bebeu", "ze_ultima"]
+const SEMPRE := ["voce_combo", "voce_bebeu", "fregues_combo", "fregues_bebeu", "fregues_ultima"]
 
 var _last := ""
 
-## Sorteia uma frase da situação ("voce_errou", "ze_ultima"...). "" = desta vez ninguém fala.
+## Sorteia uma frase da situação ("voce_errou", "fregues_ultima"...). "" = desta vez ninguém fala.
 func pick(situation: String) -> String:
 	var lines = get(situation) # null se a situação não existir
 	if not lines is PackedStringArray or lines.is_empty():

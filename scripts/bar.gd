@@ -34,6 +34,14 @@ func _ready() -> void:
 			child.visible = false
 	salao = Salao3D.new()
 	salao.ceiling_layer = CEILING_LAYER
+	# O salão veste os materiais da sala antiga: mudar a textura no editor muda o salão também.
+	salao.materials = {
+		"chao": $Sala/Caixa.material_override, # caquinho
+		"azulejo": $Sala/Caixa2.material_override,
+		"parede": $Sala/Caixa3.material_override,
+		"friso": $Sala/Caixa10.material_override, # o roda-meio de madeira
+		"teto": $Sala/Caixa14.material_override,
+	}
 	add_child(salao)
 
 func _process(delta: float) -> void:

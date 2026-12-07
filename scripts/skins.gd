@@ -9,7 +9,7 @@ const RARITY := {
 
 const LIST := {
 	"classico": {"name": "Taco do Bar", "rarity": "comum", "price": 0,
-		"desc": "O taco de sempre, emprestado pelo Zé."},
+		"desc": "O taco de sempre. Foi a única coisa que o Zé não perdeu."},
 	"vassoura": {"name": "Cabo de Vassoura", "rarity": "comum", "price": 50,
 		"desc": "Quebrou o taco? Serve o da vassoura."},
 	"brasil": {"name": "Taco Verde-Amarelo", "rarity": "comum", "price": 80,
@@ -19,5 +19,5 @@ const LIST := {
 	"espingarda": {"name": "Espingarda de Um Cano", "rarity": "mitica", "price": 500,
 		"desc": "Engatilha, mira e... POW! A tacada sai no tiro."},
 	"ouro": {"name": "Taco de Ouro do Zé", "rarity": "lendaria", "price": 1000,
-		"desc": "Ouro maciço (dizem). Faz chover faísca e deixa rastro dourado."},
+		"desc": "O troféu do título dos anos 70, ouro maciço (dizem). Faz chover faísca e deixa rastro dourado."},
 }

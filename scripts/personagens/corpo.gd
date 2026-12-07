@@ -8,7 +8,6 @@ extends RefCounted
 ## Pose de descanso: em pé, braços caídos, olhando para +Z. A direita do personagem é o -X.
 
 const Toon := preload("res://scripts/toon.gd")
-const INK := 0.007 ## Espessura do contorno preto.
 const SIDES := 16 ## Lados de cada anel dos tubos (braço, perna, tronco).
 
 ## Ossos: nome, pai, posição em relação ao pai.
@@ -267,9 +266,7 @@ func _tri(st: SurfaceTool, a: int, b: int, c: int) -> void:
 func _material(surface: String) -> StandardMaterial3D:
 	var color: Color = {"pele": _look.pele, "camisa": _look.camisa, "calca": _look.calca,
 		"cabelo": _look.cabelo, "sapato": _look.sapato}[surface]
-	var m := Toon.material(color, 0.55 if surface == "cabelo" else 0.75)
-	m.next_pass = Toon.outline(INK)
-	return m
+	return Toon.material(color, 0.55 if surface == "cabelo" else 0.75)
 
 # ---------- Rosto (peças soltas presas ao osso da cabeça, para animar) ----------
 
@@ -297,33 +294,33 @@ func _face() -> Dictionary:
 		eye.position = at[0]
 		eye.rotation = at[1]
 		head.add_child(eye)
-		var white := Toon.add(eye, _sphere(0.054), Color("fffbea"), Vector3.ZERO, 0.005, 0.4)
+		var white := Toon.add(eye, _sphere(0.054), Color("fffbea"), Vector3.ZERO, 0.4)
 		white.scale = Vector3(0.95, 1.15, 0.45)
 		var pupil := Node3D.new()
 		pupil.position = Vector3(0, 0, 0.017)
 		eye.add_child(pupil)
-		var dot := Toon.add(pupil, _sphere(0.024), dark, Vector3.ZERO, 0.0, 0.3)
+		var dot := Toon.add(pupil, _sphere(0.024), dark, Vector3.ZERO, 0.3)
 		dot.scale = Vector3(1, 1, 0.5)
-		Toon.add(pupil, _sphere(0.008), Color.WHITE, Vector3(-0.008, 0.01, 0.01), 0.0, 0.2)
+		Toon.add(pupil, _sphere(0.008), Color.WHITE, Vector3(-0.008, 0.01, 0.01), 0.2)
 		eyes.append(eye)
 		pupils.append(pupil)
 		# Sobrancelha deitada na testa (metade dentro da pele), não flutuando na frente.
 		var b := _on_head(0.074 * s, 0.098, 0.0)
-		var brow := Toon.box(head, Vector3(0.075, 0.018, 0.02), b[0], _look.cabelo if int(_look.penteado) > 0 else skin.darkened(0.45), 0.004)
+		var brow := Toon.box(head, Vector3(0.075, 0.018, 0.02), b[0], _look.cabelo if int(_look.penteado) > 0 else skin.darkened(0.45))
 		brow.rotation = b[1]
 		brows.append(brow)
-		var ear := Toon.add(head, _sphere(0.048), skin, c + Vector3(0.2 * s, -0.01, 0.0), INK)
+		var ear := Toon.add(head, _sphere(0.048), skin, c + Vector3(0.2 * s, -0.01, 0.0))
 		ear.scale = Vector3(0.45, 1.0, 0.75)
-	Toon.add(head, _sphere(0.047), skin.darkened(0.06), c + Vector3(0, -0.03, 0.2), INK) # nariz de bolinha
+	Toon.add(head, _sphere(0.047), skin.darkened(0.06), c + Vector3(0, -0.03, 0.2)) # nariz de bolinha
 	var mouth := Node3D.new()
 	mouth.name = "Boca"
 	mouth.position = c + Vector3(0, -0.105, 0.172)
 	head.add_child(mouth)
-	var lips := Toon.add(mouth, _sphere(0.05), Color("5a1a24"), Vector3.ZERO, 0.004, 0.5)
+	var lips := Toon.add(mouth, _sphere(0.05), Color("5a1a24"), Vector3.ZERO, 0.5)
 	lips.scale = Vector3(1.0, 0.32, 0.45)
 	if _look.bigode:
 		for s in [-1.0, 1.0]:
-			var m := Toon.add(head, _sphere(0.05), _look.cabelo if int(_look.penteado) > 0 else Color("3b2416"), c + Vector3(0.042 * s, -0.07, 0.19), 0.005)
+			var m := Toon.add(head, _sphere(0.05), _look.cabelo if int(_look.penteado) > 0 else Color("3b2416"), c + Vector3(0.042 * s, -0.07, 0.19))
 			m.scale = Vector3(1.0, 0.42, 0.5)
 			m.rotation.z = -0.3 * s
 	if _look.oculos:
@@ -337,7 +334,7 @@ func _face() -> Dictionary:
 			ring.position = eye.position + Vector3(0, 0, 0.03)
 			ring.rotation.x = PI * 0.5
 			head.add_child(ring)
-		Toon.box(head, Vector3(0.03, 0.01, 0.01), c + Vector3(0, 0.035, 0.205), dark, 0.0)
+		Toon.box(head, Vector3(0.03, 0.01, 0.01), c + Vector3(0, 0.035, 0.205), dark)
 	_hat(head, c)
 	return {"eyes": eyes, "pupils": pupils, "brows": brows, "mouth": mouth}
 
@@ -355,25 +352,25 @@ func _hat(head: Node3D, c: Vector3) -> void:
 	var top := c + Vector3(0, HEAD_R.y, 0)
 	match int(_look.chapeu):
 		1: # boné
-			var crown := Toon.add(head, _half_sphere(), color, top + Vector3(0, -0.075, -0.005), INK)
+			var crown := Toon.add(head, _half_sphere(), color, top + Vector3(0, -0.075, -0.005))
 			crown.scale = Vector3(0.222, 0.15, 0.222)
-			var visor := Toon.add(head, _disc(0.12, 0.016), color.darkened(0.15), top + Vector3(0, -0.07, 0.19), INK)
+			var visor := Toon.add(head, _disc(0.12, 0.016), color.darkened(0.15), top + Vector3(0, -0.07, 0.19))
 			visor.scale = Vector3(1.0, 1.0, 0.85)
 		2: # palha
-			Toon.cyl(head, 0.37, 0.37, 0.016, top + Vector3(0, -0.06, 0), color, 0.006)
-			Toon.cyl(head, 0.16, 0.19, 0.13, top + Vector3(0, 0.01, 0), color, 0.006)
-			Toon.cyl(head, 0.192, 0.192, 0.035, top + Vector3(0, -0.035, 0), Color("9b2226"), 0.004)
+			Toon.cyl(head, 0.37, 0.37, 0.016, top + Vector3(0, -0.06, 0), color)
+			Toon.cyl(head, 0.16, 0.19, 0.13, top + Vector3(0, 0.01, 0), color)
+			Toon.cyl(head, 0.192, 0.192, 0.035, top + Vector3(0, -0.035, 0), Color("9b2226"))
 		3: # coroa
-			Toon.cyl(head, 0.16, 0.16, 0.07, top + Vector3(0, -0.015, 0), color, 0.006)
+			Toon.cyl(head, 0.16, 0.16, 0.07, top + Vector3(0, -0.015, 0), color)
 			for i in 6:
 				var a := TAU * i / 6.0
-				var spike := Toon.cyl(head, 0.0, 0.035, 0.09, top + Vector3(cos(a) * 0.145, 0.06, sin(a) * 0.145), color, 0.005)
+				var spike := Toon.cyl(head, 0.0, 0.035, 0.09, top + Vector3(cos(a) * 0.145, 0.06, sin(a) * 0.145), color)
 				spike.name = "Ponta%d" % i
-				Toon.add(head, _sphere(0.017), Color("ef233c"), top + Vector3(cos(a) * 0.162, 0.0, sin(a) * 0.162), 0.003)
+				Toon.add(head, _sphere(0.017), Color("ef233c"), top + Vector3(cos(a) * 0.162, 0.0, sin(a) * 0.162))
 		4: # cartola
-			Toon.cyl(head, 0.27, 0.27, 0.016, top + Vector3(0, -0.04, 0), color, 0.006)
-			Toon.cyl(head, 0.15, 0.15, 0.3, top + Vector3(0, 0.11, 0), color, 0.006)
-			Toon.cyl(head, 0.152, 0.152, 0.04, top + Vector3(0, -0.01, 0), Color("9b2226"), 0.004)
+			Toon.cyl(head, 0.27, 0.27, 0.016, top + Vector3(0, -0.04, 0), color)
+			Toon.cyl(head, 0.15, 0.15, 0.3, top + Vector3(0, 0.11, 0), color)
+			Toon.cyl(head, 0.152, 0.152, 0.04, top + Vector3(0, -0.01, 0), Color("9b2226"))
 
 ## Celular e copo na mão direita (o personagem liga um ou outro conforme a distração).
 func _hand_props() -> Dictionary:
@@ -383,7 +380,7 @@ func _hand_props() -> Dictionary:
 	phone.position = Vector3(0, -0.07, 0.04)
 	phone.rotation = Vector3(-1.2, 0, 0)
 	hand.add_child(phone)
-	Toon.box(phone, Vector3(0.065, 0.12, 0.012), Vector3.ZERO, Color("1d1020"), 0.004)
+	Toon.box(phone, Vector3(0.065, 0.12, 0.012), Vector3.ZERO, Color("1d1020"))
 	var screen := MeshInstance3D.new()
 	var quad := BoxMesh.new()
 	quad.size = Vector3(0.055, 0.1, 0.002)
@@ -395,9 +392,9 @@ func _hand_props() -> Dictionary:
 	cup.name = "Copo"
 	cup.position = Vector3(0, -0.08, 0.045)
 	hand.add_child(cup)
-	var glass := Toon.cyl(cup, 0.036, 0.03, 0.11, Vector3.ZERO, Color("ffb703"), 0.004, 0.2)
+	var glass := Toon.cyl(cup, 0.036, 0.03, 0.11, Vector3.ZERO, Color("ffb703"), 0.2)
 	glass.transparency = 0.15
-	Toon.cyl(cup, 0.037, 0.037, 0.025, Vector3(0, 0.065, 0), Color("fffbea"), 0.004)
+	Toon.cyl(cup, 0.037, 0.037, 0.025, Vector3(0, 0.065, 0), Color("fffbea"))
 	return {"phone": phone, "cup": cup}
 
 func _sphere(r: float) -> SphereMesh:

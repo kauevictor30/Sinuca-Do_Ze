@@ -3,15 +3,7 @@
 [ext_resource type="Script" path="res://scripts/mundos/adereco.gd" id="1_otcbe"]
 [ext_resource type="FontFile" path="res://fonts/AlfaSlabOne-Regular.woff2" id="2_uts70"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kr6gq"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.006
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kmxdr"]
-next_pass = SubResource("StandardMaterial3D_kr6gq")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.5411765, 0.3529412, 0.16862746, 1)
@@ -52,14 +44,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_f2eyr"]
 size = Vector3(2, 1, 0.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_22bfi"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8crut"]
-size = Vector3(2.024, 1.024, 0.524)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4vpl0"]
 diffuse_mode = 3
 specular_mode = 1
@@ -72,19 +56,8 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_b041d"]
 size = Vector3(2.1, 0.08, 0.6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_qnl44"]
-size = Vector3(2.12, 0.099999994, 0.62)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cad56"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.012
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xvg7j"]
 resource_local_to_scene = true
-next_pass = SubResource("StandardMaterial3D_cad56")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
@@ -131,20 +104,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.5)
 material_override = SubResource("StandardMaterial3D_8l3hk")
 mesh = SubResource("BoxMesh_f2eyr")
 
-[node name="Contorno" type="MeshInstance3D" parent="Balcao" unique_id=760477365]
-material_override = SubResource("StandardMaterial3D_22bfi")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_8crut")
-
 [node name="Tampo" type="MeshInstance3D" parent="." unique_id=253355740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.5)
 material_override = SubResource("StandardMaterial3D_4vpl0")
 mesh = SubResource("BoxMesh_b041d")
-
-[node name="Contorno" type="MeshInstance3D" parent="Tampo" unique_id=1342002040]
-material_override = SubResource("StandardMaterial3D_22bfi")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qnl44")
 
 [node name="Telhado" type="MeshInstance3D" parent="." unique_id=1937863618 groups=["cor"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)

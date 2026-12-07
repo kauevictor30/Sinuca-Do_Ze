@@ -154,7 +154,7 @@ func _ready() -> void:
 # ---------- Menus ----------
 # O main só junta os dados e as ações; quem desenha cada tela é o menus.gd.
 # Mapa: tela inicial (modos + dock) -> Clássico / Rei da Mesa / Multijogador / Tacos / Oficina /
-# Opções / Radiola / Bar do Zé (sentado; mirar na mesa volta pra tela inicial).
+# Opções / Radiola / Bar do Zé (andando pelo bar; mirar na mesa volta pra tela inicial).
 
 ## Prepara a tela para um menu: câmera passeando, controles de partida escondidos.
 func _menu_mode() -> void:
@@ -204,7 +204,7 @@ func show_reforma() -> void:
 	reforma.open()
 
 func _confirm_quit() -> void:
-	_menu("JÁ VAI, PARCEIRO?\nO Zé guarda sua mesa.", [
+	_menu("JÁ VAI BAIXAR A PORTA, ZÉ?\nOs fregueses voltam amanhã.", [
 		["Fico mais um pouco", show_title],
 		["Sair do jogo", get_tree().quit, Kit.RED],
 	])
@@ -227,16 +227,16 @@ func _on_lobby_pick(id: String) -> void:
 			show_title()
 		"radiola":
 			show_radiola(show_menu)
-		"ze":
-			show_ze()
+		"freezer":
+			show_freezer()
 
-## Balcão do Zé: cerveja a R$ 10, sem fiado.
-func show_ze() -> void:
+## Freezer do Zé: cada gelada que ele abre sai do estoque (R$ 10 pra repor).
+func show_freezer() -> void:
 	if wallet.money < Economy.BEER:
-		_menu("ZÉ: TÁ LISO, PARCEIRO\nA gelada é R$ %d e aqui não tem fiado." % Economy.BEER, [["Voltar pra mesa", show_menu]])
+		_menu("CAIXA VAZIO, ZÉ\nRepor uma gelada custa R$ %d.\nGanhe umas partidas primeiro." % Economy.BEER, [["Voltar pro bar", show_menu]])
 		return
-	_menu("ZÉ: VAI UMA GELADA?\nR$ %d  •  Você tem R$ %d" % [Economy.BEER, wallet.money], [
-		["Desce uma! (R$ %d)" % Economy.BEER, func():
+	_menu("UMA GELADA, ZÉ?\nSai do estoque: R$ %d\nNo caixa: R$ %d" % [Economy.BEER, wallet.money], [
+		["Abre uma! (R$ %d)" % Economy.BEER, func():
 			wallet.buy_beer()
 			show_menu()
 			lobby.served()],
@@ -1012,10 +1012,10 @@ func _hint_text() -> String:
 		return "D-pad: escolher  •  X: confirmar  •  O: voltar" if pad.using else ""
 	if state == State.MENU and view.seated:
 		if pad.using:
-			return "Analógicos: olhar  •  X: interagir com o que está na mira"
+			return "Analógico esquerdo: andar  •  direito: olhar  •  X: interagir com o que está na mira"
 		if lobby.uses_mouse_look():
-			return "Mexa o mouse para olhar  •  clique (ou E) no que está na mira  •  Esc solta o mouse"
-		return "Arraste para olhar  •  toque no que está na mira"
+			return "WASD: andar  •  mouse: olhar  •  clique (ou E) no que está na mira  •  Esc solta o mouse"
+		return "Joystick: andar  •  arraste: olhar  •  toque no que está na mira"
 	if state == State.CHEAT and not hud.is_open():
 		return "Arraste uma bola até a caçapa sem ele ver!  •  Amarelo = ele está virando: solte!"
 	if not pad.using:
@@ -1205,16 +1205,16 @@ func _duel_pitaco(shooter: int) -> void:
 func _run_pitaco(result: String, objects: int) -> void:
 	if pitacos == null or result != "continua":
 		return
-	var situation := "ze_errou"
+	var situation := "fregues_errou"
 	if table.potted.has(0):
-		situation = "ze_bebeu"
+		situation = "fregues_bebeu"
 	elif objects >= 2:
-		situation = "ze_combo"
+		situation = "fregues_combo"
 	elif run.shots == 1:
-		situation = "ze_ultima"
+		situation = "fregues_ultima"
 	elif objects == 1:
-		situation = "ze_acertou"
-	hud.say("Zé, do balcão", pitacos.pick(situation))
+		situation = "fregues_acertou"
+	hud.say("Freguês, do balcão", pitacos.pick(situation))
 
 ## O adversário reage à tacada: comemora a bola dele (ou a sua falta) e lamenta a falta dele.
 func _react(shooter: int) -> void:

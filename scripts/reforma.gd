@@ -183,9 +183,7 @@ func _cell_at(screen: Vector2) -> Vector2i:
 	var dir := cam.project_ray_normal(screen)
 	if absf(dir.y) < 0.0001:
 		return Vector2i(-1, -1)
-	var hit := from + dir * ((Worlds.FLOOR_Y - from.y) / dir.y)
-	var local := room3d.room.global_transform.affine_inverse() * hit
-	return Vector2i(floori(local.x / Salao.CELL), floori(local.z / Salao.CELL))
+	return room3d.cell_at(from + dir * ((Worlds.FLOOR_Y - from.y) / dir.y))
 
 # ---------- Ações ----------
 

@@ -15,14 +15,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_l50kk"]
 size = Vector3(1.3, 0.6, 1.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4deo2"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_chjm1"]
-size = Vector3(1.324, 0.624, 1.324)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_md1tg"]
 diffuse_mode = 3
 specular_mode = 1
@@ -35,14 +27,8 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_pnwii"]
 size = Vector3(1.3, 0.25, 1.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_4w6hm"]
-size = Vector3(1.324, 0.274, 1.1240001)
-
 [sub_resource type="BoxMesh" id="BoxMesh_w74p5"]
 size = Vector3(0.3, 2.4, 1.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3qnrf"]
-size = Vector3(0.324, 2.424, 1.424)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bneti"]
 diffuse_mode = 3
@@ -56,24 +42,10 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_nycrb"]
 size = Vector3(1.2, 0.35, 0.18)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ixlrk"]
-size = Vector3(1.22, 0.37, 0.2)
-
 [sub_resource type="BoxMesh" id="BoxMesh_cg2v8"]
 size = Vector3(1.2, 0.35, 0.18)
 
-[sub_resource type="BoxMesh" id="BoxMesh_s83cg"]
-size = Vector3(1.22, 0.37, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fanu8"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.01
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vxpwu"]
-next_pass = SubResource("StandardMaterial3D_fanu8")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
@@ -88,15 +60,7 @@ bottom_radius = 0.4
 height = 0.25
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fbrfc"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w6e53"]
-next_pass = SubResource("StandardMaterial3D_fbrfc")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
@@ -111,15 +75,7 @@ bottom_radius = 0.12
 height = 0.35
 radial_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sbh3o"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.005
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ltcb"]
-next_pass = SubResource("StandardMaterial3D_sbh3o")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.9372549, 0.13725491, 0.23529412, 1)
@@ -192,50 +148,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 material_override = SubResource("StandardMaterial3D_xk8vv")
 mesh = SubResource("BoxMesh_l50kk")
 
-[node name="Contorno" type="MeshInstance3D" parent="Base" unique_id=1885514442]
-material_override = SubResource("StandardMaterial3D_4deo2")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_chjm1")
-
 [node name="Almofada" type="MeshInstance3D" parent="." unique_id=1600690631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.72, 0)
 material_override = SubResource("StandardMaterial3D_md1tg")
 mesh = SubResource("BoxMesh_pnwii")
-
-[node name="Contorno" type="MeshInstance3D" parent="Almofada" unique_id=966548935]
-material_override = SubResource("StandardMaterial3D_4deo2")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_4w6hm")
 
 [node name="Encosto" type="MeshInstance3D" parent="." unique_id=1849469559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_xk8vv")
 mesh = SubResource("BoxMesh_w74p5")
 
-[node name="Contorno" type="MeshInstance3D" parent="Encosto" unique_id=327037467]
-material_override = SubResource("StandardMaterial3D_4deo2")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_3qnrf")
-
 [node name="Braco" type="MeshInstance3D" parent="." unique_id=1957055887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.95, -0.62)
 material_override = SubResource("StandardMaterial3D_bneti")
 mesh = SubResource("BoxMesh_nycrb")
 
-[node name="Contorno" type="MeshInstance3D" parent="Braco" unique_id=163447516]
-material_override = SubResource("StandardMaterial3D_4deo2")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ixlrk")
-
 [node name="Braco2" type="MeshInstance3D" parent="." unique_id=2064906091]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.95, 0.62)
 material_override = SubResource("StandardMaterial3D_bneti")
 mesh = SubResource("BoxMesh_cg2v8")
-
-[node name="Contorno" type="MeshInstance3D" parent="Braco2" unique_id=1142861241]
-material_override = SubResource("StandardMaterial3D_4deo2")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_s83cg")
 
 [node name="Coroa" type="Node3D" parent="." unique_id=1868574309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 2.85, 0)

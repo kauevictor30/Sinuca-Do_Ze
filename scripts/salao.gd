@@ -57,6 +57,10 @@ func item_at(cell: Vector2i) -> int:
 			return i
 	return -1
 
+## Chão livre para andar: dentro do salão e sem móvel (a mesa de sinuca também é móvel).
+func walkable(cell: Vector2i) -> bool:
+	return Rect2i(0, 0, size(), size()).has_point(cell) and item_at(cell) < 0
+
 ## "" se o móvel cabe ali; senão o motivo, para mostrar ao jogador. ignore = o próprio móvel
 ## sendo movido. wall = false pula a regra da parede (ao carregar: ampliar desencosta móveis).
 func check(id: String, cell: Vector2i, rot: int, ignore := -1, wall := true) -> String:

@@ -2,15 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/mundos/chama.gd" id="1_ubbd1"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bnda1"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cup14"]
-next_pass = SubResource("StandardMaterial3D_bnda1")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.41960785, 0.24313726, 0.12156863, 1)
@@ -50,7 +42,6 @@ height = 0.9080233
 radial_segments = 20
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8oxrl"]
-next_pass = SubResource("StandardMaterial3D_bnda1")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.42352942, 0.45882353, 0.49019608, 1)

@@ -15,14 +15,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_cjpaq"]
 size = Vector3(0.6, 0.4, 0.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ntnox"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vvmdx"]
-size = Vector3(0.624, 0.424, 0.424)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1025t"]
 diffuse_mode = 3
 specular_mode = 1
@@ -35,9 +27,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_pqed4"]
 size = Vector3(0.62, 0.08, 0.42)
 
-[sub_resource type="BoxMesh" id="BoxMesh_dl5tj"]
-size = Vector3(0.64, 0.099999994, 0.44)
-
 [node name="Isopor" type="Node3D" unique_id=1244406687]
 script = ExtResource("1_loyd8")
 cor = Color(0.105882354, 0.37254903, 0.9019608, 1)
@@ -47,17 +36,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 material_override = SubResource("StandardMaterial3D_55tga")
 mesh = SubResource("BoxMesh_cjpaq")
 
-[node name="Contorno" type="MeshInstance3D" parent="Caixa" unique_id=956617584]
-material_override = SubResource("StandardMaterial3D_ntnox")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_vvmdx")
-
 [node name="Tampa" type="MeshInstance3D" parent="." unique_id=1615136031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
 material_override = SubResource("StandardMaterial3D_1025t")
 mesh = SubResource("BoxMesh_pqed4")
-
-[node name="Contorno" type="MeshInstance3D" parent="Tampa" unique_id=335913418]
-material_override = SubResource("StandardMaterial3D_ntnox")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_dl5tj")
