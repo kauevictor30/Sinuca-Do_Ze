@@ -31,6 +31,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 
 	var cards := Kit.hbox(row, 18)
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	cards.size_flags_vertical = Control.SIZE_SHRINK_CENTER # a fileira fica do tamanho do cartão mais alto
 	var first := _mode_card(cards, "CLÁSSICO", "Sinuca do bar (ou bilhar) contra o bot. Valendo dinheiro ou só pela honra.",
 		"ball8", Kit.FELT, "JOGAR", on.classic, "classico", ["VS BOT", "APOSTAS"])
 	first.set_meta("first", true)
@@ -42,6 +43,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 	var dock := Kit.hbox(body, 14)
 	dock.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dock(dock, "bar", "Bar do Zé", on.bar)
+	_dock(dock, "wrench", "Reforma", on.reforma)
 	_dock(dock, "cue", "Tacos", on.skins)
 	_dock(dock, "chalk", "Oficina", on.shop)
 	_dock(dock, "note", "Radiola", on.radio)
@@ -52,7 +54,7 @@ static func _mode_card(parent: Control, name: String, desc: String, icon: String
 		cta: String, action: Callable, id: String, tags: Array = [], min_size := Vector2(232, 420)) -> Button:
 	var parts := Kit.card(parent, action, Kit.CREAM, min_size, id)
 	var b: Button = parts[0]
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.size_flags_vertical = Control.SIZE_FILL # todos com a altura do mais alto (o texto maior não desalinha)
 	var v: VBoxContainer = parts[1]
 	var head := Kit.banner(v, color, 130)
 	Kit.icon(head, icon, 100)
@@ -306,7 +308,7 @@ static func multiplayer_page(hud, pocket: Dictionary, on: Dictionary) -> void:
 		21, Kit.LIGHT, false, 6).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var row := Kit.hbox(body, 22)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER # centrada, do tamanho do cartão mais alto
 	var size := Vector2(270, 400)
 	var host := _mode_card(row, "CRIAR SALA", "Abre a mesa e mostra o código pro seu amigo entrar.",
 		"plus", Kit.FELT, "CRIAR", on.host, "criar", ["MESMA WI-FI", "INTERNET"], size)
@@ -399,7 +401,7 @@ static func options(hud, d: Dictionary, on: Dictionary) -> void:
 	var cv := Kit.vbox(credits, 10)
 	Kit.text(cv, "CRÉDITOS", 30, Kit.YELLOW, true, 8)
 	for line in ["Um jogo da Lost Boys Studio", "Sons de sinuca: alex_jauk e freesound_community (Pixabay)",
-			"Fontes: Alfa Slab One (JM Solé) e Shrikhand (Jonny Pinhorn), licença OFL", "Feito com Godot Engine"]:
+			"Fontes: Ga Maamli (Sorkin Type), Alfa Slab One (JM Solé) e Shrikhand (Jonny Pinhorn), licença OFL", "Feito com Godot Engine"]:
 		var l := Kit.text(cv, line, 20, Kit.LIGHT, false, 6)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Kit.spacer(cv)

@@ -1,14 +1,6 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16420"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.006
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_da6tm"]
-next_pass = SubResource("StandardMaterial3D_16420")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.42352942, 0.45882353, 0.49019608, 1)
@@ -35,14 +27,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_kwtrt"]
 size = Vector3(0.5, 0.35, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gala1"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_es0g5"]
-size = Vector3(0.52, 0.37, 0.32000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b2iip"]
 albedo_color = Color(0, 0, 0, 1)
 emission_enabled = true
@@ -63,11 +47,6 @@ mesh = SubResource("CylinderMesh_c5ct7")
 transform = Transform3D(-1, 4.5694772e-08, -7.4530064e-08, 0, 0.8525245, 0.52268726, 8.742278e-08, 0.52268726, -0.8525245, 0, 2.6, 0)
 material_override = SubResource("StandardMaterial3D_vopih")
 mesh = SubResource("BoxMesh_kwtrt")
-
-[node name="Contorno" type="MeshInstance3D" parent="Cabeca" unique_id=361899008]
-material_override = SubResource("StandardMaterial3D_gala1")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_es0g5")
 
 [node name="Vidro" type="MeshInstance3D" parent="Cabeca" unique_id=654955369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.16)

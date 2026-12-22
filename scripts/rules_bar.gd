@@ -69,6 +69,12 @@ func resolve_shot(_targets: Array, table) -> void:
 	elif not scored:
 		turn = 1 - turn
 
+## Tempo esgotado é falta como outra qualquer: a vez passa com sopro.
+func time_out() -> void:
+	foul = true
+	turn = 1 - turn
+	sopro = true
+
 ## Quem fica sem bola perde. Se as duas acabarem juntas, ganha quem tem a vez (foi ele quem derrubou).
 func check_end(balls: Array) -> void:
 	if _alive(balls, group[1 - turn]).is_empty():

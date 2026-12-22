@@ -15,9 +15,9 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Sinuca do Zé"
-config/icon="res://icon.svg"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.svg"
 
 [display]
 
@@ -31,3 +31,14 @@ window/stretch/aspect="expand"
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+recorte_centro={
+"type": "vec2",
+"value": Vector2(0.5, 0.5)
+}
+recorte_raio={
+"type": "float",
+"value": 0.0
+}

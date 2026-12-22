@@ -85,6 +85,12 @@ func resolve(targets: Array, first_hit: int, potted: Array) -> void:
 	if foul or not scored:
 		turn = 1 - turn
 
+## O relógio da tacada acabou: falta de quem tinha a vez (na Bola 8, bola na mão para o outro).
+func time_out() -> void:
+	foul = true
+	ball_in_hand = true
+	turn = 1 - turn
+
 ## Bola encaçapada "na mão" (trapaça que passou batido): conta como do jogador.
 ## Com a mesa aberta, ela define o grupo dele, como numa tacada boa.
 func cheat_pot(num: int, player: int) -> void:

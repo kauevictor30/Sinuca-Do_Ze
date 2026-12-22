@@ -15,14 +15,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_vpigv"]
 size = Vector3(0.34, 0.5, 0.006)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_77ubi"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wj7ur"]
-size = Vector3(0.34600002, 0.506, 0.012)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8vrgw"]
 diffuse_mode = 3
 specular_mode = 1
@@ -82,11 +74,6 @@ radial_segments = 20
 [node name="Papel" type="MeshInstance3D" parent="." unique_id=356542835]
 material_override = SubResource("StandardMaterial3D_1g8wx")
 mesh = SubResource("BoxMesh_vpigv")
-
-[node name="@MeshInstance3D@57" type="MeshInstance3D" parent="Papel" unique_id=957327879]
-material_override = SubResource("StandardMaterial3D_77ubi")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wj7ur")
 
 [node name="Ceu" type="MeshInstance3D" parent="." unique_id=2050373300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.004)

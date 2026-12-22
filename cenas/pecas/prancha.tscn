@@ -15,14 +15,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_cv5i8"]
 size = Vector3(0.5, 1.7, 0.08)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rlo7m"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nyj0c"]
-size = Vector3(0.524, 1.7240001, 0.104)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v0up8"]
 diffuse_mode = 3
 specular_mode = 1
@@ -43,11 +35,6 @@ cor = Color(1, 0.48235294, 0, 1)
 transform = Transform3D(0.9887711, -0.14943814, 0, 0.14943814, 0.9887711, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_tfown")
 mesh = SubResource("BoxMesh_cv5i8")
-
-[node name="Contorno" type="MeshInstance3D" parent="Prancha" unique_id=849680203]
-material_override = SubResource("StandardMaterial3D_rlo7m")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_nyj0c")
 
 [node name="Faixa" type="MeshInstance3D" parent="Prancha" unique_id=632916550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

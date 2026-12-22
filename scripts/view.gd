@@ -22,6 +22,8 @@ var orbit := false   ## Menus: a câmera passeia pelo bar.
 var placing := false ## Bola na mão: força a vista de cima para tocar na mesa.
 var seated := false  ## Menu: olhar do jogador sentado no bar (o lobby atualiza "seat").
 var seat := Transform3D()
+var framing := false ## Reforma: câmera parada em "frame", vendo o salão de cima (o reforma.gd atualiza).
+var frame := Transform3D()
 var fx: Fx
 var sfx: Sfx
 var mood := 0        ## 0 clássico, 1 roguelite, 2 chefe.
@@ -56,6 +58,7 @@ var _table: Table ## Mesa que está sendo desenhada (as armadilhas leem dela).
 var rival: Node3D ## Adversário em pé ao lado da mesa (cenas/personagens/*.tscn), ou null.
 var spectating := false ## Vez do adversário: câmera do outro lado da mesa, olhando ele jogar.
 var _spectate_from := Vector2.ZERO ## Onde ele vai tacar (a câmera fica do lado oposto).
+var _hole := 0.0 ## Raio do buraco no adversário em volta da branca (shaders/recorte.gdshader), em alturas de tela.
 var _bot_tip := 0.05 ## Distância da ponta do taco até a branca quando o adversário segura.
 ## Pose de tacada do personagem (personagem.gd): a mão do taco fica GRIP_FWD à frente dos pés
 ## (negativo = atrás) e a mão da ponte BRIDGE_FROM_GRIP mais à frente, no taco.
@@ -155,6 +158,7 @@ func _ready() -> void:
 	camera.near = 0.02
 	camera.attributes = CameraAttributesPractical.new()
 	add_child(camera)
+	_build_outline()
 	if not Engine.is_editor_hint():
 		var layer := CanvasLayer.new()
 		layer.layer = 0 # acima do 3D, abaixo do HUD
@@ -202,10 +206,9 @@ func _build_table() -> void:
 	var hh := Table.HALF_H
 	var colors: Array = Worlds.BUTECO_TABLE
 	var wood := Materiais.madeira(colors[2])
-	var dark_wood := Materiais.madeira(Color("5a3216"), 0.4)
 	var felt_mat := Materiais.feltro(colors[0])
 	var cushion_mat := Materiais.feltro(colors[1])
-	var leather := Materiais.couro(Color("2a1a12"))
+	var leather := Materiais.couro(Color("161616")) # boca da caçapa: plástico preto
 	_felt = Materiais.peca(self, Malhas.rounded_box(Vector3(w + 0.06, 0.05, h + 0.06), 0.01), felt_mat, Vector3(0, -0.025, 0))
 	var flow := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -218,41 +221,75 @@ func _build_table() -> void:
 	flow.position.y = 0.0015
 	flow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(flow)
-	# Grade de madeira: dois pedaços em cada lado comprido (a caçapa do meio fica no vão) e um em
-	# cada cabeceira. As pontas entram embaixo das bocas de couro dos cantos.
+	# Mesa de bar (a de ficha): tampo de fórmica branca em volta do pano, friso de madeira
+	# arredondado por fora, cantoneiras de alumínio nas caçapas, corpo preto mais largo em cima e
+	# dois pés em trapézio com a face branca. A fórmica deixa as bocas das caçapas livres: dois
+	# pedaços em cada lado comprido (a caçapa do meio fica no vão) e um em cada cabeceira.
 	const IN := CUSHION
-	var rail_y := -0.015 # de -0.08 a +0.05
+	const TRIM := 0.045 ## Largura do friso de madeira por fora da fórmica.
+	var formica := Materiais.formica(Color("eceee8"))
 	var long_len := hw - 0.085 + 0.03
 	for side in [-1.0, 1.0]:
 		var z: float = side * (hh + IN + RAIL * 0.5)
 		for half in [-1.0, 1.0]:
-			_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(long_len, 0.13, RAIL), 0.035),
-				wood, Vector3(half * (0.085 + long_len * 0.5), rail_y, z)))
-		_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(RAIL, 0.13, h), 0.035),
-			wood, Vector3(side * (hw + IN + RAIL * 0.5), rail_y, 0)))
-	# Saia embaixo da grade e os pés, em madeira mais escura.
-	Materiais.peca(self, Malhas.rounded_box(Vector3(w + 2 * (IN + RAIL) - 0.03, 0.16, h + 2 * (IN + RAIL) - 0.03), 0.04),
-		dark_wood, Vector3(0, -0.16, 0))
+			Materiais.peca(self, Malhas.rounded_box(Vector3(long_len, 0.05, RAIL), 0.006),
+				formica, Vector3(half * (0.085 + long_len * 0.5), 0.025, z))
+		Materiais.peca(self, Malhas.rounded_box(Vector3(RAIL, 0.05, h), 0.006),
+			formica, Vector3(side * (hw + IN + RAIL * 0.5), 0.025, 0))
+	# Friso de madeira: contorna a mesa inteira, um tiquinho abaixo da fórmica, com a quina bem redonda.
+	var outer := Vector2(hw + RAIL_OUT, hh + RAIL_OUT) # borda de fora da fórmica
+	for side in [-1.0, 1.0]:
+		_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(2.0 * (outer.x + TRIM), 0.075, TRIM), 0.022),
+			wood, Vector3(0, 0.01, side * (outer.y + TRIM * 0.5))))
+		_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(TRIM, 0.075, 2.0 * outer.y), 0.022),
+			wood, Vector3(side * (outer.x + TRIM * 0.5), 0.01, 0)))
+	# Cantoneiras de alumínio: um "L" em cada canto (o vão do L é a boca da caçapa) e uma plaqueta
+	# em cima de cada caçapa do meio.
+	var alu := Materiais.metal(Color("c7cacd"))
+	const CLEAR := 0.09 ## Da beira do pano até onde a cantoneira começa (a caçapa tem 0,065 de raio).
+	var arm := RAIL_OUT - CLEAR
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			Materiais.peca(self, Malhas.rounded_box(Vector3(0.17, 0.6, 0.17), 0.04), dark_wood, Vector3(sx * 1.12, -0.52, sz * 0.48))
-			Materiais.peca(self, Malhas.rounded_box(Vector3(0.21, 0.06, 0.21), 0.025), dark_wood, Vector3(sx * 1.12, -0.79, sz * 0.48))
-	# Tabelas: borracha forrada com o feltro, quina bem macia.
-	for side in [-1.0, 1.0]:
-		for half in [-1.0, 1.0]:
-			_cushions.append(Materiais.peca(self, Malhas.rounded_box(Vector3(hw - 0.16, 0.06, IN), 0.022),
-				cushion_mat, Vector3(half * hw * 0.5, 0.02, side * (hh + IN * 0.5))))
-		_cushions.append(Materiais.peca(self, Malhas.rounded_box(Vector3(IN, 0.06, h - 0.2), 0.022),
-			cushion_mat, Vector3(side * (hw + IN * 0.5), 0.02, 0)))
-	# Diamantes de madrepérola em cima da grade.
-	var pearl := Materiais.bola(Color("f3ead6"))
-	var dot := Malhas.rounded_box(Vector3(0.026, 0.006, 0.026), 0.003)
-	for k in [-3, -2, -1, 1, 2, 3]:
-		for side in [-1.0, 1.0]:
-			Materiais.peca(self, dot, pearl, Vector3(k * hw / 4.0, 0.05, side * (hh + IN + RAIL * 0.5))).rotation.y = PI * 0.25
-	for k in [-1, 1]:
-		for side in [-1.0, 1.0]:
-			Materiais.peca(self, dot, pearl, Vector3(side * (hw + IN + RAIL * 0.5), 0.05, k * hh / 2.0)).rotation.y = PI * 0.25
+			Materiais.peca(self, Malhas.rounded_box(Vector3(RAIL_OUT + 0.03, 0.012, arm), 0.005), alu,
+				Vector3(sx * (hw + (RAIL_OUT - 0.03) * 0.5), 0.054, sz * (hh + CLEAR + arm * 0.5)))
+			Materiais.peca(self, Malhas.rounded_box(Vector3(arm, 0.012, CLEAR + 0.03), 0.005), alu,
+				Vector3(sx * (hw + CLEAR + arm * 0.5), 0.054, sz * (hh + (CLEAR - 0.03) * 0.5)))
+		Materiais.peca(self, Malhas.rounded_box(Vector3(0.24, 0.012, arm), 0.005), alu,
+			Vector3(0, 0.054, sx * (hh + CLEAR + arm * 0.5)))
+	# Corpo preto (madeira pintada), mais largo em cima: do friso até a altura dos pés.
+	var black := StandardMaterial3D.new() # tinta preta fosca: com verniz o chão claro refletia e ela ficava cinza
+	black.albedo_color = Color("19191b")
+	black.roughness = 0.75
+	black.metallic_specular = 0.25
+	var top := Vector2(outer.x + TRIM, outer.y + TRIM) * 2.0 - Vector2(0.02, 0.02)
+	const BODY_H := 0.3
+	const TAPER := 0.07 ## Quanto cada lado do corpo entra até embaixo.
+	var body_y := -0.025 - BODY_H * 0.5
+	Materiais.peca(self, Malhas.frustum(top, top - Vector2.ONE * TAPER * 2.0, BODY_H), black, Vector3(0, body_y, 0))
+	# Pés: dois blocos atravessando a mesa, em trapézio vistos do lado comprido (largos em cima),
+	# pretos com a face branca, e os pezinhos de rosca embaixo.
+	var floor_y := maxf(Worlds.FLOOR_Y, -0.8)
+	var leg_top := body_y - BODY_H * 0.5
+	var leg_h := leg_top - (floor_y + 0.045)
+	var leg_depth := h * 0.62
+	for sx in [-1.0, 1.0]:
+		var x: float = sx * hw * 0.62
+		Materiais.peca(self, Malhas.frustum(Vector2(0.3, leg_depth), Vector2(0.13, leg_depth), leg_h), black,
+			Vector3(x, leg_top - leg_h * 0.5, 0))
+		for sz in [-1.0, 1.0]:
+			Materiais.peca(self, Malhas.frustum(Vector2(0.26, 0.008), Vector2(0.1, 0.008), leg_h - 0.03), formica,
+				Vector3(x, leg_top - leg_h * 0.5 - 0.005, sz * (leg_depth * 0.5 + 0.004)))
+			var rod := CylinderMesh.new()
+			rod.top_radius = 0.014
+			rod.bottom_radius = 0.014
+			rod.height = 0.035
+			Materiais.peca(self, rod, alu, Vector3(x, floor_y + 0.0275, sz * leg_depth * 0.38))
+			var foot := CylinderMesh.new()
+			foot.top_radius = 0.026
+			foot.bottom_radius = 0.032
+			foot.height = 0.012
+			Materiais.peca(self, foot, Materiais.couro(Color("2a2a2a")), Vector3(x, floor_y + 0.006, sz * leg_depth * 0.38))
+	_build_coin_box(top, TAPER, BODY_H, body_y, alu, formica)
 	# Sombra da mesa no chão (de qualquer mundo): sem ela a mesa parece flutuar. É a mesma sombra
 	# das peças do bar (cenas/pecas/sombra_de_contato.tscn): escala = a base (a madeira toda).
 	# Fica no piso do bar (-0,80), que é 1 cm acima do chão dos outros mundos (Worlds.FLOOR_Y).
@@ -277,6 +314,28 @@ func _build_table() -> void:
 		disc.position = Vector3(p.x, 0.003, p.y)
 		add_child(disc)
 		_pockets.append(disc)
+
+## Caixa da ficha num dos lados compridos: moldura de alumínio, a fenda da ficha e duas
+## plaquetas brancas com fechadura (como a das mesas de bar). Vai colada na face inclinada do corpo.
+func _build_coin_box(top: Vector2, taper: float, body_h: float, body_y: float, alu: Material, white: Material) -> void:
+	var tilt := atan2(taper, body_h) # a face desce entrando para dentro
+	var y := body_y + 0.03
+	var z := top.y * 0.5 - taper * (0.5 - (y - body_y) / body_h) # onde a face está nessa altura
+	var box := Node3D.new()
+	box.position = Vector3(0.45, y, z + 0.004)
+	box.rotation.x = -tilt
+	add_child(box)
+	Materiais.peca(box, Malhas.rounded_box(Vector3(0.44, 0.17, 0.012), 0.006), alu, Vector3.ZERO)
+	var ink := _flat(Color("0b0b0c"))
+	Materiais.peca(box, Malhas.rounded_box(Vector3(0.4, 0.13, 0.006), 0.004), Materiais.madeira(Color("232326"), 0.2), Vector3(0, 0, 0.007))
+	Materiais.peca(box, Malhas.rounded_box(Vector3(0.09, 0.012, 0.004), 0.003), ink, Vector3(-0.12, 0.04, 0.011)) # fenda da ficha
+	for x in [-0.09, 0.1]:
+		Materiais.peca(box, Malhas.rounded_box(Vector3(0.15, 0.05, 0.006), 0.004), white, Vector3(x, -0.025, 0.011))
+		var lock := CylinderMesh.new()
+		lock.top_radius = 0.009
+		lock.bottom_radius = 0.009
+		lock.height = 0.004
+		Materiais.peca(box, lock, ink, Vector3(x, -0.025, 0.015)).rotation.x = PI * 0.5
 
 func _flat(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -324,17 +383,17 @@ func _build_skin(id: String) -> void:
 	_built = id
 	match id:
 		"vassoura":
-			Toon.cyl(_stick, 0.011, 0.011, 1.38, Vector3(0, -0.135, 0), Color("e8c07d"), 0.003)
-			Toon.cyl(_stick, 0.0125, 0.0125, 0.07, Vector3(0, -0.86, 0), Color("3a86ff"), 0.003) # ponteira de plástico
-			Toon.cyl(_stick, 0.0115, 0.0115, 0.012, Vector3(0, 0.549, 0), Color("ef233c"), 0.002) # rosca
+			Toon.cyl(_stick, 0.011, 0.011, 1.38, Vector3(0, -0.135, 0), Color("e8c07d"))
+			Toon.cyl(_stick, 0.0125, 0.0125, 0.07, Vector3(0, -0.86, 0), Color("3a86ff")) # ponteira de plástico
+			Toon.cyl(_stick, 0.0115, 0.0115, 0.012, Vector3(0, 0.549, 0), Color("ef233c")) # rosca
 		"brasil":
 			_classic_shape(Color("009c3b"), Color("ffdf00"), Color("ffdf00"), Color("002776"))
 			for y in [0.0, 0.12, 0.24, 0.36]:
-				Toon.cyl(_stick, 0.0112, 0.0112, 0.025, Vector3(0, y, 0), Color("009c3b"), 0.0)
+				Toon.cyl(_stick, 0.0112, 0.0112, 0.025, Vector3(0, y, 0), Color("009c3b"))
 		"neon":
 			_classic_shape(Color("1b1622"), Color("1b1622"), Color("2b2d42"), Color("4cc9f0"))
 			for i in 5:
-				var band := Toon.cyl(_stick, 0.0122, 0.0122, 0.018, Vector3(0, -0.4 + i * 0.2, 0), Color.WHITE, 0.0)
+				var band := Toon.cyl(_stick, 0.0122, 0.0122, 0.018, Vector3(0, -0.4 + i * 0.2, 0), Color.WHITE)
 				band.material_override = Toon.glow(Color("4cc9f0") if i % 2 == 0 else Color("ff4dd8"), 3.0)
 		"ouro":
 			_classic_shape(Color("b8860b"), Color("fff3b0"), Color("ffd60a"), Color("fff3b0"))
@@ -348,28 +407,28 @@ func _build_skin(id: String) -> void:
 		"espingarda":
 			var steel := Color("2b2d42")
 			var wood := Color("5c3317") # nogueira (a luz cartoon clareia bastante)
-			Toon.cyl(_stick, 0.012, 0.012, 0.5, Vector3(0, 0.305, 0), steel, 0.003, 0.25) # cano
-			Toon.cyl(_stick, 0.0145, 0.0145, 0.02, Vector3(0, 0.545, 0), Color("14141a"), 0.002, 0.25) # boca
-			Toon.box(_stick, Vector3(0.004, 0.008, 0.006), Vector3(0, 0.535, 0.014), Color("ffd60a"), 0.0) # mira
-			Toon.box(_stick, Vector3(0.03, 0.2, 0.024), Vector3(0, 0.2, -0.017), wood, 0.003) # telha de madeira
-			Toon.box(_stick, Vector3(0.032, 0.11, 0.045), Vector3(0, 0.0, -0.005), Color("3d405b"), 0.003, 0.3) # culatra
-			Toon.box(_stick, Vector3(0.006, 0.05, 0.02), Vector3(0, -0.01, -0.04), Color("14141a"), 0.0) # guarda-mato
-			Toon.box(_stick, Vector3(0.036, 0.3, 0.05), Vector3(0, -0.2, -0.03), wood, 0.003) # coronha
-			Toon.box(_stick, Vector3(0.04, 0.02, 0.07), Vector3(0, -0.355, -0.04), Color("2b1a10"), 0.003)
+			Toon.cyl(_stick, 0.012, 0.012, 0.5, Vector3(0, 0.305, 0), steel, 0.25) # cano
+			Toon.cyl(_stick, 0.0145, 0.0145, 0.02, Vector3(0, 0.545, 0), Color("14141a"), 0.25) # boca
+			Toon.box(_stick, Vector3(0.004, 0.008, 0.006), Vector3(0, 0.535, 0.014), Color("ffd60a")) # mira
+			Toon.box(_stick, Vector3(0.03, 0.2, 0.024), Vector3(0, 0.2, -0.017), wood) # telha de madeira
+			Toon.box(_stick, Vector3(0.032, 0.11, 0.045), Vector3(0, 0.0, -0.005), Color("3d405b"), 0.3) # culatra
+			Toon.box(_stick, Vector3(0.006, 0.05, 0.02), Vector3(0, -0.01, -0.04), Color("14141a")) # guarda-mato
+			Toon.box(_stick, Vector3(0.036, 0.3, 0.05), Vector3(0, -0.2, -0.03), wood) # coronha
+			Toon.box(_stick, Vector3(0.04, 0.02, 0.07), Vector3(0, -0.355, -0.04), Color("2b1a10"))
 			_hammer = Node3D.new()
 			_hammer.position = Vector3(0, -0.035, 0.018)
 			_stick.add_child(_hammer)
-			Toon.box(_hammer, Vector3(0.008, 0.01, 0.022), Vector3(0, 0, 0.01), Color("14141a"), 0.002)
+			Toon.box(_hammer, Vector3(0.008, 0.01, 0.022), Vector3(0, 0, 0.01), Color("14141a"))
 		_:
 			_classic_shape(Color("2b1a10"), Color("ffc300"), Color("e9c46a"), Color("3a86ff"))
 
 ## O formato do taco do bar (cabo, anel, haste, virola e ponta), com as cores de cada skin.
 func _classic_shape(butt: Color, ring: Color, shaft: Color, tip: Color) -> void:
-	Toon.cyl(_stick, 0.0118, 0.0165, 0.68, Vector3(0, -0.56, 0), butt, 0.003)
-	Toon.cyl(_stick, 0.0115, 0.0118, 0.03, Vector3(0, -0.205, 0), ring, 0.003)
-	Toon.cyl(_stick, 0.0075, 0.0115, 0.72, Vector3(0, 0.17, 0), shaft, 0.003)
-	Toon.cyl(_stick, 0.0075, 0.0075, 0.015, Vector3(0, 0.5375, 0), Color("fffbea"), 0.002)
-	Toon.cyl(_stick, 0.007, 0.0075, 0.008, Vector3(0, 0.549, 0), tip, 0.002)
+	Toon.cyl(_stick, 0.0118, 0.0165, 0.68, Vector3(0, -0.56, 0), butt)
+	Toon.cyl(_stick, 0.0115, 0.0118, 0.03, Vector3(0, -0.205, 0), ring)
+	Toon.cyl(_stick, 0.0075, 0.0115, 0.72, Vector3(0, 0.17, 0), shaft)
+	Toon.cyl(_stick, 0.0075, 0.0075, 0.015, Vector3(0, 0.5375, 0), Color("fffbea"))
+	Toon.cyl(_stick, 0.007, 0.0075, 0.008, Vector3(0, 0.549, 0), tip)
 
 ## Base com Y ao longo do taco e Z sempre "para cima" (a coronha da espingarda não gira de lado).
 static func _along(axis: Vector3) -> Basis:
@@ -410,8 +469,6 @@ func build_balls(table: Table) -> void:
 		var striped := Estilo.listrada(num)
 		var color := ball_color(num)
 		var node := Materiais.peca(self, _sphere(Table.R), Materiais.bola(Estilo.BRANCA if striped else color), Vector3.ZERO)
-		# Contorno fino de desenho: separa a bola do pano em tela pequena (e casa com os bonecos).
-		node.material_override.next_pass = Toon.outline(0.0022)
 		if striped:
 			var band := CylinderMesh.new()
 			band.top_radius = Table.R * 1.012
@@ -490,7 +547,8 @@ func set_rival(scene: PackedScene) -> Node3D:
 	if scene == null or worlds == null:
 		return null
 	rival = scene.instantiate()
-	add_child(rival)
+	add_child(rival) # o corpo dele é montado aqui (no _ready do personagem)
+	Toon.cutout(rival) # abre buraco em volta da mira e some colado na câmera
 	_place_rival()
 	return rival
 
@@ -685,6 +743,33 @@ func _process(delta: float) -> void:
 		basis = basis.rotated(Vector3.UP, sin(t * 0.9) * 0.05 * _drunk).rotated(_view.basis.z, sin(t * 0.6) * 0.07 * _drunk)
 	camera.transform = Transform3D(basis, _view.origin + jitter)
 	_update_dof()
+	_cut_rival(delta)
+
+## Buraco no adversário em volta da branca (shaders/recorte.gdshader): na sua vez o corpo dele nunca
+## tapa a mira. Na vez dele o buraco fecha: é ele que a gente quer ver jogando.
+func _cut_rival(delta: float) -> void:
+	var cue: Node3D = _balls.get(0)
+	var aiming := rival != null and cue != null and not (orbit or seated or framing or spectating or preview != "")
+	_hole = move_toward(_hole, 0.22 if aiming else 0.0, delta * 1.5)
+	RenderingServer.global_shader_parameter_set("recorte_raio", _hole)
+	if cue and not camera.is_position_behind(cue.global_position):
+		var screen := get_viewport().get_visible_rect().size
+		RenderingServer.global_shader_parameter_set("recorte_centro", camera.unproject_position(cue.global_position) / screen)
+
+## Contorno preto de tudo num passe de tela só (shaders/contorno.gdshader): um quadrado preso na
+## frente da câmera que o shader estica para cobrir a tela inteira.
+func _build_outline() -> void:
+	var quad := MeshInstance3D.new()
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(2, 2)
+	quad.mesh = mesh
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/contorno.gdshader")
+	quad.material_override = mat
+	quad.position = Vector3(0, 0, -1)
+	quad.extra_cull_margin = 16384.0 # o tamanho de verdade é a tela: nunca "sai" do enquadramento
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	camera.add_child(quad)
 
 ## Desfoque de fundo só nos menus (o bar vira pano de fundo e o letreiro salta) e na bebedeira.
 ## Na partida, não: no renderizador de celular (Mobile) o desfoque de longe borrou a tela inteira
@@ -710,6 +795,10 @@ func _camera_target(delta: float) -> Transform3D:
 		eye = Vector3(0.0, 0.55, 1.35)
 		look = Vector3(0.38, 0.28, 0.0) # olha à direita do taco: ele fica à esquerda e a janela da loja à direita
 		return Transform3D(Basis.looking_at(look - eye, Vector3.UP), eye)
+	if framing:
+		camera.cull_mask = all_layers & ~(1 << (Bar.CEILING_LAYER - 1)) # a luminária taparia a mesa vista de cima
+		_fov = 60.0
+		return frame
 	if seated:
 		_fov = 70.0
 		return seat
@@ -719,13 +808,13 @@ func _camera_target(delta: float) -> Transform3D:
 		look = Vector3(0, -0.05, 0)
 		_fov = 55.0
 	elif spectating and not placing:
-		# Do outro lado da mesa, olhando o adversário de frente enquanto ele mira e taca.
-		# A luminária (camada do teto) ficaria bem na frente do rosto dele: some só nessa vista.
+		# Do lado comprido oposto ao dele, alta e afastada: a mesa inteira cabe e ele aparece
+		# jogando do outro lado. A luminária (camada do teto) ficaria na frente: some nessa vista.
 		camera.cull_mask = all_layers & ~(1 << (Bar.CEILING_LAYER - 1))
-		var opposite := -_spectate_from.normalized()
-		eye = Vector3(opposite.x * 2.0, 0.95, opposite.y * 1.6)
-		look = Vector3(_spectate_from.x * 0.55, 0.2, _spectate_from.y * 0.55)
-		_fov = 50.0
+		var side := -signf(_spectate_from.y) if absf(_spectate_from.y) > 0.01 else 1.0
+		eye = Vector3(0, 1.7, 2.0 * side)
+		look = Vector3(0, -0.1, -0.15 * side)
+		_fov = 52.0
 	elif placing or cam_mode != Cam.FIRST:
 		# Luminária e bandeirinhas (camada 2) sumiriam na frente da mesa vista de cima.
 		camera.cull_mask = all_layers & ~(1 << (Bar.CEILING_LAYER - 1))

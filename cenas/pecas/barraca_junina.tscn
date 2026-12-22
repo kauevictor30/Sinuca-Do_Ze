@@ -3,15 +3,7 @@
 [ext_resource type="Script" path="res://scripts/mundos/adereco.gd" id="1_6y5xi"]
 [ext_resource type="FontFile" path="res://fonts/AlfaSlabOne-Regular.woff2" id="2_om62v"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_syddr"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.006
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edp6y"]
-next_pass = SubResource("StandardMaterial3D_syddr")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.7882353, 0.5176471, 0.29411766, 1)
@@ -56,14 +48,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_ck3ur"]
 size = Vector3(1.9, 0.9, 0.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qxnnc"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0ge3k"]
-size = Vector3(1.924, 0.92399997, 0.424)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7x7vy"]
 resource_local_to_scene = true
 diffuse_mode = 3
@@ -77,9 +61,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_nrrm6"]
 size = Vector3(0.34, 0.06, 1.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_xibmo"]
-size = Vector3(0.352, 0.072, 1.3119999)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7stte"]
 diffuse_mode = 3
 specular_mode = 1
@@ -92,32 +73,17 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_5xtom"]
 size = Vector3(0.34, 0.06, 1.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wtu5p"]
-size = Vector3(0.352, 0.072, 1.3119999)
-
 [sub_resource type="BoxMesh" id="BoxMesh_ktjv7"]
 size = Vector3(0.34, 0.06, 1.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vy3t1"]
-size = Vector3(0.352, 0.072, 1.3119999)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gbknu"]
 size = Vector3(0.34, 0.06, 1.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_7ibl7"]
-size = Vector3(0.352, 0.072, 1.3119999)
-
 [sub_resource type="BoxMesh" id="BoxMesh_vka35"]
 size = Vector3(0.34, 0.06, 1.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_qy7vp"]
-size = Vector3(0.352, 0.072, 1.3119999)
-
 [sub_resource type="BoxMesh" id="BoxMesh_jttfi"]
 size = Vector3(0.34, 0.06, 1.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_itqa3"]
-size = Vector3(0.352, 0.072, 1.3119999)
 
 [node name="BarracaJunina" type="Node3D" unique_id=1052495439]
 script = ExtResource("1_6y5xi")
@@ -149,11 +115,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.35)
 material_override = SubResource("StandardMaterial3D_eft43")
 mesh = SubResource("BoxMesh_ck3ur")
 
-[node name="Contorno" type="MeshInstance3D" parent="Balcao" unique_id=1172907699]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_0ge3k")
-
 [node name="Toldo" type="Node3D" parent="." unique_id=665916744]
 
 [node name="Listra" type="MeshInstance3D" parent="Toldo" unique_id=2126610316 groups=["cor"]]
@@ -161,60 +122,30 @@ transform = Transform3D(1, 0, 0, 0, 0.9689124, 0.24740396, 0, -0.24740396, 0.968
 material_override = SubResource("StandardMaterial3D_7x7vy")
 mesh = SubResource("BoxMesh_nrrm6")
 
-[node name="Contorno" type="MeshInstance3D" parent="Toldo/Listra" unique_id=693642351]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_xibmo")
-
 [node name="Listra2" type="MeshInstance3D" parent="Toldo" unique_id=154329064]
 transform = Transform3D(1, 0, 0, 0, 0.9689124, 0.24740396, 0, -0.24740396, 0.9689124, -0.51, 2, 0)
 material_override = SubResource("StandardMaterial3D_7stte")
 mesh = SubResource("BoxMesh_5xtom")
-
-[node name="Contorno" type="MeshInstance3D" parent="Toldo/Listra2" unique_id=111877477]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wtu5p")
 
 [node name="Listra3" type="MeshInstance3D" parent="Toldo" unique_id=2067967238 groups=["cor"]]
 transform = Transform3D(1, 0, 0, 0, 0.9689124, 0.24740396, 0, -0.24740396, 0.9689124, -0.17, 2, 0)
 material_override = SubResource("StandardMaterial3D_7x7vy")
 mesh = SubResource("BoxMesh_ktjv7")
 
-[node name="Contorno" type="MeshInstance3D" parent="Toldo/Listra3" unique_id=780823697]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_vy3t1")
-
 [node name="Listra4" type="MeshInstance3D" parent="Toldo" unique_id=771347033]
 transform = Transform3D(1, 0, 0, 0, 0.9689124, 0.24740396, 0, -0.24740396, 0.9689124, 0.17, 2, 0)
 material_override = SubResource("StandardMaterial3D_7stte")
 mesh = SubResource("BoxMesh_gbknu")
-
-[node name="Contorno" type="MeshInstance3D" parent="Toldo/Listra4" unique_id=1365821544]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_7ibl7")
 
 [node name="Listra5" type="MeshInstance3D" parent="Toldo" unique_id=1320860823 groups=["cor"]]
 transform = Transform3D(1, 0, 0, 0, 0.9689124, 0.24740396, 0, -0.24740396, 0.9689124, 0.51, 2, 0)
 material_override = SubResource("StandardMaterial3D_7x7vy")
 mesh = SubResource("BoxMesh_vka35")
 
-[node name="Contorno" type="MeshInstance3D" parent="Toldo/Listra5" unique_id=349076606]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qy7vp")
-
 [node name="Listra6" type="MeshInstance3D" parent="Toldo" unique_id=387740348]
 transform = Transform3D(1, 0, 0, 0, 0.9689124, 0.24740396, 0, -0.24740396, 0.9689124, 0.85, 2, 0)
 material_override = SubResource("StandardMaterial3D_7stte")
 mesh = SubResource("BoxMesh_jttfi")
-
-[node name="Contorno" type="MeshInstance3D" parent="Toldo/Listra6" unique_id=489676603]
-material_override = SubResource("StandardMaterial3D_qxnnc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_itqa3")
 
 [node name="Placa" type="Label3D" parent="." unique_id=1370759904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.6)

@@ -20,6 +20,7 @@ const Cheat := preload("res://scripts/trapaca.gd")
 const Manhas := preload("res://scripts/manhas.gd")
 const Estilo := preload("res://scripts/estilo.gd")
 const Discoteca := preload("res://scripts/discoteca.gd")
+const Reforma := preload("res://scripts/reforma.gd")
 ## O adversário do clássico: um boneco de madeira (é ele quem vigia a trapaça).
 const DUMMY := preload("res://cenas/personagens/boneco.tscn")
 const BOT_NAMES := ["fácil", "médio", "difícil"]
@@ -54,6 +55,7 @@ var rival_skin := "classico" ## Taco do adversário (bot ou amigo): sorteado a c
 var pitacos: PitacosDados = load("res://dados/pitacos.tres")
 var view: View
 var lobby: Lobby
+var reforma: Reforma ## Modo Reforma: montar o salão do bar (móveis na grade).
 var hud: Hud
 var net: Net
 var state := State.MENU
@@ -73,6 +75,11 @@ var _internet_line := ""
 var _aim_sent := 0
 var _sopro_pick := -1 ## Bola marcada para o sopro (controle e mouse).
 var _pad_armed := true ## Controle no sopro: o analógico volta ao centro antes de trocar de novo.
+var _walking := false ## PC na partida: andando pelo bar (vez do adversário, ou a sua antes de voltar à mesa com F).
+var _captured := false ## PC na mesa: mouse preso, mexer mira (segurar o clique e puxar para trás dá força).
+var _pulling := false ## PC na mesa: clique segurado, puxando o taco.
+const SHOT_CLOCK := 60.0 ## Segundos para tacar na sua vez; acabou, é falta.
+var _clock := SHOT_CLOCK
 
 func _ready() -> void:
 	view = View.new()
@@ -104,6 +111,10 @@ func _ready() -> void:
 	add_child(net)
 	net.rooms_changed.connect(func(): if _browsing: show_lan_rooms())
 	net.internet_ready.connect(_on_internet_ready)
+	net.wrong_version.connect(func():
+		_leave_online()
+		_menu("VERSÕES DIFERENTES\nO jogo de vocês dois não é o mesmo.\nInstalem a versão mais nova nos dois aparelhos.",
+			[["Voltar", show_multiplayer]]), CONNECT_DEFERRED)
 	# DEFERRED: estes avisos chegam no meio do processamento da rede; fechar a conexão ali mesmo
 	# destruiria o objeto que ainda está avisando (o jogo caía quando o amigo saía da sala).
 	var later := CONNECT_DEFERRED
@@ -138,6 +149,13 @@ func _ready() -> void:
 	hud.cheat_pressed.connect(_on_cheat_pressed)
 	hud.catch_pressed.connect(_on_catch_pressed)
 	_apply_volumes()
+	reforma = Reforma.new()
+	reforma.view = view
+	reforma.wallet = wallet
+	reforma.hud = hud
+	add_child(reforma)
+	reforma.closed.connect(lobby.refresh_spots) # o balcão ou a radiola podem ter mudado de lugar
+	reforma.closed.connect(show_title)
 	_rack(table) # a mesa do fundo já aparece do jeito do jogo salvo
 	view.build_balls(table)
 	show_title()
@@ -145,7 +163,7 @@ func _ready() -> void:
 # ---------- Menus ----------
 # O main só junta os dados e as ações; quem desenha cada tela é o menus.gd.
 # Mapa: tela inicial (modos + dock) -> Clássico / Rei da Mesa / Multijogador / Tacos / Oficina /
-# Opções / Radiola / Bar do Zé (sentado; mirar na mesa volta pra tela inicial).
+# Opções / Radiola / Bar do Zé (andando pelo bar; mirar na mesa volta pra tela inicial).
 
 ## Prepara a tela para um menu: câmera passeando, controles de partida escondidos.
 func _menu_mode() -> void:
@@ -156,7 +174,7 @@ func _menu_mode() -> void:
 	view.placing = false
 	lobby.active = false
 	hud.show_match(false)
-	hud.info.text = ""
+	hud.show_pocket({})
 
 func _menu(title: String, options: Array, accent := Kit.RED) -> void:
 	_menu_mode()
@@ -179,6 +197,7 @@ func show_title() -> void:
 		"run": show_run,
 		"net": show_multiplayer,
 		"bar": show_menu,
+		"reforma": show_reforma,
 		"skins": show_skins,
 		"shop": show_shop.bind(show_title),
 		"radio": show_radiola.bind(show_title),
@@ -186,8 +205,15 @@ func show_title() -> void:
 		"quit": _confirm_quit,
 	})
 
+## Reforma do salão: câmera de cima, móveis na grade. "Pronto" volta pra tela inicial.
+func show_reforma() -> void:
+	_menu_mode()
+	hud.close()
+	view.orbit = false
+	reforma.open()
+
 func _confirm_quit() -> void:
-	_menu("JÁ VAI, PARCEIRO?\nO Zé guarda sua mesa.", [
+	_menu("JÁ VAI BAIXAR A PORTA, ZÉ?\nOs fregueses voltam amanhã.", [
 		["Fico mais um pouco", show_title],
 		["Sair do jogo", get_tree().quit, Kit.RED],
 	])
@@ -202,32 +228,34 @@ func show_menu() -> void:
 	view.seated = true
 	view.set_mood(0)
 	lobby.active = true
-	hud.info.text = _pocket_text()
+	hud.show_pocket(_pocket())
 
 func _on_lobby_pick(id: String) -> void:
+	if state != State.MENU:
+		# Andando na partida: só a mesa responde, e só na sua vez (o mesmo que o F).
+		if id == "mesa" and lobby.table_prompt != "":
+			_go_to_table()
+		return
 	match id:
 		"mesa":
 			show_title()
 		"radiola":
 			show_radiola(show_menu)
-		"ze":
-			show_ze()
+		"freezer":
+			show_freezer()
 
-## Balcão do Zé: cerveja a R$ 10, sem fiado.
-func show_ze() -> void:
+## Freezer do Zé: cada gelada que ele abre sai do estoque (R$ 10 pra repor).
+func show_freezer() -> void:
 	if wallet.money < Economy.BEER:
-		_menu("ZÉ: TÁ LISO, PARCEIRO\nA gelada é R$ %d e aqui não tem fiado." % Economy.BEER, [["Voltar pra mesa", show_menu]])
+		_menu("CAIXA VAZIO, ZÉ\nRepor uma gelada custa R$ %d.\nGanhe umas partidas primeiro." % Economy.BEER, [["Voltar pro bar", show_menu]])
 		return
-	_menu("ZÉ: VAI UMA GELADA?\nR$ %d  •  Você tem R$ %d" % [Economy.BEER, wallet.money], [
-		["Desce uma! (R$ %d)" % Economy.BEER, func():
+	_menu("UMA GELADA, ZÉ?\nSai do estoque: R$ %d\nNo caixa: R$ %d" % [Economy.BEER, wallet.money], [
+		["Abre uma! (R$ %d)" % Economy.BEER, func():
 			wallet.buy_beer()
 			show_menu()
 			lobby.served()],
 		["Agora não", show_menu],
 	])
-
-func _pocket_text() -> String:
-	return "R$ %d  |  Cervejas: %d  |  Giz: %d" % [wallet.money, wallet.beers, int(run.meta.chalk)]
 
 ## Clássico numa tela só: valendo ou livre, qual bot e quanto apostar.
 func show_bots() -> void:
@@ -642,6 +670,7 @@ func _next_turn() -> void:
 	elevation = 0.0
 	hud.spin_pad.reset()
 	power = 0.0
+	_clock = SHOT_CLOCK
 	if mode == Mode.NET and multiplayer.is_server():
 		_net_turn.rpc(table.state(), rules.to_array())
 	if rules and rules.turn == cheat.grounded: # de castigo pela trapaça: a vez passa direto
@@ -977,6 +1006,10 @@ func _aim_now() -> Vector2:
 func _process(delta: float) -> void:
 	wallet.drunk = maxf(0.0, wallet.drunk - delta / 120.0) # o tempo cura devagar (salva na próxima tacada)
 	view.set_drunk(wallet.impairment())
+	_sync_walk()
+	_sync_capture()
+	lobby.show_keys = not pad.using
+	_tick_clock(delta)
 	hud.hint.text = _hint_text()
 	_cheat_tick()
 	if state == State.SOPRO and not paused and not hud.is_open():
@@ -988,6 +1021,177 @@ func _process(delta: float) -> void:
 		_wobble += delta
 		_refresh_aim()
 	_pad_aim(delta)
+	_desk_keys(delta)
+
+## Relógio da tacada: corre na sua vez de mirar ou pôr a branca (parado na pausa e nas janelas).
+func _tick_clock(delta: float) -> void:
+	var mine := rules != null and rules.turn == me and (state == State.AIM or state == State.PLACE)
+	if not mine:
+		hud.show_clock(-1.0)
+		return
+	if not paused and not hud.is_open():
+		_clock -= delta
+	hud.show_clock(_clock)
+	if _clock <= 0.0:
+		_time_out()
+
+func _time_out() -> void:
+	view.hide_aim()
+	hud.show_aim_controls(false)
+	if mode == Mode.NET and not multiplayer.is_server():
+		state = State.WAIT # quem resolve é o anfitrião
+		_net_time_out.rpc_id(1)
+		return
+	_apply_time_out()
+
+func _apply_time_out() -> void:
+	rules.time_out()
+	view.placing = false
+	view.announce("TEMPO ESGOTADO!", Color("ef233c"))
+	_next_turn()
+
+@rpc("any_peer", "call_remote", "reliable")
+func _net_time_out() -> void:
+	# Só vale o convidado avisando que o tempo dele acabou, na vez dele.
+	if not multiplayer.is_server() or mode != Mode.NET or state != State.WAIT or rules.turn == me:
+		return
+	_apply_time_out()
+
+## PC na mesa: WASD escolhe o efeito e Z/X ajustam a mira.
+func _desk_keys(delta: float) -> void:
+	if not _captured:
+		return
+	var spin := Vector2(_key_axis(KEY_A, KEY_D) + _key_axis(KEY_LEFT, KEY_RIGHT),
+		_key_axis(KEY_W, KEY_S) + _key_axis(KEY_UP, KEY_DOWN))
+	if spin != Vector2.ZERO:
+		hud.spin_pad.move_by(spin * delta * 1.2)
+	var fine := _key_axis(KEY_Z, KEY_X)
+	if fine != 0.0:
+		_nudge(fine * delta * 0.05)
+
+func _key_axis(minus: Key, plus: Key) -> float:
+	return float(Input.is_physical_key_pressed(plus)) - float(Input.is_physical_key_pressed(minus))
+
+## Jogando de mouse e teclado (no celular é o toque; com o controle, o controle).
+func _mouse_play() -> bool:
+	return lobby.uses_mouse_look() and not pad.using
+
+func _my_turn() -> bool:
+	return rules != null and rules.turn == me
+
+## Andar pelo bar na partida (PC, contra alguém): na vez dele sempre; na sua, até apertar F.
+## A mesa volta sozinha quando ela precisa do mouse (sopro, trapaça, PEGA LADRÃO!).
+func _sync_walk() -> void:
+	if state == State.MENU:
+		_walking = false # no menu quem cuida do lobby é o show_menu
+		lobby.in_match = false
+		return
+	var want := false
+	if _mouse_play() and rules != null and not paused and not hud.is_open() and not hud.catch_button.visible:
+		match state:
+			State.BOT, State.WAIT:
+				want = true
+			State.ROLLING, State.FIRING:
+				want = not _my_turn() # a tacada dele: rolando, você continua andando
+			State.AIM, State.PLACE:
+				want = _walking # a sua vez começa onde você estiver; F leva à mesa
+	_set_walking(want)
+	lobby.table_prompt = "Voltar para a mesa" if _my_turn() and (state == State.AIM or state == State.PLACE) else ""
+
+## Volta para a mesa mirando onde você estava olhando: o ponto da mesa no centro da tela.
+## Olhando para fora da mesa (ou bem na branca), mira de onde você está para a branca.
+func _go_to_table() -> void:
+	var cue: Vector2 = table.ball(0).pos
+	var eye := view.seat.origin
+	var look := -view.seat.basis.z
+	var aim_at := cue + (cue - Vector2(eye.x, eye.z)) # atrás da branca, na linha de quem chega
+	if look.y < -0.01:
+		var hit := eye + look * ((Table.R - eye.y) / look.y)
+		var spot := Vector2(hit.x, hit.z)
+		if absf(spot.x) <= Table.HALF_W and absf(spot.y) <= Table.HALF_H and spot.distance_to(cue) > Table.R * 2.0:
+			aim_at = spot
+	if aim_at.distance_to(cue) > 0.001:
+		aim = (aim_at - cue).normalized()
+	_set_walking(false)
+
+func _set_walking(on: bool) -> void:
+	if on == _walking:
+		return
+	_walking = on
+	lobby.in_match = true # andando de novo, continua de onde parou
+	view.seated = on
+	lobby.active = on # prende o mouse para olhar; desligado, solta
+	_refresh_aim() # andando esconde o taco; na mesa mostra a mira
+
+## Na mesa mirando, o mouse fica preso (mexer = mirar). Saiu da mira: solta e desiste da puxada.
+func _sync_capture() -> void:
+	var want := _mouse_play() and state == State.AIM and not _walking and not paused and not hud.is_open()
+	if want == _captured:
+		return
+	_captured = want
+	if want:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif not _walking:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE # andando, o lobby é quem prende o mouse
+	_stop_pull()
+
+func _stop_pull() -> void:
+	_pulling = false
+	power = 0.0
+	hud.power_bar.display(0.0)
+
+## Teclas e mouse do PC na partida. Devolve true quando usou o evento.
+func _desk_input(event: InputEvent) -> bool:
+	if not _mouse_play():
+		return false
+	var key: Key = event.physical_keycode if event is InputEventKey and event.pressed and not event.echo else KEY_NONE
+	if key == KEY_F and (state == State.AIM or state == State.PLACE) and (_walking or _captured):
+		if _walking:
+			_go_to_table()
+		else:
+			_set_walking(true) # levanta e vai andar
+		return true
+	if not _captured:
+		return false
+	match key:
+		KEY_R:
+			hud.spin_pad.reset()
+			english = Vector2.ZERO
+			elevation = 0.0
+			_refresh_aim()
+			return true
+		KEY_C:
+			hud.cam_button.text = view.cycle_camera()
+			return true
+		KEY_T:
+			if hud.cheat_button.visible:
+				_on_cheat_pressed()
+			return true
+	if event is InputEventMouseMotion:
+		if _pulling:
+			# Puxar o mouse para trás (para baixo) recua o taco; empurrar para frente devolve.
+			power = clampf(power + event.relative.y * 0.004, 0.0, 1.0)
+			hud.power_bar.display(power)
+			_refresh_aim()
+		else:
+			_nudge(event.relative.x * (0.0006 if Input.is_key_pressed(KEY_SHIFT) else 0.003))
+		return true
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_pulling = true
+			elif _pulling:
+				var strength := power
+				_stop_pull()
+				if strength > 0.03:
+					_shoot(strength)
+				else:
+					_refresh_aim()
+		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and _pulling:
+			_stop_pull() # cancela: o taco volta sem bater
+			_refresh_aim()
+		return true
+	return false
 
 ## Dica de botões no rodapé, de acordo com o que está na tela e com o aparelho em uso.
 func _hint_text() -> String:
@@ -995,12 +1199,24 @@ func _hint_text() -> String:
 		return "D-pad: escolher  •  X: confirmar  •  O: voltar" if pad.using else ""
 	if state == State.MENU and view.seated:
 		if pad.using:
-			return "Analógicos: olhar  •  X: interagir com o que está na mira"
+			return "Analógico esquerdo: andar  •  direito: olhar  •  X: interagir com o que está na mira"
 		if lobby.uses_mouse_look():
-			return "Mexa o mouse para olhar  •  clique (ou E) no que está na mira  •  Esc solta o mouse"
-		return "Arraste para olhar  •  toque no que está na mira"
+			return "" # o painel de teclas do bar (lobby.gd) mostra
+		return "Joystick: andar  •  arraste: olhar  •  toque no que está na mira"
 	if state == State.CHEAT and not hud.is_open():
 		return "Arraste uma bola até a caçapa sem ele ver!  •  Amarelo = ele está virando: solte!"
+	if _mouse_play():
+		if _walking:
+			if _my_turn() and (state == State.AIM or state == State.PLACE):
+				return "SUA VEZ!"
+			return "" # as teclas ficam no painel do bar (lobby.gd)
+		if state == State.PLACE:
+			return "Mouse: mover a branca  •  Clique: colocar  •  F: sair andando"
+		if state != State.AIM:
+			return ""
+		if _pulling:
+			return "Puxe o mouse para trás: força  •  Solte: tacar  •  Botão direito: cancelar"
+		return "Mouse: mirar (Shift: fino)  •  Segure o clique e puxe para trás  •  WASD: efeito  •  R: zera  •  C: câmera  •  F: sair andando"
 	if not pad.using:
 		return ""
 	if hud.spin_pad.big:
@@ -1188,16 +1404,16 @@ func _duel_pitaco(shooter: int) -> void:
 func _run_pitaco(result: String, objects: int) -> void:
 	if pitacos == null or result != "continua":
 		return
-	var situation := "ze_errou"
+	var situation := "fregues_errou"
 	if table.potted.has(0):
-		situation = "ze_bebeu"
+		situation = "fregues_bebeu"
 	elif objects >= 2:
-		situation = "ze_combo"
+		situation = "fregues_combo"
 	elif run.shots == 1:
-		situation = "ze_ultima"
+		situation = "fregues_ultima"
 	elif objects == 1:
-		situation = "ze_acertou"
-	hud.say("Zé, do balcão", pitacos.pick(situation))
+		situation = "fregues_acertou"
+	hud.say("Freguês, do balcão", pitacos.pick(situation))
 
 ## O adversário reage à tacada: comemora a bola dele (ou a sua falta) e lamenta a falta dele.
 func _react(shooter: int) -> void:
@@ -1584,6 +1800,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if paused or hud.is_open() or (state != State.AIM and state != State.PLACE):
 		return
+	if _desk_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if _walking:
+		return # andando pelo bar: o mouse é do lobby
+	if state == State.PLACE and event is InputEventMouseMotion and _mouse_play():
+		# Bola na mão no PC: a branca segue o mouse até o clique.
+		table.ball(0).pos = view.screen_to_table(event.position).clamp(
+			Vector2(-Table.HALF_W, -Table.HALF_H) + Vector2.ONE * Table.R,
+			Vector2(Table.HALF_W, Table.HALF_H) - Vector2.ONE * Table.R)
+		view.sync(table, 0.0)
+		_refresh_aim()
+		return
 	var press: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	var drag: bool = event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0
 	if not press and not drag:
@@ -1637,6 +1866,9 @@ func _nudge(angle: float) -> void:
 
 func _refresh_aim() -> void:
 	if state != State.AIM and state != State.PLACE:
+		return
+	if _walking:
+		view.hide_aim() # longe da mesa o taco não fica mirando sozinho
 		return
 	var sight := run.perk("mira") if mode == Mode.RUN else 1
 	if wallet.impairment() > 0.5:

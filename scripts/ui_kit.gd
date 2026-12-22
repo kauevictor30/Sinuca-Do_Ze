@@ -4,14 +4,15 @@ extends RefCounted
 ## placa de boteco pintada à mão (o trabalho do abridor de letras): tinta de esmalte chapada,
 ## filete fino por dentro com pingo nos cantos, letra cheia com sombra projetada.
 
-const INK := Color("21140f") ## Tinta preta de letreiro (um marrom quase preto, nunca o preto puro).
-const CREAM := Color("f2e6c9") ## Parede caiada.
-const PAPER := Color("fbf3df")
-const LIGHT := Color("fff1d2") ## Texto claro (sobre fundo escuro).
-const YELLOW := Color("f2b51d") ## Amarelo-ouro de placa.
+## Paleta do design system "Bar do Zé" (o cartaz do bar): amarelo, vermelhão e preto 100%.
+const INK := Color("000000") ## Preto do cartaz.
+const CREAM := Color("ffe46b") ## Painel: um tom acima do amarelo.
+const PAPER := Color("fff8e1") ## Cal: branco de parede caiada.
+const LIGHT := Color("fff8e1") ## Texto claro (sobre fundo escuro ou sobre o vermelho).
+const YELLOW := Color("ffd107") ## Amarelo do Zé.
 const ORANGE := Color("e2711d")
-const RED := Color("c62a22") ## Vermelhão.
-const RED_DARK := Color("7f1d17")
+const RED := Color("d71011") ## Vermelhão do Zé.
+const RED_DARK := Color("a80c0d")
 const FELT := Color("2f7d43") ## Verde-bandeira apagado.
 const FELT_DARK := Color("1d5530")
 const WOOD := Color("7f4f24")
@@ -20,31 +21,37 @@ const BLUE := Color("1f5a96") ## Azul-anil.
 const PURPLE := Color("6d3a8c")
 const SKY := Color("4f9fc4")
 const GRAY := Color("a8a294")
-const SHADE := Color(0.129, 0.078, 0.059, 0.84) ## INK translúcido: fichas e barras sobre o 3D.
+const SHADE := Color(0, 0, 0, 0.84) ## INK translúcido: fichas e barras sobre o 3D.
 ## Cores e nomes das bolas: ficam em estilo.gd (sinuca de boteco ou bilhar).
 const Estilo := preload("res://scripts/estilo.gd")
 
 static var _display: Font
 static var _script: Font
 
-## Letra de cartaz (Alfa Slab One, licença OFL em fonts/): botões, números e o texto do jogo.
+## Letra do cartaz do Bar do Zé (Ga Maamli, licença OFL em fonts/): botões, números e o texto do jogo.
+## Alfa Slab One cobre o que faltar nela.
 static func display() -> Font:
 	if _display == null:
-		_display = _font("res://fonts/AlfaSlabOne-Regular.woff2")
+		_display = _font("res://fonts/GaMaamli-Regular.ttf", "res://fonts/AlfaSlabOne-Regular.woff2")
 	return _display
 
-## Letra cursiva de placa (Shrikhand, licença OFL em fonts/): títulos e o nome do jogo.
+## Títulos e o nome do jogo: a mesma Ga Maamli, com Shrikhand de reserva.
 static func script_font() -> Font:
 	if _script == null:
-		_script = _font("res://fonts/Shrikhand-Regular.woff2")
+		_script = _font("res://fonts/GaMaamli-Regular.ttf", "res://fonts/Shrikhand-Regular.woff2")
 	return _script
 
-## Se o arquivo faltar, usa a fonte padrão do Godot; símbolos que a fonte não tem (✓) vêm dela também.
-static func _font(path: String) -> Font:
-	if not ResourceLoader.exists(path):
+## Se o arquivo faltar, usa a reserva e depois a fonte padrão do Godot; símbolos que nenhuma
+## das duas tem (✓) vêm da padrão.
+static func _font(path: String, reserve := "") -> Font:
+	var chain: Array[Font] = []
+	for p in [path, reserve]:
+		if p != "" and ResourceLoader.exists(p):
+			chain.append(load(p))
+	if chain.is_empty():
 		return ThemeDB.fallback_font
-	var f: FontFile = load(path)
-	f.fallbacks = [ThemeDB.fallback_font]
+	var f: FontFile = chain[0].duplicate()
+	f.fallbacks = chain.slice(1) + [ThemeDB.fallback_font]
 	return f
 
 ## Cor escura (pede letra clara por cima)?
@@ -831,7 +838,7 @@ class Sign extends Control:
 	const KIT := preload("res://scripts/ui_kit.gd")
 	var title := "Sinuca do Zé"
 	var subtitle := "CERVEJA GELADA • TIRA-GOSTO"
-	var since := "desde 1987"
+	var since := "desde 2010"
 	var _t := 0.0
 
 	func _init() -> void:

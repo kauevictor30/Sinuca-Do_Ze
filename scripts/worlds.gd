@@ -6,7 +6,7 @@ extends Node3D
 
 const FLOOR_Y := -0.81 ## Altura do chão (pé da mesa): o y = 0 das cenas de mundo.
 ## Cores da mesa no bar (os mundos trazem as deles, no inspetor da cena).
-const BUTECO_TABLE := [Color("0e7d45"), Color("0b6a3a"), Color("9c5a2b")]
+const BUTECO_TABLE := [Color("128a6c"), Color("0f7b60"), Color("6e3b1c")] ## Pano verde-azulado de mesa de bar e friso marrom.
 
 var bar: Node3D ## O buteco (cenas/bar.tscn): some quando um cenário de fora está ligado.
 var current: Node3D ## Cenário ligado (null = o bar).
@@ -23,13 +23,9 @@ func _ready() -> void:
 ## Liga um cenário (null = o bar). second = 2º andar do mundo (praia à noite, fogos, trono).
 func show_world(scene: PackedScene, second := false) -> void:
 	var outdoor := scene != null
-	# Do bar só fica a iluminação da mesa; paredes, balcão e teto somem.
-	for child in bar.get_children():
-		if child.name != "Iluminacao":
-			child.visible = not outdoor
+	bar.set_outdoor(outdoor) # do bar só fica a iluminação da mesa
 	for other in _scenes:
 		_scenes[other].visible = false
-	bar.outdoor = outdoor
 	current = _world(scene) if outdoor else null
 	if not outdoor:
 		_ambient.environment = _bar_sky

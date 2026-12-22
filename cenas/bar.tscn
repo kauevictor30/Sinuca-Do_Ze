@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://ktlgadqaphij"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://dympdcqn5f7hw" path="res://scripts/bar.gd" id="1_cvfo1"]
+[ext_resource type="Script" path="res://scripts/bar.gd" id="1_cvfo1"]
 [ext_resource type="Texture2D" path="res://texturas/caquinho.png" id="2_caqui"]
 [ext_resource type="Texture2D" path="res://texturas/azulejo.png" id="3_azule"]
 [ext_resource type="Texture2D" path="res://texturas/parede.png" id="4_pared"]
@@ -21,21 +21,22 @@
 [ext_resource type="Texture2D" path="res://texturas/lambri_r.png" id="19_lamr"]
 [ext_resource type="PackedScene" path="res://cenas/pecas/sombra_de_contato.tscn" id="20_sombra"]
 [ext_resource type="PackedScene" path="res://cenas/pecas/sombra_de_quina.tscn" id="21_quina"]
+
 [sub_resource type="Environment" id="Environment_w7y1j"]
 background_mode = 1
 background_color = Color(0.101960786, 0.05882353, 0.039215688, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 0.8862745, 0.7607843, 1)
 ambient_light_energy = 0.34
+tonemap_mode = 2
+tonemap_exposure = 1.15
+tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.9
 glow_hdr_threshold = 1.3
 fog_enabled = true
 fog_light_color = Color(0.3529412, 0.23921569, 0.16862746, 1)
 fog_density = 0.035
-tonemap_mode = 2
-tonemap_exposure = 1.15
-tonemap_white = 6.0
 adjustment_enabled = true
 adjustment_contrast = 1.08
 adjustment_saturation = 0.95
@@ -78,12 +79,12 @@ roughness = 0.9
 normal_enabled = true
 normal_scale = 0.6
 normal_texture = ExtResource("17_parn")
-uv1_scale = Vector3(0.4, 0.4, 0.4)
-uv1_triplanar = true
-uv1_world_triplanar = true
 rim_enabled = true
 rim = 0.25
 rim_tint = 0.6
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_cy02a"]
 size = Vector3(8.4, 2.4, 0.1)
@@ -116,14 +117,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_l0egg"]
 size = Vector3(8.4, 0.06, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_da0fo"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jdv5m"]
-size = Vector3(8.412, 0.072, 0.052)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ml4o1"]
 albedo_color = Color(0.47843137, 0.27058825, 0.1254902, 1)
 roughness = 0.8
@@ -133,14 +126,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_ge0cq"]
 size = Vector3(0.04, 0.06, 6.4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_84wss"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lufcg"]
-size = Vector3(0.052, 0.072, 6.412)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p70lg"]
 albedo_color = Color(0.47843137, 0.27058825, 0.1254902, 1)
@@ -152,14 +137,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_r5pbw"]
 size = Vector3(8.4, 0.06, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8qtdo"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_btsrr"]
-size = Vector3(8.412, 0.072, 0.052)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vueuc"]
 albedo_color = Color(0.47843137, 0.27058825, 0.1254902, 1)
 roughness = 0.8
@@ -169,14 +146,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_hxots"]
 size = Vector3(0.04, 0.06, 6.4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dnegi"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_yuohy"]
-size = Vector3(0.052, 0.072, 6.412)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gjr8e"]
 albedo_color = Color(0.41960785, 0.26666668, 0.15686275, 1)
@@ -193,23 +162,15 @@ albedo_texture = ExtResource("12_lambr")
 roughness_texture = ExtResource("19_lamr")
 normal_enabled = true
 normal_texture = ExtResource("18_lamn")
-uv1_scale = Vector3(1.39, 1.39, 1.39)
-uv1_triplanar = true
-uv1_world_triplanar = true
 rim_enabled = true
 rim = 0.25
 rim_tint = 0.6
+uv1_scale = Vector3(1.39, 1.39, 1.39)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_lb6j5"]
 size = Vector3(5, 1.1, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_varwj"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_807jk"]
-size = Vector3(5.03, 1.13, 0.63)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h8xvv"]
 albedo_color = Color(0.72156864, 0.76862746, 0.8156863, 1)
@@ -221,23 +182,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_gpxsl"]
 size = Vector3(5.15, 0.06, 0.78)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bqp6j"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_k7k18"]
-size = Vector3(5.17, 0.08, 0.79999995)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q3y03"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xg5aa"]
-next_pass = SubResource("StandardMaterial3D_q3y03")
 albedo_color = Color(0.6039216, 0.64705884, 0.69411767, 1)
 roughness = 0.3
 rim_enabled = true
@@ -250,15 +195,7 @@ bottom_radius = 0.05
 height = 0.72
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ppnuf"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m0ddb"]
-next_pass = SubResource("StandardMaterial3D_ppnuf")
 albedo_color = Color(0.9019608, 0.22352941, 0.27450982, 1)
 roughness = 0.7
 rim_enabled = true
@@ -271,15 +208,7 @@ bottom_radius = 0.17
 height = 0.08
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b1kdr"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_upmrb"]
-next_pass = SubResource("StandardMaterial3D_b1kdr")
 albedo_color = Color(0.6039216, 0.64705884, 0.69411767, 1)
 roughness = 0.3
 rim_enabled = true
@@ -292,15 +221,7 @@ bottom_radius = 0.05
 height = 0.72
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n4so3"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uuy5l"]
-next_pass = SubResource("StandardMaterial3D_n4so3")
 albedo_color = Color(0.9019608, 0.22352941, 0.27450982, 1)
 roughness = 0.7
 rim_enabled = true
@@ -313,15 +234,7 @@ bottom_radius = 0.17
 height = 0.08
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kdh6c"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i0djs"]
-next_pass = SubResource("StandardMaterial3D_kdh6c")
 albedo_color = Color(0.6039216, 0.64705884, 0.69411767, 1)
 roughness = 0.3
 rim_enabled = true
@@ -334,15 +247,7 @@ bottom_radius = 0.05
 height = 0.72
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0yerc"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7syp"]
-next_pass = SubResource("StandardMaterial3D_0yerc")
 albedo_color = Color(0.9019608, 0.22352941, 0.27450982, 1)
 roughness = 0.7
 rim_enabled = true
@@ -355,15 +260,7 @@ bottom_radius = 0.17
 height = 0.08
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdswd"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l5kff"]
-next_pass = SubResource("StandardMaterial3D_jdswd")
 albedo_color = Color(0.6039216, 0.64705884, 0.69411767, 1)
 roughness = 0.3
 rim_enabled = true
@@ -376,15 +273,7 @@ bottom_radius = 0.05
 height = 0.72
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ab2ev"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qr0dd"]
-next_pass = SubResource("StandardMaterial3D_ab2ev")
 albedo_color = Color(0.9019608, 0.22352941, 0.27450982, 1)
 roughness = 0.7
 rim_enabled = true
@@ -397,15 +286,7 @@ bottom_radius = 0.17
 height = 0.08
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7yern"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_03o0w"]
-next_pass = SubResource("StandardMaterial3D_7yern")
 albedo_color = Color(0.6039216, 0.64705884, 0.69411767, 1)
 roughness = 0.3
 rim_enabled = true
@@ -418,15 +299,7 @@ bottom_radius = 0.05
 height = 0.72
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_erkpy"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.008
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qxd3v"]
-next_pass = SubResource("StandardMaterial3D_erkpy")
 albedo_color = Color(0.9019608, 0.22352941, 0.27450982, 1)
 roughness = 0.7
 rim_enabled = true
@@ -439,15 +312,7 @@ bottom_radius = 0.17
 height = 0.08
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vs151"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oqge7"]
-next_pass = SubResource("StandardMaterial3D_vs151")
 transparency = 1
 albedo_color = Color(1, 0.8, 0.25, 0.75)
 roughness = 0.1
@@ -461,15 +326,7 @@ bottom_radius = 0.029
 height = 0.09
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g1bu3"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2fdaw"]
-next_pass = SubResource("StandardMaterial3D_g1bu3")
 transparency = 1
 albedo_color = Color(1, 0.8, 0.25, 0.75)
 roughness = 0.1
@@ -483,15 +340,7 @@ bottom_radius = 0.029
 height = 0.09
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sjpr0"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qntow"]
-next_pass = SubResource("StandardMaterial3D_sjpr0")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -505,15 +354,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7dmsb"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gnup2"]
-next_pass = SubResource("StandardMaterial3D_7dmsb")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -537,23 +378,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_2ulo6"]
 size = Vector3(4.6, 0.04, 0.26)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pln7r"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_qnrc6"]
-size = Vector3(4.612, 0.052, 0.27199998)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aiyyt"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wrnb0"]
-next_pass = SubResource("StandardMaterial3D_aiyyt")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -567,15 +392,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6he8k"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l4ust"]
-next_pass = SubResource("StandardMaterial3D_6he8k")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -589,15 +406,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4bt7r"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_48m2j"]
-next_pass = SubResource("StandardMaterial3D_4bt7r")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -611,15 +420,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hdhsv"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mr4pv"]
-next_pass = SubResource("StandardMaterial3D_hdhsv")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -633,15 +434,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_me0wi"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_61r6r"]
-next_pass = SubResource("StandardMaterial3D_me0wi")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -655,15 +448,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_35irc"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qgbat"]
-next_pass = SubResource("StandardMaterial3D_35irc")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -677,15 +462,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s0721"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hrdjh"]
-next_pass = SubResource("StandardMaterial3D_s0721")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -699,15 +476,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i62hp"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0eajh"]
-next_pass = SubResource("StandardMaterial3D_i62hp")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -721,15 +490,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_srgum"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p41y0"]
-next_pass = SubResource("StandardMaterial3D_srgum")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -743,15 +504,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x61l2"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t0grd"]
-next_pass = SubResource("StandardMaterial3D_x61l2")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -765,15 +518,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ke5bd"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_420cl"]
-next_pass = SubResource("StandardMaterial3D_ke5bd")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -787,15 +532,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w4f2i"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hjgad"]
-next_pass = SubResource("StandardMaterial3D_w4f2i")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -809,15 +546,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6sgty"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uohip"]
-next_pass = SubResource("StandardMaterial3D_6sgty")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -831,15 +560,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plpn6"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4k2ws"]
-next_pass = SubResource("StandardMaterial3D_plpn6")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -853,15 +574,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l24nr"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7pc42"]
-next_pass = SubResource("StandardMaterial3D_l24nr")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -875,15 +588,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qhs6v"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o5680"]
-next_pass = SubResource("StandardMaterial3D_qhs6v")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -897,15 +602,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_thcfw"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dtr1h"]
-next_pass = SubResource("StandardMaterial3D_thcfw")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -919,15 +616,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tdk1a"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p0gwn"]
-next_pass = SubResource("StandardMaterial3D_tdk1a")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -941,15 +630,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ujvnv"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gwtjr"]
-next_pass = SubResource("StandardMaterial3D_ujvnv")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -963,15 +644,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e1a0y"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xbr7q"]
-next_pass = SubResource("StandardMaterial3D_e1a0y")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -985,15 +658,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bgbts"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1davw"]
-next_pass = SubResource("StandardMaterial3D_bgbts")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1007,15 +672,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bleej"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kdo0s"]
-next_pass = SubResource("StandardMaterial3D_bleej")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1029,15 +686,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qxtwi"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ed862"]
-next_pass = SubResource("StandardMaterial3D_qxtwi")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1051,15 +700,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1hgeu"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hyakr"]
-next_pass = SubResource("StandardMaterial3D_1hgeu")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1073,15 +714,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vbjyn"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p4su3"]
-next_pass = SubResource("StandardMaterial3D_vbjyn")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1095,15 +728,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_034mk"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xqlty"]
-next_pass = SubResource("StandardMaterial3D_034mk")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1117,15 +742,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_djf5k"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aebfe"]
-next_pass = SubResource("StandardMaterial3D_djf5k")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -1139,15 +756,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oot5q"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vdawm"]
-next_pass = SubResource("StandardMaterial3D_oot5q")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -1161,15 +770,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e11x0"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7xldp"]
-next_pass = SubResource("StandardMaterial3D_e11x0")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1183,15 +784,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3bra7"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yrca6"]
-next_pass = SubResource("StandardMaterial3D_3bra7")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1205,15 +798,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qxmul"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a3du2"]
-next_pass = SubResource("StandardMaterial3D_qxmul")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -1227,15 +812,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dsgx5"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vcfnw"]
-next_pass = SubResource("StandardMaterial3D_dsgx5")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -1259,23 +836,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_717m8"]
 size = Vector3(4.6, 0.04, 0.26)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o7wiw"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_g2yeq"]
-size = Vector3(4.612, 0.052, 0.27199998)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sqw78"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mlh0w"]
-next_pass = SubResource("StandardMaterial3D_sqw78")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1289,15 +850,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hwoge"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vw21o"]
-next_pass = SubResource("StandardMaterial3D_hwoge")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1311,15 +864,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qggrb"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fmwtx"]
-next_pass = SubResource("StandardMaterial3D_qggrb")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1333,15 +878,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cypp4"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_myjd0"]
-next_pass = SubResource("StandardMaterial3D_cypp4")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1355,15 +892,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7f2cc"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p2mi4"]
-next_pass = SubResource("StandardMaterial3D_7f2cc")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1377,15 +906,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ffbkt"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oi5vd"]
-next_pass = SubResource("StandardMaterial3D_ffbkt")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1399,15 +920,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uiwxs"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d3xnx"]
-next_pass = SubResource("StandardMaterial3D_uiwxs")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1421,15 +934,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5bqbu"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fs0in"]
-next_pass = SubResource("StandardMaterial3D_5bqbu")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1443,15 +948,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_op76j"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_84wu4"]
-next_pass = SubResource("StandardMaterial3D_op76j")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1465,15 +962,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h050t"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qica0"]
-next_pass = SubResource("StandardMaterial3D_h050t")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1487,15 +976,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2k5x"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qcjy7"]
-next_pass = SubResource("StandardMaterial3D_u2k5x")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1509,15 +990,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h6rcf"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_muykv"]
-next_pass = SubResource("StandardMaterial3D_h6rcf")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1531,15 +1004,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_672mg"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ul6jt"]
-next_pass = SubResource("StandardMaterial3D_672mg")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1553,15 +1018,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_244b1"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_liidm"]
-next_pass = SubResource("StandardMaterial3D_244b1")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1575,15 +1032,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_36rc5"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v0mgl"]
-next_pass = SubResource("StandardMaterial3D_36rc5")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1597,15 +1046,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u257x"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w5cys"]
-next_pass = SubResource("StandardMaterial3D_u257x")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1619,15 +1060,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wtiwq"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_le5w7"]
-next_pass = SubResource("StandardMaterial3D_wtiwq")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -1641,15 +1074,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_avndv"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_osrgj"]
-next_pass = SubResource("StandardMaterial3D_avndv")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -1663,15 +1088,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ol61w"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l0m11"]
-next_pass = SubResource("StandardMaterial3D_ol61w")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1685,15 +1102,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gb13"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3tiff"]
-next_pass = SubResource("StandardMaterial3D_2gb13")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1707,15 +1116,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_get3l"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p7tx1"]
-next_pass = SubResource("StandardMaterial3D_get3l")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -1729,15 +1130,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_33qj0"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y2ja6"]
-next_pass = SubResource("StandardMaterial3D_33qj0")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -1751,15 +1144,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_anwgn"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0x4b5"]
-next_pass = SubResource("StandardMaterial3D_anwgn")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1773,15 +1158,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5vgru"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_52d05"]
-next_pass = SubResource("StandardMaterial3D_5vgru")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1795,15 +1172,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jv0m4"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qs3fi"]
-next_pass = SubResource("StandardMaterial3D_jv0m4")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1817,15 +1186,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bq0lb"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g72vf"]
-next_pass = SubResource("StandardMaterial3D_bq0lb")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1839,15 +1200,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3f6kb"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_awoua"]
-next_pass = SubResource("StandardMaterial3D_3f6kb")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1861,15 +1214,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oy31u"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f568y"]
-next_pass = SubResource("StandardMaterial3D_oy31u")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -1883,15 +1228,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7yvmk"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rc7dr"]
-next_pass = SubResource("StandardMaterial3D_7yvmk")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1905,15 +1242,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5eefu"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_61xi5"]
-next_pass = SubResource("StandardMaterial3D_5eefu")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -1927,15 +1256,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ged"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rk1um"]
-next_pass = SubResource("StandardMaterial3D_f6ged")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -1949,15 +1270,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t3fgr"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rbmq4"]
-next_pass = SubResource("StandardMaterial3D_t3fgr")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -1971,15 +1284,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uurse"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wghw5"]
-next_pass = SubResource("StandardMaterial3D_uurse")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -1993,15 +1298,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2v65h"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_at0fq"]
-next_pass = SubResource("StandardMaterial3D_2v65h")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2015,15 +1312,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7fkvq"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vk66p"]
-next_pass = SubResource("StandardMaterial3D_7fkvq")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2037,15 +1326,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yg3tg"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3jeac"]
-next_pass = SubResource("StandardMaterial3D_yg3tg")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2059,15 +1340,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_of2am"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f4xgp"]
-next_pass = SubResource("StandardMaterial3D_of2am")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2081,15 +1354,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grt3a"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tm4wk"]
-next_pass = SubResource("StandardMaterial3D_grt3a")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2103,15 +1368,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h34ev"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_83w3t"]
-next_pass = SubResource("StandardMaterial3D_h34ev")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2125,15 +1382,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cdxf7"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uju1i"]
-next_pass = SubResource("StandardMaterial3D_cdxf7")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2147,15 +1396,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eo71x"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d05gy"]
-next_pass = SubResource("StandardMaterial3D_eo71x")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -2169,15 +1410,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fuw61"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_87xhv"]
-next_pass = SubResource("StandardMaterial3D_fuw61")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -2191,15 +1424,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blqvh"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r65ex"]
-next_pass = SubResource("StandardMaterial3D_blqvh")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -2213,15 +1438,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cik2k"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gr3q"]
-next_pass = SubResource("StandardMaterial3D_cik2k")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -2235,15 +1452,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_griid"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yaold"]
-next_pass = SubResource("StandardMaterial3D_griid")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2257,15 +1466,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gr5uv"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_05emh"]
-next_pass = SubResource("StandardMaterial3D_gr5uv")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2289,23 +1490,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_rppg7"]
 size = Vector3(4.6, 0.04, 0.26)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h3wo7"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_enw4o"]
-size = Vector3(4.612, 0.052, 0.27199998)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1evry"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q2rox"]
-next_pass = SubResource("StandardMaterial3D_1evry")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2319,15 +1504,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0yk7i"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_phths"]
-next_pass = SubResource("StandardMaterial3D_0yk7i")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2341,15 +1518,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8br6o"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0727i"]
-next_pass = SubResource("StandardMaterial3D_8br6o")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2363,15 +1532,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bca2e"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5vnxm"]
-next_pass = SubResource("StandardMaterial3D_bca2e")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2385,15 +1546,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vporn"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nsqwm"]
-next_pass = SubResource("StandardMaterial3D_vporn")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2407,15 +1560,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xlpj6"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bv5na"]
-next_pass = SubResource("StandardMaterial3D_xlpj6")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2429,15 +1574,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5byvf"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_itwqp"]
-next_pass = SubResource("StandardMaterial3D_5byvf")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2451,15 +1588,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_23qcj"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_muito"]
-next_pass = SubResource("StandardMaterial3D_23qcj")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2473,15 +1602,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rct4q"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xuvoo"]
-next_pass = SubResource("StandardMaterial3D_rct4q")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2495,15 +1616,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uxyp2"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7row2"]
-next_pass = SubResource("StandardMaterial3D_uxyp2")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2517,15 +1630,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iwbxt"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qm6f2"]
-next_pass = SubResource("StandardMaterial3D_iwbxt")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2539,15 +1644,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ihv2k"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jkd8j"]
-next_pass = SubResource("StandardMaterial3D_ihv2k")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2561,15 +1658,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_53e6y"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hjvbx"]
-next_pass = SubResource("StandardMaterial3D_53e6y")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -2583,15 +1672,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_61n2l"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e78yu"]
-next_pass = SubResource("StandardMaterial3D_61n2l")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -2605,15 +1686,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2mclb"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n8aci"]
-next_pass = SubResource("StandardMaterial3D_2mclb")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -2627,15 +1700,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_00ucp"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t3kub"]
-next_pass = SubResource("StandardMaterial3D_00ucp")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -2649,15 +1714,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e7vwm"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4nf5u"]
-next_pass = SubResource("StandardMaterial3D_e7vwm")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -2671,15 +1728,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fqcco"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_81xk0"]
-next_pass = SubResource("StandardMaterial3D_fqcco")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -2693,15 +1742,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g54kx"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_motj3"]
-next_pass = SubResource("StandardMaterial3D_g54kx")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2715,15 +1756,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3bk62"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_afxcy"]
-next_pass = SubResource("StandardMaterial3D_3bk62")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2737,15 +1770,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_28ber"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_te1vk"]
-next_pass = SubResource("StandardMaterial3D_28ber")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2759,15 +1784,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wkgh0"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lko0q"]
-next_pass = SubResource("StandardMaterial3D_wkgh0")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2781,15 +1798,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m630x"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jnmte"]
-next_pass = SubResource("StandardMaterial3D_m630x")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -2803,15 +1812,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2xwt"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wapmd"]
-next_pass = SubResource("StandardMaterial3D_o2xwt")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -2825,15 +1826,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mw52h"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ggen"]
-next_pass = SubResource("StandardMaterial3D_mw52h")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2847,15 +1840,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jeqfv"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vqk4m"]
-next_pass = SubResource("StandardMaterial3D_jeqfv")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2869,15 +1854,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xwtr8"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_olmgg"]
-next_pass = SubResource("StandardMaterial3D_xwtr8")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2891,15 +1868,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u7ceq"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_avsnk"]
-next_pass = SubResource("StandardMaterial3D_u7ceq")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -2913,15 +1882,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dmcho"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gs2kp"]
-next_pass = SubResource("StandardMaterial3D_dmcho")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2935,15 +1896,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mvslx"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ur8wq"]
-next_pass = SubResource("StandardMaterial3D_mvslx")
 transparency = 1
 albedo_color = Color(0.8784314, 0.62352943, 0.24313726, 0.85)
 roughness = 0.15
@@ -2957,15 +1910,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uq4m7"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3h4of"]
-next_pass = SubResource("StandardMaterial3D_uq4m7")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -2979,15 +1924,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m6aek"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8oqqq"]
-next_pass = SubResource("StandardMaterial3D_m6aek")
 transparency = 1
 albedo_color = Color(0.65882355, 0.85490197, 0.8627451, 0.85)
 roughness = 0.15
@@ -3001,15 +1938,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ho71"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c0jwc"]
-next_pass = SubResource("StandardMaterial3D_1ho71")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -3023,15 +1952,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xo8jg"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tjx5x"]
-next_pass = SubResource("StandardMaterial3D_xo8jg")
 transparency = 1
 albedo_color = Color(0.60784316, 0.13333334, 0.14901961, 0.85)
 roughness = 0.15
@@ -3045,15 +1966,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j2v53"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tr478"]
-next_pass = SubResource("StandardMaterial3D_j2v53")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -3067,15 +1980,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_acp2p"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dvait"]
-next_pass = SubResource("StandardMaterial3D_acp2p")
 transparency = 1
 albedo_color = Color(0.1764706, 0.41568628, 0.30980393, 0.85)
 roughness = 0.15
@@ -3099,14 +2004,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_0bcrx"]
 size = Vector3(0.75, 1.85, 0.7)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skkyx"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_5ysei"]
-size = Vector3(0.78, 1.88, 0.72999996)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vhy3n"]
 albedo_color = Color(0.8666667, 0.8666667, 0.8666667, 1)
 roughness = 0.3
@@ -3116,14 +2013,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_1hh40"]
 size = Vector3(0.05, 0.4, 0.05)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2kce"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wfcgv"]
-size = Vector3(0.058000002, 0.408, 0.058000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aea1f"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
@@ -3135,14 +2024,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_6enuk"]
 size = Vector3(0.45, 0.3, 0.33)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcq81"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_c1781"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fa7vq"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
 roughness = 0.8
@@ -3152,14 +2033,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_07re8"]
 size = Vector3(0.45, 0.3, 0.33)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t1d3t"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_v38e0"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kjwws"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
@@ -3171,14 +2044,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_y4xs7"]
 size = Vector3(0.45, 0.3, 0.33)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mjgs4"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_07k4l"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p774y"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
 roughness = 0.8
@@ -3188,14 +2053,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_46awn"]
 size = Vector3(0.45, 0.3, 0.33)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rrfgu"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_qkqed"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bwiww"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
@@ -3207,14 +2064,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_gu6pw"]
 size = Vector3(0.45, 0.3, 0.33)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_23oti"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_l2igc"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_38lrc"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
 roughness = 0.8
@@ -3224,14 +2073,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_oq1xg"]
 size = Vector3(0.45, 0.3, 0.33)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vav3a"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pg67i"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jsepo"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
@@ -3243,14 +2084,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_m1tqk"]
 size = Vector3(0.45, 0.3, 0.33)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gsk8b"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bsphe"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pc5yk"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
 roughness = 0.8
@@ -3260,14 +2093,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_aymtl"]
 size = Vector3(0.45, 0.3, 0.33)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gb0wl"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_73f61"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bwem7"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
@@ -3279,14 +2104,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_cwwab"]
 size = Vector3(0.45, 0.3, 0.33)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1fm05"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_x4elg"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x36n6"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
 roughness = 0.8
@@ -3296,14 +2113,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_s1p5t"]
 size = Vector3(0.45, 0.3, 0.33)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_erkdm"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7yywh"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c34db"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
@@ -3315,14 +2124,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_xed28"]
 size = Vector3(0.45, 0.3, 0.33)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_60w3f"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ykxbo"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elu3p"]
 albedo_color = Color(1, 0.74509805, 0.043137256, 1)
 roughness = 0.8
@@ -3332,14 +2133,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_cs385"]
 size = Vector3(0.45, 0.3, 0.33)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oe44b"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_yeh2w"]
-size = Vector3(0.47, 0.32000002, 0.35000002)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5xcdk"]
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
@@ -3351,14 +2144,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_lipcv"]
 size = Vector3(0.75, 0.04, 0.75)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kxn8t"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_k0a3b"]
-size = Vector3(0.77, 0.06, 0.77)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rxcx7"]
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
 roughness = 0.8
@@ -3368,14 +2153,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_g14fp"]
 size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kgriy"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cncia"]
-size = Vector3(0.052, 0.712, 0.052)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uh5dy"]
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
@@ -3387,14 +2164,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_m3ec2"]
 size = Vector3(0.04, 0.7, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i11uy"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4ln3c"]
-size = Vector3(0.052, 0.712, 0.052)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ksndq"]
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
 roughness = 0.8
@@ -3404,14 +2173,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_1x3ug"]
 size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8il8b"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_x3saa"]
-size = Vector3(0.052, 0.712, 0.052)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6j47e"]
 albedo_color = Color(1, 0.8392157, 0.039215688, 1)
@@ -3423,14 +2184,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_u4cyw"]
 size = Vector3(0.04, 0.7, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xjb4p"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_c4exm"]
-size = Vector3(0.052, 0.712, 0.052)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gh227"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
 roughness = 0.8
@@ -3440,14 +2193,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_e6i82"]
 size = Vector3(0.42, 0.04, 0.42)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ex00"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_stli4"]
-size = Vector3(0.436, 0.056, 0.436)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vmeao"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
@@ -3459,14 +2204,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_aikht"]
 size = Vector3(0.42, 0.42, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bn0i3"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bgrux"]
-size = Vector3(0.436, 0.436, 0.056)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2b3tq"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
 roughness = 0.8
@@ -3476,14 +2213,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_dl6wr"]
 size = Vector3(0.03, 0.44, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gwe2o"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_fmon2"]
-size = Vector3(0.04, 0.45, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4vmsc"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
@@ -3495,14 +2224,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_yihov"]
 size = Vector3(0.03, 0.44, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ksb17"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_uj1w6"]
-size = Vector3(0.04, 0.45, 0.04)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8n38f"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
 roughness = 0.8
@@ -3512,14 +2233,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_nxswm"]
 size = Vector3(0.03, 0.44, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ay6u3"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4qupt"]
-size = Vector3(0.04, 0.45, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wo0ua"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
@@ -3531,14 +2244,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_rqd7p"]
 size = Vector3(0.03, 0.44, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jeqe"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tl57v"]
-size = Vector3(0.04, 0.45, 0.04)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n5467"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
 roughness = 0.8
@@ -3548,14 +2253,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_plph5"]
 size = Vector3(0.42, 0.04, 0.42)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jn1w6"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_07q8o"]
-size = Vector3(0.436, 0.056, 0.436)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rj484"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
@@ -3567,14 +2264,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_efmsk"]
 size = Vector3(0.42, 0.42, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asllk"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xj2ey"]
-size = Vector3(0.436, 0.436, 0.056)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u4l5g"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
 roughness = 0.8
@@ -3584,14 +2273,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_3bn2v"]
 size = Vector3(0.03, 0.44, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drste"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8bk4j"]
-size = Vector3(0.04, 0.45, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crjtb"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
@@ -3603,14 +2284,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_nvjce"]
 size = Vector3(0.03, 0.44, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nnxnl"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vkxhk"]
-size = Vector3(0.04, 0.45, 0.04)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6x0d2"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
 roughness = 0.8
@@ -3620,14 +2293,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_eae3s"]
 size = Vector3(0.03, 0.44, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iykgc"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_biriw"]
-size = Vector3(0.04, 0.45, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rekyu"]
 albedo_color = Color(0.972549, 0.9764706, 0.98039216, 1)
@@ -3639,23 +2304,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_2tsqt"]
 size = Vector3(0.03, 0.44, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71was"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_m1522"]
-size = Vector3(0.04, 0.45, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tyq38"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0luyw"]
-next_pass = SubResource("StandardMaterial3D_tyq38")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -3669,15 +2318,7 @@ bottom_radius = 0.034
 height = 0.2
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n0old"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wsemn"]
-next_pass = SubResource("StandardMaterial3D_n0old")
 transparency = 1
 albedo_color = Color(0.49803922, 0.30980393, 0.14117648, 0.85)
 roughness = 0.15
@@ -3691,15 +2332,7 @@ bottom_radius = 0.03
 height = 0.1
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hnnlk"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xacb4"]
-next_pass = SubResource("StandardMaterial3D_hnnlk")
 transparency = 1
 albedo_color = Color(1, 0.8, 0.25, 0.75)
 roughness = 0.1
@@ -3713,15 +2346,7 @@ bottom_radius = 0.029
 height = 0.09
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_67611"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lfbri"]
-next_pass = SubResource("StandardMaterial3D_67611")
 transparency = 1
 albedo_color = Color(1, 0.8, 0.25, 0.75)
 roughness = 0.1
@@ -3735,15 +2360,7 @@ bottom_radius = 0.029
 height = 0.09
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y7hvl"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_npcrw"]
-next_pass = SubResource("StandardMaterial3D_y7hvl")
 albedo_color = Color(0.41960785, 0.22745098, 0.11764706, 1)
 roughness = 0.7
 rim_enabled = true
@@ -3756,15 +2373,7 @@ bottom_radius = 0.018
 height = 0.3
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q4u0s"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0o6xs"]
-next_pass = SubResource("StandardMaterial3D_q4u0s")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -3777,15 +2386,7 @@ bottom_radius = 0.02
 height = 0.04
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xmfv6"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ol5q5"]
-next_pass = SubResource("StandardMaterial3D_xmfv6")
 albedo_color = Color(0.41960785, 0.22745098, 0.11764706, 1)
 roughness = 0.7
 rim_enabled = true
@@ -3798,15 +2399,7 @@ bottom_radius = 0.018
 height = 0.3
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iklwp"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qte2a"]
-next_pass = SubResource("StandardMaterial3D_iklwp")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -3819,15 +2412,7 @@ bottom_radius = 0.02
 height = 0.04
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xej0n"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16l3d"]
-next_pass = SubResource("StandardMaterial3D_xej0n")
 albedo_color = Color(0.41960785, 0.22745098, 0.11764706, 1)
 roughness = 0.7
 rim_enabled = true
@@ -3840,15 +2425,7 @@ bottom_radius = 0.018
 height = 0.3
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0sqte"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ettea"]
-next_pass = SubResource("StandardMaterial3D_0sqte")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -3861,15 +2438,7 @@ bottom_radius = 0.02
 height = 0.04
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3em4n"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i0ll6"]
-next_pass = SubResource("StandardMaterial3D_3em4n")
 albedo_color = Color(0.41960785, 0.22745098, 0.11764706, 1)
 roughness = 0.7
 rim_enabled = true
@@ -3882,15 +2451,7 @@ bottom_radius = 0.018
 height = 0.3
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mvn27"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ct6i1"]
-next_pass = SubResource("StandardMaterial3D_mvn27")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -3913,14 +2474,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_h02em"]
 size = Vector3(1.3, 0.62, 0.45)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kcgb7"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_b0vc6"]
-size = Vector3(1.324, 0.644, 0.47399998)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5tcot"]
 albedo_color = Color(0.41960785, 0.22745098, 0.11764706, 1)
 roughness = 0.8
@@ -3930,14 +2483,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_xr74y"]
 size = Vector3(1.34, 0.03, 0.49)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3li6l"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tg6gu"]
-size = Vector3(1.3560001, 0.046, 0.506)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ojub"]
 albedo_color = Color(0.9098039, 0.8352941, 0.65882355, 1)
@@ -3949,23 +2494,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_npdwa"]
 size = Vector3(0.44, 0.48, 0.02)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_smx75"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jk556"]
-size = Vector3(0.456, 0.496, 0.036)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpqjy"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.005
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crej7"]
-next_pass = SubResource("StandardMaterial3D_rpqjy")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -3978,15 +2507,7 @@ bottom_radius = 0.17
 height = 0.02
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b5n6k"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.005
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e48st"]
-next_pass = SubResource("StandardMaterial3D_b5n6k")
 albedo_color = Color(0.16862746, 0.1764706, 0.25882354, 1)
 roughness = 0.7
 rim_enabled = true
@@ -4020,23 +2541,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_ihdbj"]
 size = Vector3(0.44, 0.48, 0.02)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yp7bu"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2lgh7"]
-size = Vector3(0.456, 0.496, 0.036)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3h1om"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.005
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0x0eh"]
-next_pass = SubResource("StandardMaterial3D_3h1om")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -4049,15 +2554,7 @@ bottom_radius = 0.17
 height = 0.02
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3fbbt"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.005
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qmv0c"]
-next_pass = SubResource("StandardMaterial3D_3fbbt")
 albedo_color = Color(0.16862746, 0.1764706, 0.25882354, 1)
 roughness = 0.7
 rim_enabled = true
@@ -4091,14 +2588,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_o8d8w"]
 size = Vector3(0.34, 0.5, 0.02)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_adr4l"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_iiceg"]
-size = Vector3(0.356, 0.516, 0.036)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jnw51"]
 albedo_color = Color(0, 0, 0, 1)
 emission_enabled = true
@@ -4118,15 +2607,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_5mq1c"]
 size = Vector3(0.008, 0.08, 0.004)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cfoea"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eal4b"]
-next_pass = SubResource("StandardMaterial3D_cfoea")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -4139,15 +2620,7 @@ bottom_radius = 0.035
 height = 0.03
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5s5wj"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3rvlu"]
-next_pass = SubResource("StandardMaterial3D_5s5wj")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -4160,15 +2633,7 @@ bottom_radius = 0.035
 height = 0.03
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8snm1"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kxiek"]
-next_pass = SubResource("StandardMaterial3D_8snm1")
 albedo_color = Color(0.9137255, 0.76862746, 0.41568628, 1)
 roughness = 0.3
 rim_enabled = true
@@ -4191,15 +2656,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_tk6o1"]
 size = Vector3(1.22, 0.01, 0.37)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0r8ib"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e16cg"]
-next_pass = SubResource("StandardMaterial3D_0r8ib")
 albedo_color = Color(0.5529412, 0.6, 0.68235296, 1)
 roughness = 0.3
 rim_enabled = true
@@ -4212,15 +2669,7 @@ bottom_radius = 0.17
 height = 0.02
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p6jod"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.003
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7hb5c"]
-next_pass = SubResource("StandardMaterial3D_p6jod")
 albedo_color = Color(0.06666667, 0.06666667, 0.06666667, 1)
 roughness = 0.15
 rim_enabled = true
@@ -4256,15 +2705,7 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_3jqgo"]
 size = Vector3(0.04, 0.013, 0.01)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3o7ii"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.004
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jkn8j"]
-next_pass = SubResource("StandardMaterial3D_3o7ii")
 albedo_color = Color(0.5529412, 0.6, 0.68235296, 1)
 roughness = 0.3
 rim_enabled = true
@@ -4287,14 +2728,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_icbhl"]
 size = Vector3(0.012, 0.012, 0.22)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bnrca"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_py0fn"]
-size = Vector3(0.02, 0.02, 0.228)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4xpal"]
 albedo_color = Color(0.41960785, 0.22745098, 0.11764706, 1)
 roughness = 0.8
@@ -4304,14 +2737,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_ghq27"]
 size = Vector3(1.32, 0.035, 0.47)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oojiu"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2qdlv"]
-size = Vector3(1.34, 0.055, 0.49)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xk0p4"]
 albedo_color = Color(1, 0.972549, 0.88235295, 1)
@@ -4323,14 +2748,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_juqgi"]
 size = Vector3(0.9, 0.44, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eiqaa"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tb7wi"]
-size = Vector3(0.92399997, 0.464, 0.053999998)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvlid"]
 albedo_color = Color(1, 0.972549, 0.88235295, 1)
 roughness = 0.8
@@ -4340,14 +2757,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_fivo0"]
 size = Vector3(0.9, 0.44, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w456b"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4f26q"]
-size = Vector3(0.92399997, 0.464, 0.053999998)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u4x2o"]
 albedo_color = Color(1, 0.8784314, 0.4, 1)
@@ -4359,14 +2768,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_vmggc"]
 size = Vector3(0.9, 0.57, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3r26n"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4g62w"]
-size = Vector3(0.92399997, 0.594, 0.053999998)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2yei"]
 albedo_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
 roughness = 0.8
@@ -4376,14 +2777,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_7wi8u"]
 size = Vector3(0.95, 0.58, 0.08)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flrsq"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hv50y"]
-size = Vector3(0.96999997, 0.59999996, 0.099999994)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2lb1n"]
 albedo_color = Color(0, 0, 0, 1)
@@ -4412,14 +2805,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_5offi"]
 size = Vector3(1.5, 0.12, 0.42)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_msbhr"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_h2j84"]
-size = Vector3(1.524, 0.144, 0.44399998)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e8w61"]
 albedo_color = Color(0, 0, 0, 1)
@@ -5171,15 +3556,7 @@ rim_tint = 0.6
 [sub_resource type="PrismMesh" id="PrismMesh_rrjfq"]
 size = Vector3(0.16, 0.2, 0.01)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1wuwh"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.006
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2nxt"]
-next_pass = SubResource("StandardMaterial3D_1wuwh")
 albedo_color = Color(0.2901961, 0.30588236, 0.4117647, 1)
 roughness = 0.7
 rim_enabled = true
@@ -5202,14 +3579,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_grch1"]
 size = Vector3(0.6, 0.015, 0.12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5rgt7"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xek62"]
-size = Vector3(0.61200005, 0.026999999, 0.132)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_202jj"]
 albedo_color = Color(0.5529412, 0.43137255, 0.3882353, 1)
 roughness = 0.8
@@ -5219,14 +3588,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_22a68"]
 size = Vector3(0.6, 0.015, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3qsnr"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jbdyh"]
-size = Vector3(0.61200005, 0.026999999, 0.132)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nhxy4"]
 albedo_color = Color(0.5529412, 0.43137255, 0.3882353, 1)
@@ -5238,14 +3599,6 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_ey0vn"]
 size = Vector3(0.6, 0.015, 0.12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hh1xh"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_c2ilf"]
-size = Vector3(0.61200005, 0.026999999, 0.132)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pg7rd"]
 albedo_color = Color(0.5529412, 0.43137255, 0.3882353, 1)
 roughness = 0.8
@@ -5255,14 +3608,6 @@ rim_tint = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_g44fu"]
 size = Vector3(0.6, 0.015, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_itjy1"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kokbd"]
-size = Vector3(0.61200005, 0.026999999, 0.132)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ed4qm"]
 albedo_color = Color(0.2901961, 0.30588236, 0.4117647, 1)
@@ -5290,8 +3635,8 @@ light_color = Color(1, 0.8509804, 0.627451, 1)
 light_energy = 4.2
 shadow_enabled = true
 spot_range = 3.4
-spot_angle = 66.0
 spot_attenuation = 0.6
+spot_angle = 66.0
 
 [node name="Luz" type="OmniLight3D" parent="Iluminacao" unique_id=428409710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.6, -2.2)
@@ -5313,6 +3658,12 @@ light_energy = 0.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.2, 1.8)
 light_color = Color(1, 0.8117647, 0.5411765, 1)
 light_energy = 0.6
+
+[node name="Reflexo" type="ReflectionProbe" parent="Iluminacao" unique_id=2110037311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+size = Vector3(8.4, 3.9, 6.4)
+box_projection = true
+interior = true
 
 [node name="Sala" type="Node3D" parent="." unique_id=2079820975]
 
@@ -5366,40 +3717,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -3.14)
 material_override = SubResource("StandardMaterial3D_smxqi")
 mesh = SubResource("BoxMesh_l0egg")
 
-[node name="Contorno" type="MeshInstance3D" parent="Sala/Caixa10" unique_id=1225602393]
-material_override = SubResource("StandardMaterial3D_da0fo")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_jdv5m")
-
 [node name="Caixa11" type="MeshInstance3D" parent="Sala" unique_id=945290404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0.6, 0)
 material_override = SubResource("StandardMaterial3D_ml4o1")
 mesh = SubResource("BoxMesh_ge0cq")
-
-[node name="Contorno" type="MeshInstance3D" parent="Sala/Caixa11" unique_id=155407249]
-material_override = SubResource("StandardMaterial3D_84wss")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_lufcg")
 
 [node name="Caixa12" type="MeshInstance3D" parent="Sala" unique_id=242956401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 3.14)
 material_override = SubResource("StandardMaterial3D_p70lg")
 mesh = SubResource("BoxMesh_r5pbw")
 
-[node name="Contorno" type="MeshInstance3D" parent="Sala/Caixa12" unique_id=1530055982]
-material_override = SubResource("StandardMaterial3D_8qtdo")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_btsrr")
-
 [node name="Caixa13" type="MeshInstance3D" parent="Sala" unique_id=99801268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 0.6, 0)
 material_override = SubResource("StandardMaterial3D_vueuc")
 mesh = SubResource("BoxMesh_hxots")
-
-[node name="Contorno" type="MeshInstance3D" parent="Sala/Caixa13" unique_id=1265416932]
-material_override = SubResource("StandardMaterial3D_dnegi")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_yuohy")
 
 [node name="Caixa14" type="MeshInstance3D" parent="Sala" unique_id=710241483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
@@ -5407,28 +3738,20 @@ material_override = SubResource("StandardMaterial3D_gjr8e")
 mesh = SubResource("BoxMesh_ryw4w")
 
 [node name="Balcao" type="Node3D" parent="." unique_id=141823972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.41336846)
 
 [node name="Caixa" type="MeshInstance3D" parent="Balcao" unique_id=1873827893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.25, -2.5)
 material_override = SubResource("StandardMaterial3D_r57xh")
 mesh = SubResource("BoxMesh_lb6j5")
 
-[node name="Contorno" type="MeshInstance3D" parent="Balcao/Caixa" unique_id=887626666]
-material_override = SubResource("StandardMaterial3D_varwj")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_807jk")
-
 [node name="Caixa2" type="MeshInstance3D" parent="Balcao" unique_id=950155801]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.33, -2.5)
 material_override = SubResource("StandardMaterial3D_h8xvv")
 mesh = SubResource("BoxMesh_gpxsl")
 
-[node name="Contorno" type="MeshInstance3D" parent="Balcao/Caixa2" unique_id=562653780]
-material_override = SubResource("StandardMaterial3D_bqp6j")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_k7k18")
-
 [node name="Banquetas" type="Node3D" parent="." unique_id=1757458967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.58760357)
 
 [node name="Banqueta" type="Node3D" parent="Banquetas" unique_id=707687671]
 
@@ -5442,6 +3765,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.04, -1.95)
 material_override = SubResource("StandardMaterial3D_m0ddb")
 mesh = SubResource("CylinderMesh_dnbae")
 
+[node name="Sombra" parent="Banquetas/Banqueta" unique_id=989152802 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, -0.8, -0.8, -1.95)
+instance_shader_parameters/espalha = 0.22
+instance_shader_parameters/forca = 0.55
+instance_shader_parameters/redonda = 1.0
+
 [node name="Banqueta2" type="Node3D" parent="Banquetas" unique_id=376996434]
 
 [node name="Cilindro" type="MeshInstance3D" parent="Banquetas/Banqueta2" unique_id=1522623279]
@@ -5453,6 +3782,12 @@ mesh = SubResource("CylinderMesh_hngiu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.04, -1.95)
 material_override = SubResource("StandardMaterial3D_uuy5l")
 mesh = SubResource("CylinderMesh_se8x0")
+
+[node name="Sombra" parent="Banquetas/Banqueta2" unique_id=1760471989 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 0.2, -0.8, -1.95)
+instance_shader_parameters/espalha = 0.22
+instance_shader_parameters/forca = 0.55
+instance_shader_parameters/redonda = 1.0
 
 [node name="Banqueta3" type="Node3D" parent="Banquetas" unique_id=701875336]
 
@@ -5466,6 +3801,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.04, -1.95)
 material_override = SubResource("StandardMaterial3D_m7syp")
 mesh = SubResource("CylinderMesh_32e0d")
 
+[node name="Sombra" parent="Banquetas/Banqueta3" unique_id=954311958 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 1.2, -0.8, -1.95)
+instance_shader_parameters/espalha = 0.22
+instance_shader_parameters/forca = 0.55
+instance_shader_parameters/redonda = 1.0
+
 [node name="Banqueta4" type="Node3D" parent="Banquetas" unique_id=1489654895]
 
 [node name="Cilindro" type="MeshInstance3D" parent="Banquetas/Banqueta4" unique_id=439946084]
@@ -5478,6 +3819,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.04, -1.95)
 material_override = SubResource("StandardMaterial3D_qr0dd")
 mesh = SubResource("CylinderMesh_44m56")
 
+[node name="Sombra" parent="Banquetas/Banqueta4" unique_id=1113624400 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 2.2, -0.8, -1.95)
+instance_shader_parameters/espalha = 0.22
+instance_shader_parameters/forca = 0.55
+instance_shader_parameters/redonda = 1.0
+
 [node name="Banqueta5" type="Node3D" parent="Banquetas" unique_id=530548230]
 
 [node name="Cilindro" type="MeshInstance3D" parent="Banquetas/Banqueta5" unique_id=1401107123]
@@ -5489,6 +3836,12 @@ mesh = SubResource("CylinderMesh_wlwt5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, -0.04, -1.95)
 material_override = SubResource("StandardMaterial3D_qxd3v")
 mesh = SubResource("CylinderMesh_6lhiv")
+
+[node name="Sombra" parent="Banquetas/Banqueta5" unique_id=499076386 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 3.2, -0.8, -1.95)
+instance_shader_parameters/espalha = 0.22
+instance_shader_parameters/forca = 0.55
+instance_shader_parameters/redonda = 1.0
 
 [node name="CoisasNoBalcao" type="Node3D" parent="." unique_id=2103167594]
 
@@ -5521,11 +3874,6 @@ mesh = SubResource("CylinderMesh_su3v6")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.65, -3)
 material_override = SubResource("StandardMaterial3D_e7xft")
 mesh = SubResource("BoxMesh_2ulo6")
-
-[node name="Contorno" type="MeshInstance3D" parent="Prateleiras/Caixa" unique_id=1643460600]
-material_override = SubResource("StandardMaterial3D_pln7r")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qnrc6")
 
 [node name="Garrafa" type="Node3D" parent="Prateleiras" unique_id=1017473066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.67, -3)
@@ -5739,11 +4087,6 @@ mesh = SubResource("CylinderMesh_g4vyg")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.07, -3)
 material_override = SubResource("StandardMaterial3D_f3qnv")
 mesh = SubResource("BoxMesh_717m8")
-
-[node name="Contorno" type="MeshInstance3D" parent="Prateleiras/Caixa2" unique_id=1147659926]
-material_override = SubResource("StandardMaterial3D_o7wiw")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_g2yeq")
 
 [node name="Garrafa17" type="Node3D" parent="Prateleiras" unique_id=523320891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.09, -3)
@@ -6049,11 +4392,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.49, -3)
 material_override = SubResource("StandardMaterial3D_ns2n7")
 mesh = SubResource("BoxMesh_rppg7")
 
-[node name="Contorno" type="MeshInstance3D" parent="Prateleiras/Caixa3" unique_id=850063180]
-material_override = SubResource("StandardMaterial3D_h3wo7")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_enw4o")
-
 [node name="Garrafa40" type="Node3D" parent="Prateleiras" unique_id=1283895947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.51, -3)
 
@@ -6296,20 +4634,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.13, -2.6)
 material_override = SubResource("StandardMaterial3D_sio5r")
 mesh = SubResource("BoxMesh_0bcrx")
 
-[node name="Contorno" type="MeshInstance3D" parent="Geladeira/Caixa" unique_id=920791763]
-material_override = SubResource("StandardMaterial3D_skkyx")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_5ysei")
+[node name="Sombra" parent="Geladeira/Caixa" unique_id=1970282274 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 0.7, 0, -0.925, 0)
+instance_shader_parameters/espalha = 0.28
+instance_shader_parameters/forca = 0.8
 
 [node name="Caixa2" type="MeshInstance3D" parent="Geladeira" unique_id=1722625393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.4, -2.22)
 material_override = SubResource("StandardMaterial3D_vhy3n")
 mesh = SubResource("BoxMesh_1hh40")
-
-[node name="Contorno" type="MeshInstance3D" parent="Geladeira/Caixa2" unique_id=472510139]
-material_override = SubResource("StandardMaterial3D_k2kce")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wfcgv")
 
 [node name="Texto" type="Label3D" parent="Geladeira" unique_id=406701559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.7, -2.24)
@@ -6328,120 +4661,65 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, -0.64, 2.75)
 material_override = SubResource("StandardMaterial3D_aea1f")
 mesh = SubResource("BoxMesh_6enuk")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa" unique_id=1876370325]
-material_override = SubResource("StandardMaterial3D_gcq81")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_c1781")
-
 [node name="Caixa2" type="MeshInstance3D" parent="Engradados" unique_id=1334002744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, -0.32, 2.75)
 material_override = SubResource("StandardMaterial3D_fa7vq")
 mesh = SubResource("BoxMesh_07re8")
-
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa2" unique_id=774533348]
-material_override = SubResource("StandardMaterial3D_t1d3t")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_v38e0")
 
 [node name="Caixa3" type="MeshInstance3D" parent="Engradados" unique_id=1256378771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, 2.75)
 material_override = SubResource("StandardMaterial3D_kjwws")
 mesh = SubResource("BoxMesh_y4xs7")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa3" unique_id=295746193]
-material_override = SubResource("StandardMaterial3D_mjgs4")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_07k4l")
-
 [node name="Caixa4" type="MeshInstance3D" parent="Engradados" unique_id=1908461893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.07, -0.64, 2.75)
 material_override = SubResource("StandardMaterial3D_p774y")
 mesh = SubResource("BoxMesh_46awn")
-
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa4" unique_id=416281326]
-material_override = SubResource("StandardMaterial3D_rrfgu")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qkqed")
 
 [node name="Caixa5" type="MeshInstance3D" parent="Engradados" unique_id=559542318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.07, -0.32, 2.75)
 material_override = SubResource("StandardMaterial3D_bwiww")
 mesh = SubResource("BoxMesh_gu6pw")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa5" unique_id=417479426]
-material_override = SubResource("StandardMaterial3D_23oti")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_l2igc")
-
 [node name="Caixa6" type="MeshInstance3D" parent="Engradados" unique_id=2014312589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.07, 0, 2.75)
 material_override = SubResource("StandardMaterial3D_38lrc")
 mesh = SubResource("BoxMesh_oq1xg")
-
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa6" unique_id=694742759]
-material_override = SubResource("StandardMaterial3D_vav3a")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_pg67i")
 
 [node name="Caixa7" type="MeshInstance3D" parent="Engradados" unique_id=1013086752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, -0.64, 2.39)
 material_override = SubResource("StandardMaterial3D_jsepo")
 mesh = SubResource("BoxMesh_m1tqk")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa7" unique_id=409363918]
-material_override = SubResource("StandardMaterial3D_gsk8b")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_bsphe")
-
 [node name="Caixa8" type="MeshInstance3D" parent="Engradados" unique_id=2120552623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, -0.32, 2.39)
 material_override = SubResource("StandardMaterial3D_pc5yk")
 mesh = SubResource("BoxMesh_aymtl")
-
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa8" unique_id=378083786]
-material_override = SubResource("StandardMaterial3D_gb0wl")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_73f61")
 
 [node name="Caixa9" type="MeshInstance3D" parent="Engradados" unique_id=617354691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.07, -0.64, 2.39)
 material_override = SubResource("StandardMaterial3D_bwem7")
 mesh = SubResource("BoxMesh_cwwab")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa9" unique_id=1438380498]
-material_override = SubResource("StandardMaterial3D_1fm05")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_x4elg")
-
 [node name="Caixa10" type="MeshInstance3D" parent="Engradados" unique_id=1021902766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.07, -0.32, 2.39)
 material_override = SubResource("StandardMaterial3D_x36n6")
 mesh = SubResource("BoxMesh_s1p5t")
-
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa10" unique_id=317640562]
-material_override = SubResource("StandardMaterial3D_erkdm")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_7yywh")
 
 [node name="Caixa11" type="MeshInstance3D" parent="Engradados" unique_id=1939812290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, -0.64, 2.03)
 material_override = SubResource("StandardMaterial3D_c34db")
 mesh = SubResource("BoxMesh_xed28")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa11" unique_id=485436631]
-material_override = SubResource("StandardMaterial3D_60w3f")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ykxbo")
-
 [node name="Caixa12" type="MeshInstance3D" parent="Engradados" unique_id=2127997453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.07, -0.64, 2.03)
 material_override = SubResource("StandardMaterial3D_elu3p")
 mesh = SubResource("BoxMesh_cs385")
 
-[node name="Contorno" type="MeshInstance3D" parent="Engradados/Caixa12" unique_id=985434276]
-material_override = SubResource("StandardMaterial3D_oe44b")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_yeh2w")
+[node name="Sombra" parent="Engradados" unique_id=1726321949 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.93, 0, 0, 0, 1, 0, 0, 0, 1.05, 3.31, -0.8, 2.39)
+instance_shader_parameters/espalha = 0.28
+instance_shader_parameters/forca = 0.8
 
 [node name="MesaDePlastico" type="Node3D" parent="." unique_id=1819038506]
 
@@ -6450,50 +4728,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.07999998, 2)
 material_override = SubResource("StandardMaterial3D_5xcdk")
 mesh = SubResource("BoxMesh_lipcv")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Caixa" unique_id=1088290175]
-material_override = SubResource("StandardMaterial3D_kxn8t")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_k0a3b")
-
 [node name="Caixa2" type="MeshInstance3D" parent="MesaDePlastico" unique_id=1464979849]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.32, -0.45000002, 1.6800001)
 material_override = SubResource("StandardMaterial3D_rxcx7")
 mesh = SubResource("BoxMesh_g14fp")
-
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Caixa2" unique_id=1940132054]
-material_override = SubResource("StandardMaterial3D_kgriy")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_cncia")
 
 [node name="Caixa3" type="MeshInstance3D" parent="MesaDePlastico" unique_id=1306886632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.32, -0.45000002, 2.32)
 material_override = SubResource("StandardMaterial3D_uh5dy")
 mesh = SubResource("BoxMesh_m3ec2")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Caixa3" unique_id=985720687]
-material_override = SubResource("StandardMaterial3D_i11uy")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_4ln3c")
-
 [node name="Caixa4" type="MeshInstance3D" parent="MesaDePlastico" unique_id=883994807]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68, -0.45000002, 1.6800001)
 material_override = SubResource("StandardMaterial3D_ksndq")
 mesh = SubResource("BoxMesh_1x3ug")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Caixa4" unique_id=220359546]
-material_override = SubResource("StandardMaterial3D_8il8b")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_x3saa")
-
 [node name="Caixa5" type="MeshInstance3D" parent="MesaDePlastico" unique_id=1870128092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68, -0.45000002, 2.32)
 material_override = SubResource("StandardMaterial3D_6j47e")
 mesh = SubResource("BoxMesh_u4cyw")
-
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Caixa5" unique_id=33428089]
-material_override = SubResource("StandardMaterial3D_xjb4p")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_c4exm")
 
 [node name="Cadeira2" type="Node3D" parent="MesaDePlastico" unique_id=729815188]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.8, 2.62)
@@ -6503,60 +4756,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
 material_override = SubResource("StandardMaterial3D_gh227")
 mesh = SubResource("BoxMesh_e6i82")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2/Caixa" unique_id=55102124]
-material_override = SubResource("StandardMaterial3D_4ex00")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_stli4")
-
 [node name="Caixa2" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2" unique_id=868667091]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.2)
 material_override = SubResource("StandardMaterial3D_vmeao")
 mesh = SubResource("BoxMesh_aikht")
-
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2/Caixa2" unique_id=67263037]
-material_override = SubResource("StandardMaterial3D_bn0i3")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_bgrux")
 
 [node name="Caixa3" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2" unique_id=590842553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, -0.18)
 material_override = SubResource("StandardMaterial3D_2b3tq")
 mesh = SubResource("BoxMesh_dl6wr")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2/Caixa3" unique_id=380820694]
-material_override = SubResource("StandardMaterial3D_gwe2o")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_fmon2")
-
 [node name="Caixa4" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2" unique_id=825071513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, 0.18)
 material_override = SubResource("StandardMaterial3D_4vmsc")
 mesh = SubResource("BoxMesh_yihov")
-
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2/Caixa4" unique_id=1146334848]
-material_override = SubResource("StandardMaterial3D_ksb17")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_uj1w6")
 
 [node name="Caixa5" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2" unique_id=2130766324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, -0.18)
 material_override = SubResource("StandardMaterial3D_8n38f")
 mesh = SubResource("BoxMesh_nxswm")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2/Caixa5" unique_id=392123121]
-material_override = SubResource("StandardMaterial3D_ay6u3")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_4qupt")
-
 [node name="Caixa6" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2" unique_id=560952233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, 0.18)
 material_override = SubResource("StandardMaterial3D_wo0ua")
 mesh = SubResource("BoxMesh_rqd7p")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira2/Caixa6" unique_id=422313819]
-material_override = SubResource("StandardMaterial3D_6jeqe")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_tl57v")
+[node name="Sombra" parent="MesaDePlastico/Cadeira2" unique_id=173788226 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.42, 0, 0, 0, 1, 0, 0, 0, 0.42, 0, 0, 0)
+instance_shader_parameters/espalha = 0.2
+instance_shader_parameters/forca = 0.6
 
 [node name="Cadeira3" type="Node3D" parent="MesaDePlastico" unique_id=1293342740]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.62, -0.8, 2)
@@ -6566,60 +4794,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
 material_override = SubResource("StandardMaterial3D_n5467")
 mesh = SubResource("BoxMesh_plph5")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3/Caixa" unique_id=235527817]
-material_override = SubResource("StandardMaterial3D_jn1w6")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_07q8o")
-
 [node name="Caixa2" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3" unique_id=845508445]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.2)
 material_override = SubResource("StandardMaterial3D_rj484")
 mesh = SubResource("BoxMesh_efmsk")
-
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3/Caixa2" unique_id=1325726795]
-material_override = SubResource("StandardMaterial3D_asllk")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_xj2ey")
 
 [node name="Caixa3" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3" unique_id=1780196128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, -0.18)
 material_override = SubResource("StandardMaterial3D_u4l5g")
 mesh = SubResource("BoxMesh_3bn2v")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3/Caixa3" unique_id=1362456682]
-material_override = SubResource("StandardMaterial3D_drste")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_8bk4j")
-
 [node name="Caixa4" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3" unique_id=1682703512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, 0.18)
 material_override = SubResource("StandardMaterial3D_crjtb")
 mesh = SubResource("BoxMesh_nvjce")
-
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3/Caixa4" unique_id=11960505]
-material_override = SubResource("StandardMaterial3D_nnxnl")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_vkxhk")
 
 [node name="Caixa5" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3" unique_id=428172426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, -0.18)
 material_override = SubResource("StandardMaterial3D_6x0d2")
 mesh = SubResource("BoxMesh_eae3s")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3/Caixa5" unique_id=1175913612]
-material_override = SubResource("StandardMaterial3D_iykgc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_biriw")
-
 [node name="Caixa6" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3" unique_id=646741619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, 0.18)
 material_override = SubResource("StandardMaterial3D_rekyu")
 mesh = SubResource("BoxMesh_2tsqt")
 
-[node name="Contorno" type="MeshInstance3D" parent="MesaDePlastico/Cadeira3/Caixa6" unique_id=1341650234]
-material_override = SubResource("StandardMaterial3D_71was")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_m1522")
+[node name="Sombra" parent="MesaDePlastico/Cadeira3" unique_id=1892693991 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.42, 0, 0, 0, 1, 0, 0, 0, 0.42, 0, 0, 0)
+instance_shader_parameters/espalha = 0.2
+instance_shader_parameters/forca = 0.6
 
 [node name="Garrafa" type="Node3D" parent="MesaDePlastico" unique_id=898772376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, -0.060000002, 2.05)
@@ -6651,6 +4854,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 0.38, 2)
 [node name="LugarDaGarrafa" type="Marker3D" parent="MesaDePlastico" unique_id=1913814976]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, -0.06, 2.15)
+
+[node name="Sombra" parent="MesaDePlastico" unique_id=1440427703 instance=ExtResource("20_sombra")]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -3, -0.8, 2)
+instance_shader_parameters/espalha = 0.3
+instance_shader_parameters/forca = 0.5
 
 [node name="Radiola" type="Node3D" parent="." unique_id=550145493]
 unique_name_in_owner = true
@@ -6701,30 +4909,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0)
 material_override = SubResource("StandardMaterial3D_xfuts")
 mesh = SubResource("BoxMesh_h02em")
 
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Caixa" unique_id=1818138289]
-material_override = SubResource("StandardMaterial3D_kcgb7")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_b0vc6")
-
 [node name="Caixa2" type="MeshInstance3D" parent="Radiola" unique_id=1106249331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.315, 0)
 material_override = SubResource("StandardMaterial3D_5tcot")
 mesh = SubResource("BoxMesh_xr74y")
 
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Caixa2" unique_id=443376374]
-material_override = SubResource("StandardMaterial3D_3li6l")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_tg6gu")
-
 [node name="Caixa3" type="MeshInstance3D" parent="Radiola" unique_id=243122328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.61, 0.235)
 material_override = SubResource("StandardMaterial3D_1ojub")
 mesh = SubResource("BoxMesh_npdwa")
-
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Caixa3" unique_id=1271569790]
-material_override = SubResource("StandardMaterial3D_smx75")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_jk556")
 
 [node name="FalanteEsq" type="Node3D" parent="Radiola" unique_id=1138438747]
 unique_name_in_owner = true
@@ -6750,11 +4943,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.61, 0.235)
 material_override = SubResource("StandardMaterial3D_3bmhf")
 mesh = SubResource("BoxMesh_ihdbj")
 
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Caixa4" unique_id=507204541]
-material_override = SubResource("StandardMaterial3D_yp7bu")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_2lgh7")
-
 [node name="FalanteDir" type="Node3D" parent="Radiola" unique_id=800109771]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.4, 0.61, 0.245)
@@ -6778,11 +4966,6 @@ mesh = SubResource("SphereMesh_pi7mg")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0.235)
 material_override = SubResource("StandardMaterial3D_edh3j")
 mesh = SubResource("BoxMesh_o8d8w")
-
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Caixa5" unique_id=559273736]
-material_override = SubResource("StandardMaterial3D_adr4l")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_iiceg")
 
 [node name="Painel" type="MeshInstance3D" parent="Radiola" unique_id=1204380573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0.247)
@@ -6856,11 +5039,6 @@ transform = Transform3D(0.8525245, 0, 0.52268726, 0, 1, 0, -0.52268726, 0, 0.852
 material_override = SubResource("StandardMaterial3D_4enj4")
 mesh = SubResource("BoxMesh_icbhl")
 
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Caixa8" unique_id=1530586867]
-material_override = SubResource("StandardMaterial3D_bnrca")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_py0fn")
-
 [node name="Grupo" type="Node3D" parent="Radiola" unique_id=35920812]
 transform = Transform3D(1, 0, 0, 0, 0.3623577, 0.9320391, 0, -0.9320391, 0.3623577, 0, 0.92, -0.225)
 
@@ -6869,14 +5047,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0175, 0.235)
 material_override = SubResource("StandardMaterial3D_4xpal")
 mesh = SubResource("BoxMesh_ghq27")
 
-[node name="Contorno" type="MeshInstance3D" parent="Radiola/Grupo/Caixa" unique_id=1649687690]
-material_override = SubResource("StandardMaterial3D_oojiu")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_2qdlv")
-
 [node name="MiraRadiola" type="Marker3D" parent="Radiola" unique_id=1595071269]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0.004999876)
+
+[node name="Sombra" parent="Radiola" unique_id=1057545374 instance=ExtResource("20_sombra")]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 0.45, 0, 0, 0)
+instance_shader_parameters/espalha = 0.22
+instance_shader_parameters/forca = 0.7
 
 [node name="Placas" type="Node3D" parent="." unique_id=711579372]
 
@@ -6898,11 +5076,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.1
 material_override = SubResource("StandardMaterial3D_xk0p4")
 mesh = SubResource("BoxMesh_juqgi")
 
-[node name="Contorno" type="MeshInstance3D" parent="Placas/Placa/Caixa" unique_id=1563284894]
-material_override = SubResource("StandardMaterial3D_eiqaa")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_tb7wi")
-
 [node name="Texto" type="Label3D" parent="Placas/Placa" unique_id=721901845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 pixel_size = 0.0022
@@ -6919,11 +5092,6 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.13
 [node name="Caixa" type="MeshInstance3D" parent="Placas/Placa2" unique_id=178185619]
 material_override = SubResource("StandardMaterial3D_lvlid")
 mesh = SubResource("BoxMesh_fivo0")
-
-[node name="Contorno" type="MeshInstance3D" parent="Placas/Placa2/Caixa" unique_id=1710039456]
-material_override = SubResource("StandardMaterial3D_w456b")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_4f26q")
 
 [node name="Texto" type="Label3D" parent="Placas/Placa2" unique_id=1862641086]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
@@ -6942,11 +5110,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.2
 material_override = SubResource("StandardMaterial3D_u4x2o")
 mesh = SubResource("BoxMesh_vmggc")
 
-[node name="Contorno" type="MeshInstance3D" parent="Placas/Placa3/Caixa" unique_id=1063433505]
-material_override = SubResource("StandardMaterial3D_3r26n")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_4g62w")
-
 [node name="Texto" type="Label3D" parent="Placas/Placa3" unique_id=1493973723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 pixel_size = 0.0022
@@ -6964,11 +5127,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.9
 [node name="Caixa" type="MeshInstance3D" parent="TV" unique_id=499205380]
 material_override = SubResource("StandardMaterial3D_o2yei")
 mesh = SubResource("BoxMesh_7wi8u")
-
-[node name="Contorno" type="MeshInstance3D" parent="TV/Caixa" unique_id=1556294298]
-material_override = SubResource("StandardMaterial3D_flrsq")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_hv50y")
 
 [node name="Painel" type="MeshInstance3D" parent="TV" unique_id=929984083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
@@ -6997,12 +5155,6 @@ layers = 2
 material_override = SubResource("StandardMaterial3D_ptep8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5offi")
-
-[node name="Contorno" type="MeshInstance3D" parent="Teto/Caixa" unique_id=185651618]
-layers = 2
-material_override = SubResource("StandardMaterial3D_msbhr")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_h2j84")
 
 [node name="Esfera" type="MeshInstance3D" parent="Teto" unique_id=615711100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.98, 0)
@@ -7472,23 +5624,11 @@ layers = 2
 material_override = SubResource("StandardMaterial3D_evdum")
 mesh = SubResource("BoxMesh_grch1")
 
-[node name="Contorno" type="MeshInstance3D" parent="Teto/Ventilador/Caixa" unique_id=502747071]
-layers = 2
-material_override = SubResource("StandardMaterial3D_5rgt7")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_xek62")
-
 [node name="Caixa2" type="MeshInstance3D" parent="Teto/Ventilador" unique_id=467696048]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.143132e-17, 0, -0.35)
 layers = 2
 material_override = SubResource("StandardMaterial3D_202jj")
 mesh = SubResource("BoxMesh_22a68")
-
-[node name="Contorno" type="MeshInstance3D" parent="Teto/Ventilador/Caixa2" unique_id=713121979]
-layers = 2
-material_override = SubResource("StandardMaterial3D_3qsnr")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_jbdyh")
 
 [node name="Caixa3" type="MeshInstance3D" parent="Teto/Ventilador" unique_id=808306137]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.35, 0, -4.286264e-17)
@@ -7496,23 +5636,11 @@ layers = 2
 material_override = SubResource("StandardMaterial3D_nhxy4")
 mesh = SubResource("BoxMesh_ey0vn")
 
-[node name="Contorno" type="MeshInstance3D" parent="Teto/Ventilador/Caixa3" unique_id=595092079]
-layers = 2
-material_override = SubResource("StandardMaterial3D_hh1xh")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_c2ilf")
-
 [node name="Caixa4" type="MeshInstance3D" parent="Teto/Ventilador" unique_id=378759895]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -6.4293956e-17, 0, 0.35)
 layers = 2
 material_override = SubResource("StandardMaterial3D_pg7rd")
 mesh = SubResource("BoxMesh_g44fu")
-
-[node name="Contorno" type="MeshInstance3D" parent="Teto/Ventilador/Caixa4" unique_id=685118412]
-layers = 2
-material_override = SubResource("StandardMaterial3D_itjy1")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_kokbd")
 
 [node name="Caixa4" type="MeshInstance3D" parent="Teto" unique_id=557988888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.82, 1.5)
@@ -7524,105 +5652,39 @@ mesh = SubResource("BoxMesh_adn6a")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, -0.8, -1.3)
 
-[node name="Boteco" type="Node3D" parent="."]
+[node name="Boteco" type="Node3D" parent="." unique_id=1712394075]
 
-[node name="TabelaDePrecos" parent="Boteco" instance=ExtResource("7_tabel")]
+[node name="TabelaDePrecos" parent="Boteco" unique_id=1422542451 instance=ExtResource("7_tabel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.35, -3.133)
 
-[node name="PoteDeOvos" parent="Boteco" instance=ExtResource("8_ovos")]
+[node name="PoteDeOvos" parent="Boteco" unique_id=676243955 instance=ExtResource("8_ovos")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.36, -2.45)
 
-[node name="FiltroDeBarro" parent="Boteco" instance=ExtResource("9_filtr")]
+[node name="FiltroDeBarro" parent="Boteco" unique_id=255495213 instance=ExtResource("9_filtr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.36, -2.55)
 
-[node name="Cadeira" parent="Boteco" instance=ExtResource("10_cadei")]
-transform = Transform3D(0.98, 0, -0.2, 0, 1, 0, 0.2, 0, 0.98, -3.0, -0.8, 1.35)
+[node name="Cadeira" parent="Boteco" unique_id=1458626443 instance=ExtResource("10_cadei")]
+transform = Transform3D(0.98, 0, -0.2, 0, 1, 0, 0.2, 0, 0.98, -3, -0.8, 1.35)
 
-[node name="Cadeira2" parent="Boteco" instance=ExtResource("10_cadei")]
+[node name="Cadeira2" parent="Boteco" unique_id=1078880953 instance=ExtResource("10_cadei")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.3, -0.8, 2.05)
 
-[node name="Calendario" parent="Boteco" instance=ExtResource("11_calen")]
+[node name="Calendario" parent="Boteco" unique_id=1644732630 instance=ExtResource("11_calen")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.14, 1.3, 0.25)
 
-[node name="Reflexo" type="ReflectionProbe" parent="Iluminacao"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-size = Vector3(8.4, 3.9, 6.4)
-box_projection = true
-interior = true
+[node name="Quinas" type="Node3D" parent="." unique_id=1660414715]
 
-[node name="Sombra" parent="Banquetas/Banqueta" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, -0.8, -0.8, -1.95)
-instance_shader_parameters/espalha = 0.22
-instance_shader_parameters/redonda = 1.0
-instance_shader_parameters/forca = 0.55
-
-[node name="Sombra" parent="Banquetas/Banqueta2" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 0.2, -0.8, -1.95)
-instance_shader_parameters/espalha = 0.22
-instance_shader_parameters/redonda = 1.0
-instance_shader_parameters/forca = 0.55
-
-[node name="Sombra" parent="Banquetas/Banqueta3" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 1.2, -0.8, -1.95)
-instance_shader_parameters/espalha = 0.22
-instance_shader_parameters/redonda = 1.0
-instance_shader_parameters/forca = 0.55
-
-[node name="Sombra" parent="Banquetas/Banqueta4" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 2.2, -0.8, -1.95)
-instance_shader_parameters/espalha = 0.22
-instance_shader_parameters/redonda = 1.0
-instance_shader_parameters/forca = 0.55
-
-[node name="Sombra" parent="Banquetas/Banqueta5" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 0.2, 3.2, -0.8, -1.95)
-instance_shader_parameters/espalha = 0.22
-instance_shader_parameters/redonda = 1.0
-instance_shader_parameters/forca = 0.55
-
-[node name="Sombra" parent="Engradados" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.93, 0, 0, 0, 1, 0, 0, 0, 1.05, 3.31, -0.8, 2.39)
-instance_shader_parameters/espalha = 0.28
-instance_shader_parameters/forca = 0.8
-
-[node name="Sombra" parent="MesaDePlastico" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -3, -0.8, 2)
-instance_shader_parameters/espalha = 0.3
-instance_shader_parameters/forca = 0.5
-
-[node name="Sombra" parent="MesaDePlastico/Cadeira2" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.42, 0, 0, 0, 1, 0, 0, 0, 0.42, 0, 0, 0)
-instance_shader_parameters/espalha = 0.2
-instance_shader_parameters/forca = 0.6
-
-[node name="Sombra" parent="MesaDePlastico/Cadeira3" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.42, 0, 0, 0, 1, 0, 0, 0, 0.42, 0, 0, 0)
-instance_shader_parameters/espalha = 0.2
-instance_shader_parameters/forca = 0.6
-
-[node name="Sombra" parent="Geladeira/Caixa" instance=ExtResource("20_sombra")]
-transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 0.7, 0, -0.925, 0)
-instance_shader_parameters/espalha = 0.28
-instance_shader_parameters/forca = 0.8
-
-[node name="Sombra" parent="Radiola" instance=ExtResource("20_sombra")]
-transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 0.45, 0, 0, 0)
-instance_shader_parameters/espalha = 0.22
-instance_shader_parameters/forca = 0.7
-
-[node name="Quinas" type="Node3D" parent="."]
-
-[node name="Fundo" parent="Quinas" instance=ExtResource("21_quina")]
+[node name="Fundo" parent="Quinas" unique_id=423362264 instance=ExtResource("21_quina")]
 transform = Transform3D(8.3, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.15)
 
-[node name="Esquerda" parent="Quinas" instance=ExtResource("21_quina")]
+[node name="Esquerda" parent="Quinas" unique_id=690457101 instance=ExtResource("21_quina")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -6.3, 0, 0, -4.15, -0.8, 0)
 
-[node name="Direita" parent="Quinas" instance=ExtResource("21_quina")]
+[node name="Direita" parent="Quinas" unique_id=1917927949 instance=ExtResource("21_quina")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 6.3, 0, 0, 4.15, -0.8, 0)
 
-[node name="Frente" parent="Quinas" instance=ExtResource("21_quina")]
+[node name="Frente" parent="Quinas" unique_id=440804247 instance=ExtResource("21_quina")]
 transform = Transform3D(-8.3, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.8, 3.15)
 
-[node name="PeDoBalcao" parent="Quinas" instance=ExtResource("21_quina")]
+[node name="PeDoBalcao" parent="Quinas" unique_id=1226596039 instance=ExtResource("21_quina")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.8, -2.2)

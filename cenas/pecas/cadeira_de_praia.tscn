@@ -15,29 +15,10 @@ rim_tint = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_m5oiy"]
 size = Vector3(0.55, 0.05, 0.9)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rxfnm"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_qvd8f"]
-size = Vector3(0.57, 0.07, 0.91999996)
-
 [sub_resource type="BoxMesh" id="BoxMesh_6dctn"]
 size = Vector3(0.55, 0.7, 0.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ivu6f"]
-size = Vector3(0.57, 0.71999997, 0.07)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1gf2g"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.11372549, 0.0627451, 0.1254902, 1)
-grow = true
-grow_amount = 0.006
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8fpig"]
-next_pass = SubResource("StandardMaterial3D_1gf2g")
 diffuse_mode = 3
 specular_mode = 1
 albedo_color = Color(0.6784314, 0.70980394, 0.7411765, 1)
@@ -79,20 +60,10 @@ transform = Transform3D(1, 0, 0, 0, 0.99280864, 0.119712204, 0, -0.119712204, 0.
 material_override = SubResource("StandardMaterial3D_m5elg")
 mesh = SubResource("BoxMesh_m5oiy")
 
-[node name="Contorno" type="MeshInstance3D" parent="Assento" unique_id=280190444]
-material_override = SubResource("StandardMaterial3D_rxfnm")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qvd8f")
-
 [node name="Encosto" type="MeshInstance3D" parent="." unique_id=257377322 groups=["cor"]]
 transform = Transform3D(1, 0, 0, 0, 0.90044713, -0.43496552, 0, 0.43496552, 0.90044713, 0, 0.6, 0.48)
 material_override = SubResource("StandardMaterial3D_m5elg")
 mesh = SubResource("BoxMesh_6dctn")
-
-[node name="Contorno" type="MeshInstance3D" parent="Encosto" unique_id=584082797]
-material_override = SubResource("StandardMaterial3D_rxfnm")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ivu6f")
 
 [node name="Pe" type="MeshInstance3D" parent="." unique_id=1168442185]
 transform = Transform3D(-1, 0, 0, 0, 0.9486833, 0.31622776, 0, 0.31622776, -0.9486833, -0.26, 0.15, -0.35000002)
