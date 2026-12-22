@@ -223,8 +223,9 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.version.outputs.tag }}
-          name: Sinuca do Zé ${{ needs.version.outputs.tag }}
+          name: Sinuca do Zé ${{ needs.version.outputs.name }}
           target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+          # Só na criação (push da tag): refazer o build à mão não empilha outro changelog nas notas
+          generate_release_notes: ${{ github.event_name == 'push' }}
           fail_on_unmatched_files: true
           files: dist/*
