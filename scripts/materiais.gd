@@ -77,6 +77,25 @@ static func couro(color: Color) -> StandardMaterial3D:
 	m.uv1_scale = Vector3.ONE * 6.0
 	return m
 
+## Fórmica (laminado de mesa de bar): lisa, meio acetinada, com um brilho de verniz por cima.
+static func formica(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.32
+	m.clearcoat_enabled = true
+	m.clearcoat = 0.35
+	m.clearcoat_roughness = 0.3
+	return m
+
+## Alumínio fundido das cantoneiras e da caixa da ficha: metal fosco (o bar não tem muito o que refletir,
+## então ele fica só meio metálico: senão sai preto).
+static func metal(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = 0.55
+	m.roughness = 0.38
+	return m
+
 ## Peça com material e malha prontos, posicionada.
 static func peca(parent: Node, mesh: Mesh, material: Material, pos: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()

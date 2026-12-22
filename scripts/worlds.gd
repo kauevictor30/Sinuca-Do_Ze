@@ -6,7 +6,7 @@ extends Node3D
 
 const FLOOR_Y := -0.81 ## Altura do chão (pé da mesa): o y = 0 das cenas de mundo.
 ## Cores da mesa no bar (os mundos trazem as deles, no inspetor da cena).
-const BUTECO_TABLE := [Color("0e7d45"), Color("0b6a3a"), Color("9c5a2b")]
+const BUTECO_TABLE := [Color("128a6c"), Color("0f7b60"), Color("6e3b1c")] ## Pano verde-azulado de mesa de bar e friso marrom.
 
 var bar: Node3D ## O buteco (cenas/bar.tscn): some quando um cenário de fora está ligado.
 var current: Node3D ## Cenário ligado (null = o bar).

@@ -25,11 +25,12 @@ signal camera_pressed
 signal cheat_pressed
 signal catch_pressed
 
-var info: Label ## Texto solto do topo (só fora da partida: fichas no bar). Na partida quem fala é o placar.
+var _pocket_bar: HBoxContainer ## Fichas no topo (dinheiro, cervejas, giz) andando pelo bar. Na partida quem fala é o placar.
 var placar: Placar ## Placar da partida no topo (duelo ou desafio).
 var _callout: PanelContainer ## Aviso no rodapé (bola na mão).
 var _callout_label: Label
 var hint: Label ## Dica de botões (do controle ou do toque) no rodapé.
+var _clock: Label ## Segundos que faltam para tacar na sua vez.
 var pad_mode := false ## Último toque veio do controle: menus ganham foco para o D-pad.
 var power_bar: Widgets.PowerBar
 var spin_pad: Widgets.SpinPad
@@ -57,17 +58,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = _cartoon_theme()
 
-	info = Label.new()
-	info.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	info.offset_top = 14
-	info.offset_left = 100
-	info.offset_right = -200
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_theme_color_override("font_color", Kit.LIGHT)
-	info.add_theme_color_override("font_outline_color", INK)
-	info.add_theme_constant_override("outline_size", 10)
-	add_child(info)
+	_pocket_bar = Kit.hbox(self, 12)
+	_pocket_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_pocket_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_pocket_bar.offset_top = 14
+	_pocket_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	placar = Placar.new()
 	_place(placar, Vector4(0.5, 0, 0.5, 0), Vector4(-430, 12, 430, 200))
@@ -91,6 +86,13 @@ func _ready() -> void:
 	hint.add_theme_color_override("font_outline_color", INK)
 	hint.add_theme_constant_override("outline_size", 8)
 	_place(hint, Vector4(0, 1, 1, 1), Vector4(160, -44, -160, -12))
+
+	_clock = Label.new()
+	_clock.add_theme_font_size_override("font_size", 34)
+	_clock.add_theme_color_override("font_outline_color", INK)
+	_clock.add_theme_constant_override("outline_size", 10)
+	_place(_clock, Vector4(0, 0, 0, 0), Vector4(20, 92, 140, 140))
+	_clock.visible = false
 
 	_pause_button = Kit.icon_button(self, "pause", pause_pressed.emit, Kit.CREAM, 68)
 	_place(_pause_button, Vector4(0, 0, 0, 0), Vector4(16, 16, 84, 84))
@@ -144,7 +146,7 @@ func show_match(on: bool) -> void:
 	cam_button.visible = on
 	placar.visible = on
 	if on:
-		info.text = ""
+		show_pocket({})
 	if not on:
 		placar.clear()
 		callout("")
@@ -172,6 +174,13 @@ func say(who: String, line: String) -> void:
 	_say_tween.tween_interval(2.2 + line.length() * 0.04)
 	_say_tween.tween_property(_balao, "modulate:a", 0.0, 0.3)
 	_say_tween.tween_callback(func(): _balao.visible = false)
+
+## Relógio da tacada (negativo esconde). Vermelho nos últimos 10 segundos.
+func show_clock(seconds: float) -> void:
+	_clock.visible = seconds >= 0.0
+	if _clock.visible:
+		_clock.text = "%ds" % ceili(seconds)
+		_clock.add_theme_color_override("font_color", Kit.RED if seconds <= 10.0 else Kit.LIGHT)
 
 ## Aviso amarelo no rodapé ("" esconde).
 func callout(text: String) -> void:
@@ -244,12 +253,7 @@ func page(title: String, back: Callable, pocket := {}, arrow := true) -> VBoxCon
 		var t := Kit.headline(top, title, 44)
 		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Kit.spacer(top, false)
-	if pocket.has("money"):
-		Kit.chip(top, "cash", "R$ %d" % pocket.money).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if pocket.has("beers"):
-		Kit.chip(top, "beer", str(pocket.beers)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if pocket.has("chalk"):
-		Kit.chip(top, "chalk", "%d giz" % pocket.chalk).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_chips(top, pocket)
 
 	var body := Kit.vbox(column, 16)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -259,6 +263,20 @@ func page(title: String, back: Callable, pocket := {}, arrow := true) -> VBoxCon
 		create_tween().tween_property(_page, "modulate:a", 1.0, 0.18)
 	_settle.call_deferred(_page)
 	return body
+
+## Fichas do bolso ({"money": 100, "beers": 2, "chalk": 30}); só as chaves presentes aparecem.
+func _chips(parent: Control, pocket: Dictionary) -> void:
+	if pocket.has("money"):
+		Kit.chip(parent, "cash", "R$ %d" % pocket.money).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if pocket.has("beers"):
+		Kit.chip(parent, "beer", str(pocket.beers)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if pocket.has("chalk"):
+		Kit.chip(parent, "chalk", "%d giz" % pocket.chalk).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+## As mesmas fichas da tela inicial, no topo, andando pelo bar ({} esconde).
+func show_pocket(pocket: Dictionary) -> void:
+	_empty(_pocket_bar)
+	_chips(_pocket_bar, pocket)
 
 # ---------- Janelas ----------
 

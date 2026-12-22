@@ -11,6 +11,7 @@ const View := preload("res://scripts/view.gd")
 const Toon := preload("res://scripts/toon.gd")
 const Economy := preload("res://scripts/economy.gd")
 const Discoteca := preload("res://scripts/discoteca.gd")
+const Kit := preload("res://scripts/ui_kit.gd")
 const SIPS := 3
 const TARGETS := {
 	"mesa": {"prompt": "Jogar sinuca", "radius": 1.3},
@@ -29,9 +30,13 @@ var music: AudioStreamPlayer3D ## O player da cena (com a playlist); pode faltar
 var active := false:
 	set(value):
 		active = value
-		if value:
+		if value and not in_match:
 			refresh_spots()
 		_capture(value)
+## Andando no meio de uma partida (o main liga): continua de onde parou e a mesa diz table_prompt.
+var in_match := false
+var table_prompt := "" ## "" = a mesa não chama (vez do adversário).
+var show_keys := true ## Painel de teclas do PC (o main desliga quando o controle está em uso).
 
 ## Lugares lidos do salão (salao_3d.gd): mudam quando a reforma mexe no balcão ou na radiola.
 var _feet: Vector3 ## Onde o Zé pisa (o salão diz se dá pra pisar: salao_3d.free_at).
@@ -56,8 +61,12 @@ var _look_finger := -1 ## Dedo que está olhando (celular); o outro pode estar n
 var _move_finger := -1
 var _stick: Stick ## Joystick da tela (só no celular).
 var _hud: Control
-var _cross: Label
-var _prompt: Label
+var _cross: Reticle
+var _prompt: PanelContainer ## Plaquinha "[E] Jogar sinuca" embaixo da mira.
+var _prompt_key: Label
+var _prompt_text: Label
+var _keys: PanelContainer ## Painel de teclas no canto (PC).
+var _keys_shown := "" ## O que o painel mostra agora (só remonta quando muda).
 
 func _ready() -> void:
 	_build_bottle()
@@ -108,8 +117,9 @@ func _process(delta: float) -> void:
 	_aimed = _target_on(forward) if active and not _busy else ""
 	_hud.visible = active
 	_bottle.visible = _busy or _sips > 0 or wallet.beers > 0
-	_prompt.text = _prompt_for(_aimed)
-	_cross.modulate = Color("ffd60a") if _aimed != "" else Color(1, 1, 1, 0.7)
+	_show_prompt(_prompt_for(_aimed))
+	_cross.hot = _aimed != ""
+	_show_keys()
 
 ## Alvo mais perto do centro da mira: distância do alvo até a linha do olhar, dividida pelo tamanho dele.
 func _target_on(forward: Vector3) -> String:
@@ -268,6 +278,8 @@ class Stick extends Control:
 		draw_circle(c + _knob, 34.0, Color(1.0, 0.95, 0.82, 0.85))
 
 func _prompt_for(id: String) -> String:
+	if id == "mesa" and in_match:
+		return table_prompt
 	if id != "garrafa":
 		return TARGETS[id].prompt if id != "" else ""
 	if _sips > 0:
@@ -468,28 +480,127 @@ func _build_hud() -> void:
 	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_hud)
-	_cross = _hud_label("+", 44, 0.0)
-	_prompt = _hud_label("", 30, 48.0)
+	_cross = Reticle.new()
+	_cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_cross.offset_left = -20
+	_cross.offset_top = -20
+	_cross.offset_right = 20
+	_cross.offset_bottom = 20
+	_hud.add_child(_cross)
+
+	_prompt = _plate(Color("ffd60a", 0.6))
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.offset_top = 34
+	_prompt.offset_bottom = 34
+	_hud.add_child(_prompt)
+	var row := Kit.hbox(_prompt, 12)
+	_prompt_key = _keycap(row, "E")
+	_prompt_text = Kit.text(row, "", 26, Kit.LIGHT, true, 6)
+	_prompt_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	_keys = _plate(Color(Kit.CREAM, 0.45))
+	_keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_keys.offset_left = 16
+	_hud.add_child(_keys)
+
 	_stick = Stick.new()
 	_stick.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stick.visible = not uses_mouse_look() # no PC anda no teclado
 	_hud.add_child(_stick)
 
-func _hud_label(text: String, size: int, below: float) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	label.grow_vertical = Control.GROW_DIRECTION_BOTH
-	label.offset_top += below
-	label.offset_bottom += below
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", Color("fff3c4"))
-	label.add_theme_color_override("font_outline_color", Toon.INK)
-	label.add_theme_constant_override("outline_size", 10)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.add_child(label)
-	return label
+## Placa escura translúcida por cima do 3D (a mesma das fichas do topo).
+func _plate(trim: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := Kit.placa(Kit.SHADE, 12, trim, 0.0, 3)
+	s.gap = 3
+	s.stripe_width = 1
+	s.strokes = false
+	s.content_margin_left = 14
+	s.content_margin_right = 18
+	s.content_margin_top = 10
+	s.content_margin_bottom = 10
+	p.add_theme_stylebox_override("panel", s)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+## Tecla de teclado desenhada: quadradinho creme com a letra preta.
+func _keycap(parent: Node, key: String, width := 0.0) -> Label:
+	var cap := PanelContainer.new()
+	cap.custom_minimum_size.x = width # no painel todas iguais: os textos ficam alinhados
+	var s := Kit.box(Kit.CREAM, 7, 3, 3)
+	s.content_margin_left = 9
+	s.content_margin_right = 9
+	s.content_margin_top = 1
+	s.content_margin_bottom = 3
+	cap.add_theme_stylebox_override("panel", s)
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(cap)
+	var l := Kit.text(cap, key, 18, Kit.INK, true)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+## O que a mira está chamando ("" esconde). No PC mostra a tecla; no celular é só tocar.
+func _show_prompt(text: String) -> void:
+	_prompt.visible = text != ""
+	if not _prompt.visible:
+		return
+	_prompt_text.text = text
+	_prompt_key.get_parent().visible = uses_mouse_look()
+	_prompt_key.text = "F" if in_match and _aimed == "mesa" else "E"
+	# Centrada na mira pela largura do conteúdo (o texto muda de tamanho a cada alvo).
+	var half := _prompt.get_combined_minimum_size().x * 0.5
+	_prompt.offset_left = -half
+	_prompt.offset_right = half
+
+## Painel de teclas do PC: o que dá pra fazer andando, conforme o momento (menu ou partida).
+func _show_keys() -> void:
+	var rows: Array = []
+	if show_keys and uses_mouse_look():
+		rows = [["WASD", "Andar"], ["MOUSE", "Olhar"]]
+		if not in_match:
+			rows += [["E", "Usar o que está na mira"], ["ESC", "Soltar o mouse"]]
+		elif table_prompt != "":
+			rows.append(["F", "Voltar para a mesa"])
+	_keys.visible = not rows.is_empty()
+	_keys.offset_bottom = -100 if in_match else -16 # na partida o Trapacear fica no canto de baixo
+	var shown := str(rows)
+	if shown == _keys_shown:
+		return
+	_keys_shown = shown
+	for child in _keys.get_children():
+		child.queue_free()
+	var list := Kit.vbox(_keys, 8)
+	for r in rows:
+		var line := Kit.hbox(list, 10)
+		_keycap(line, r[0], 76.0)
+		Kit.text(line, r[1], 20, Kit.LIGHT, true, 5).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_keys.reset_size()
+
+## Mira do meio da tela: pontinho com anel; em cima de algo que dá pra usar, cresce e fica amarela.
+class Reticle extends Control:
+	var hot := false:
+		set(value):
+			if value != hot:
+				hot = value
+				queue_redraw()
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var ink := Color(0, 0, 0, 0.7)
+		if hot:
+			var gold := Color("ffd107")
+			draw_arc(c, 13.0, 0.0, TAU, 40, ink, 7.0, true)
+			draw_arc(c, 13.0, 0.0, TAU, 40, gold, 3.5, true)
+			draw_circle(c, 4.5, ink)
+			draw_circle(c, 3.0, gold)
+		else:
+			draw_arc(c, 9.0, 0.0, TAU, 32, Color(1, 1, 1, 0.35), 2.0, true)
+			draw_circle(c, 4.0, ink)
+			draw_circle(c, 2.5, Color(1, 0.97, 0.88, 0.9))

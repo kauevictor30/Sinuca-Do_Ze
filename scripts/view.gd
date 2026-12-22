@@ -206,10 +206,9 @@ func _build_table() -> void:
 	var hh := Table.HALF_H
 	var colors: Array = Worlds.BUTECO_TABLE
 	var wood := Materiais.madeira(colors[2])
-	var dark_wood := Materiais.madeira(Color("5a3216"), 0.4)
 	var felt_mat := Materiais.feltro(colors[0])
 	var cushion_mat := Materiais.feltro(colors[1])
-	var leather := Materiais.couro(Color("2a1a12"))
+	var leather := Materiais.couro(Color("161616")) # boca da caçapa: plástico preto
 	_felt = Materiais.peca(self, Malhas.rounded_box(Vector3(w + 0.06, 0.05, h + 0.06), 0.01), felt_mat, Vector3(0, -0.025, 0))
 	var flow := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -222,41 +221,75 @@ func _build_table() -> void:
 	flow.position.y = 0.0015
 	flow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(flow)
-	# Grade de madeira: dois pedaços em cada lado comprido (a caçapa do meio fica no vão) e um em
-	# cada cabeceira. As pontas entram embaixo das bocas de couro dos cantos.
+	# Mesa de bar (a de ficha): tampo de fórmica branca em volta do pano, friso de madeira
+	# arredondado por fora, cantoneiras de alumínio nas caçapas, corpo preto mais largo em cima e
+	# dois pés em trapézio com a face branca. A fórmica deixa as bocas das caçapas livres: dois
+	# pedaços em cada lado comprido (a caçapa do meio fica no vão) e um em cada cabeceira.
 	const IN := CUSHION
-	var rail_y := -0.015 # de -0.08 a +0.05
+	const TRIM := 0.045 ## Largura do friso de madeira por fora da fórmica.
+	var formica := Materiais.formica(Color("eceee8"))
 	var long_len := hw - 0.085 + 0.03
 	for side in [-1.0, 1.0]:
 		var z: float = side * (hh + IN + RAIL * 0.5)
 		for half in [-1.0, 1.0]:
-			_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(long_len, 0.13, RAIL), 0.035),
-				wood, Vector3(half * (0.085 + long_len * 0.5), rail_y, z)))
-		_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(RAIL, 0.13, h), 0.035),
-			wood, Vector3(side * (hw + IN + RAIL * 0.5), rail_y, 0)))
-	# Saia embaixo da grade e os pés, em madeira mais escura.
-	Materiais.peca(self, Malhas.rounded_box(Vector3(w + 2 * (IN + RAIL) - 0.03, 0.16, h + 2 * (IN + RAIL) - 0.03), 0.04),
-		dark_wood, Vector3(0, -0.16, 0))
+			Materiais.peca(self, Malhas.rounded_box(Vector3(long_len, 0.05, RAIL), 0.006),
+				formica, Vector3(half * (0.085 + long_len * 0.5), 0.025, z))
+		Materiais.peca(self, Malhas.rounded_box(Vector3(RAIL, 0.05, h), 0.006),
+			formica, Vector3(side * (hw + IN + RAIL * 0.5), 0.025, 0))
+	# Friso de madeira: contorna a mesa inteira, um tiquinho abaixo da fórmica, com a quina bem redonda.
+	var outer := Vector2(hw + RAIL_OUT, hh + RAIL_OUT) # borda de fora da fórmica
+	for side in [-1.0, 1.0]:
+		_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(2.0 * (outer.x + TRIM), 0.075, TRIM), 0.022),
+			wood, Vector3(0, 0.01, side * (outer.y + TRIM * 0.5))))
+		_woods.append(Materiais.peca(self, Malhas.rounded_box(Vector3(TRIM, 0.075, 2.0 * outer.y), 0.022),
+			wood, Vector3(side * (outer.x + TRIM * 0.5), 0.01, 0)))
+	# Cantoneiras de alumínio: um "L" em cada canto (o vão do L é a boca da caçapa) e uma plaqueta
+	# em cima de cada caçapa do meio.
+	var alu := Materiais.metal(Color("c7cacd"))
+	const CLEAR := 0.09 ## Da beira do pano até onde a cantoneira começa (a caçapa tem 0,065 de raio).
+	var arm := RAIL_OUT - CLEAR
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			Materiais.peca(self, Malhas.rounded_box(Vector3(0.17, 0.6, 0.17), 0.04), dark_wood, Vector3(sx * 1.12, -0.52, sz * 0.48))
-			Materiais.peca(self, Malhas.rounded_box(Vector3(0.21, 0.06, 0.21), 0.025), dark_wood, Vector3(sx * 1.12, -0.79, sz * 0.48))
-	# Tabelas: borracha forrada com o feltro, quina bem macia.
-	for side in [-1.0, 1.0]:
-		for half in [-1.0, 1.0]:
-			_cushions.append(Materiais.peca(self, Malhas.rounded_box(Vector3(hw - 0.16, 0.06, IN), 0.022),
-				cushion_mat, Vector3(half * hw * 0.5, 0.02, side * (hh + IN * 0.5))))
-		_cushions.append(Materiais.peca(self, Malhas.rounded_box(Vector3(IN, 0.06, h - 0.2), 0.022),
-			cushion_mat, Vector3(side * (hw + IN * 0.5), 0.02, 0)))
-	# Diamantes de madrepérola em cima da grade.
-	var pearl := Materiais.bola(Color("f3ead6"))
-	var dot := Malhas.rounded_box(Vector3(0.026, 0.006, 0.026), 0.003)
-	for k in [-3, -2, -1, 1, 2, 3]:
-		for side in [-1.0, 1.0]:
-			Materiais.peca(self, dot, pearl, Vector3(k * hw / 4.0, 0.05, side * (hh + IN + RAIL * 0.5))).rotation.y = PI * 0.25
-	for k in [-1, 1]:
-		for side in [-1.0, 1.0]:
-			Materiais.peca(self, dot, pearl, Vector3(side * (hw + IN + RAIL * 0.5), 0.05, k * hh / 2.0)).rotation.y = PI * 0.25
+			Materiais.peca(self, Malhas.rounded_box(Vector3(RAIL_OUT + 0.03, 0.012, arm), 0.005), alu,
+				Vector3(sx * (hw + (RAIL_OUT - 0.03) * 0.5), 0.054, sz * (hh + CLEAR + arm * 0.5)))
+			Materiais.peca(self, Malhas.rounded_box(Vector3(arm, 0.012, CLEAR + 0.03), 0.005), alu,
+				Vector3(sx * (hw + CLEAR + arm * 0.5), 0.054, sz * (hh + (CLEAR - 0.03) * 0.5)))
+		Materiais.peca(self, Malhas.rounded_box(Vector3(0.24, 0.012, arm), 0.005), alu,
+			Vector3(0, 0.054, sx * (hh + CLEAR + arm * 0.5)))
+	# Corpo preto (madeira pintada), mais largo em cima: do friso até a altura dos pés.
+	var black := StandardMaterial3D.new() # tinta preta fosca: com verniz o chão claro refletia e ela ficava cinza
+	black.albedo_color = Color("19191b")
+	black.roughness = 0.75
+	black.metallic_specular = 0.25
+	var top := Vector2(outer.x + TRIM, outer.y + TRIM) * 2.0 - Vector2(0.02, 0.02)
+	const BODY_H := 0.3
+	const TAPER := 0.07 ## Quanto cada lado do corpo entra até embaixo.
+	var body_y := -0.025 - BODY_H * 0.5
+	Materiais.peca(self, Malhas.frustum(top, top - Vector2.ONE * TAPER * 2.0, BODY_H), black, Vector3(0, body_y, 0))
+	# Pés: dois blocos atravessando a mesa, em trapézio vistos do lado comprido (largos em cima),
+	# pretos com a face branca, e os pezinhos de rosca embaixo.
+	var floor_y := maxf(Worlds.FLOOR_Y, -0.8)
+	var leg_top := body_y - BODY_H * 0.5
+	var leg_h := leg_top - (floor_y + 0.045)
+	var leg_depth := h * 0.62
+	for sx in [-1.0, 1.0]:
+		var x: float = sx * hw * 0.62
+		Materiais.peca(self, Malhas.frustum(Vector2(0.3, leg_depth), Vector2(0.13, leg_depth), leg_h), black,
+			Vector3(x, leg_top - leg_h * 0.5, 0))
+		for sz in [-1.0, 1.0]:
+			Materiais.peca(self, Malhas.frustum(Vector2(0.26, 0.008), Vector2(0.1, 0.008), leg_h - 0.03), formica,
+				Vector3(x, leg_top - leg_h * 0.5 - 0.005, sz * (leg_depth * 0.5 + 0.004)))
+			var rod := CylinderMesh.new()
+			rod.top_radius = 0.014
+			rod.bottom_radius = 0.014
+			rod.height = 0.035
+			Materiais.peca(self, rod, alu, Vector3(x, floor_y + 0.0275, sz * leg_depth * 0.38))
+			var foot := CylinderMesh.new()
+			foot.top_radius = 0.026
+			foot.bottom_radius = 0.032
+			foot.height = 0.012
+			Materiais.peca(self, foot, Materiais.couro(Color("2a2a2a")), Vector3(x, floor_y + 0.006, sz * leg_depth * 0.38))
+	_build_coin_box(top, TAPER, BODY_H, body_y, alu, formica)
 	# Sombra da mesa no chão (de qualquer mundo): sem ela a mesa parece flutuar. É a mesma sombra
 	# das peças do bar (cenas/pecas/sombra_de_contato.tscn): escala = a base (a madeira toda).
 	# Fica no piso do bar (-0,80), que é 1 cm acima do chão dos outros mundos (Worlds.FLOOR_Y).
@@ -281,6 +314,28 @@ func _build_table() -> void:
 		disc.position = Vector3(p.x, 0.003, p.y)
 		add_child(disc)
 		_pockets.append(disc)
+
+## Caixa da ficha num dos lados compridos: moldura de alumínio, a fenda da ficha e duas
+## plaquetas brancas com fechadura (como a das mesas de bar). Vai colada na face inclinada do corpo.
+func _build_coin_box(top: Vector2, taper: float, body_h: float, body_y: float, alu: Material, white: Material) -> void:
+	var tilt := atan2(taper, body_h) # a face desce entrando para dentro
+	var y := body_y + 0.03
+	var z := top.y * 0.5 - taper * (0.5 - (y - body_y) / body_h) # onde a face está nessa altura
+	var box := Node3D.new()
+	box.position = Vector3(0.45, y, z + 0.004)
+	box.rotation.x = -tilt
+	add_child(box)
+	Materiais.peca(box, Malhas.rounded_box(Vector3(0.44, 0.17, 0.012), 0.006), alu, Vector3.ZERO)
+	var ink := _flat(Color("0b0b0c"))
+	Materiais.peca(box, Malhas.rounded_box(Vector3(0.4, 0.13, 0.006), 0.004), Materiais.madeira(Color("232326"), 0.2), Vector3(0, 0, 0.007))
+	Materiais.peca(box, Malhas.rounded_box(Vector3(0.09, 0.012, 0.004), 0.003), ink, Vector3(-0.12, 0.04, 0.011)) # fenda da ficha
+	for x in [-0.09, 0.1]:
+		Materiais.peca(box, Malhas.rounded_box(Vector3(0.15, 0.05, 0.006), 0.004), white, Vector3(x, -0.025, 0.011))
+		var lock := CylinderMesh.new()
+		lock.top_radius = 0.009
+		lock.bottom_radius = 0.009
+		lock.height = 0.004
+		Materiais.peca(box, lock, ink, Vector3(x, -0.025, 0.015)).rotation.x = PI * 0.5
 
 func _flat(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

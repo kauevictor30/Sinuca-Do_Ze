@@ -7,10 +7,13 @@ extends Node
 
 signal rooms_changed
 signal internet_ready(code: String, problem: String)
+signal wrong_version ## O outro lado não passou no aperto de mão (versão diferente do jogo).
 
 const PORT := 47000
 const BEACON_PORT := 47001
-const GAME_ID := "sinuca-do-ze-1"
+## Versão do "idioma" da rede: suba o número sempre que mudar algum @rpc do main.
+## Vai no anúncio da sala e no aperto de mão; quem tiver outro número não entra.
+const GAME_ID := "sinuca-do-ze-2"
 ## 32 símbolos sem 0/O e 1/I, que se confundem na hora de ditar o código.
 const ALPHABET := "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
@@ -20,6 +23,21 @@ var _listener: PacketPeerUDP
 var _beacon_in := 0.0
 var _upnp: UPNP
 var _upnp_thread: Thread
+
+## Aperto de mão antes da partida: cada lado manda o GAME_ID e só aceita o mesmo.
+## Sem isto, um app desatualizado entrava e travava na primeira tacada dele
+## (o RPC chegava com outros argumentos e o anfitrião descartava sem avisar).
+func _ready() -> void:
+	multiplayer.auth_callback = _on_auth
+	multiplayer.peer_authenticating.connect(func(id: int): multiplayer.send_auth(id, GAME_ID.to_utf8_buffer()))
+	# Também chega aqui quando o outro lado nem sabe apertar a mão (versão antiga): o tempo esgota.
+	multiplayer.peer_authentication_failed.connect(func(_id: int): wrong_version.emit())
+
+func _on_auth(id: int, data: PackedByteArray) -> void:
+	if data.get_string_from_utf8() == GAME_ID:
+		multiplayer.complete_auth(id)
+	else:
+		multiplayer.disconnect_peer.call_deferred(id) # vira peer_authentication_failed
 
 func is_online() -> bool:
 	return multiplayer.multiplayer_peer is ENetMultiplayerPeer

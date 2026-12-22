@@ -31,6 +31,7 @@ static func title(hud, pocket: Dictionary, on: Dictionary) -> void:
 
 	var cards := Kit.hbox(row, 18)
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	cards.size_flags_vertical = Control.SIZE_SHRINK_CENTER # a fileira fica do tamanho do cartão mais alto
 	var first := _mode_card(cards, "CLÁSSICO", "Sinuca do bar (ou bilhar) contra o bot. Valendo dinheiro ou só pela honra.",
 		"ball8", Kit.FELT, "JOGAR", on.classic, "classico", ["VS BOT", "APOSTAS"])
 	first.set_meta("first", true)
@@ -53,7 +54,7 @@ static func _mode_card(parent: Control, name: String, desc: String, icon: String
 		cta: String, action: Callable, id: String, tags: Array = [], min_size := Vector2(232, 420)) -> Button:
 	var parts := Kit.card(parent, action, Kit.CREAM, min_size, id)
 	var b: Button = parts[0]
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.size_flags_vertical = Control.SIZE_FILL # todos com a altura do mais alto (o texto maior não desalinha)
 	var v: VBoxContainer = parts[1]
 	var head := Kit.banner(v, color, 130)
 	Kit.icon(head, icon, 100)
@@ -307,7 +308,7 @@ static func multiplayer_page(hud, pocket: Dictionary, on: Dictionary) -> void:
 		21, Kit.LIGHT, false, 6).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var row := Kit.hbox(body, 22)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER # centrada, do tamanho do cartão mais alto
 	var size := Vector2(270, 400)
 	var host := _mode_card(row, "CRIAR SALA", "Abre a mesa e mostra o código pro seu amigo entrar.",
 		"plus", Kit.FELT, "CRIAR", on.host, "criar", ["MESMA WI-FI", "INTERNET"], size)

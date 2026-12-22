@@ -67,3 +67,34 @@ static func _samples(half: float, inner: float, r: float, seg: int) -> PackedFlo
 	for k in seg + 1:
 		out.append(inner + r * sin(PI * 0.5 * k / seg))
 	return out
+
+## Tronco de pirâmide: caixa com o topo (top, em x e z) de um tamanho e a base (bottom) de outro,
+## centrada na origem. Faces chapadas (cada uma com a sua normal): é o corpo inclinado da mesa
+## de bar e os pés em trapézio.
+static func frustum(top: Vector2, bottom: Vector2, height: float) -> ArrayMesh:
+	var key := "frustum|%s|%s|%.4f" % [top, bottom, height]
+	if _cache.has(key):
+		return _cache[key]
+	var y := height * 0.5
+	var t := top * 0.5
+	var b := bottom * 0.5
+	# Cantos em volta (vistos de cima, sentido horário olhando para baixo): topo e base.
+	var up := [Vector3(-t.x, y, -t.y), Vector3(t.x, y, -t.y), Vector3(t.x, y, t.y), Vector3(-t.x, y, t.y)]
+	var down := [Vector3(-b.x, -y, -b.y), Vector3(b.x, -y, -b.y), Vector3(b.x, -y, b.y), Vector3(-b.x, -y, b.y)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quads := [[up[0], up[1], up[2], up[3]], [down[3], down[2], down[1], down[0]]]
+	for i in 4:
+		var j := (i + 1) % 4
+		quads.append([up[j], up[i], down[i], down[j]])
+	for q in quads:
+		var normal: Vector3 = (q[2] - q[0]).cross(q[1] - q[0]).normalized()
+		var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(normal)
+			st.set_uv(uvs[k])
+			st.add_vertex(q[k])
+	st.generate_tangents()
+	var mesh := st.commit()
+	_cache[key] = mesh
+	return mesh
