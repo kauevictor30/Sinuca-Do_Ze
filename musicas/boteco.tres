@@ -1,0 +1,17 @@
+[gd_resource type="AudioStreamPlaylist" format=3]
+
+[ext_resource type="AudioStream" path="res://musicas/boteco/Saideira.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://musicas/boteco/Poeira no Salão.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://musicas/boteco/Moda da Porteira.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://musicas/boteco/Fiado Só Amanhã.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://musicas/boteco/Xote do Zé.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://musicas/boteco/Sofrência no Balcão.ogg" id="6"]
+
+[resource]
+stream_count = 6
+stream_0 = ExtResource("1")
+stream_1 = ExtResource("2")
+stream_2 = ExtResource("3")
+stream_3 = ExtResource("4")
+stream_4 = ExtResource("5")
+stream_5 = ExtResource("6")

@@ -32,6 +32,8 @@ var active := false:
 		active = value
 		if value and not in_match:
 			refresh_spots()
+		if not value:
+			_release_fingers()
 		_capture(value)
 ## Andando no meio de uma partida (o main liga): continua de onde parou e a mesa diz table_prompt.
 var in_match := false
@@ -77,7 +79,7 @@ func _ready() -> void:
 	_build_hud()
 	if music == null:
 		return
-	discos.load_all(PLAYLIST)
+	discos.load_all(PLAYLISTS)
 	music.finished.connect(music_next)
 	_apply_volume()
 	if has_music():
@@ -215,6 +217,13 @@ func _touch_look(event: InputEvent) -> void:
 			if _dragged:
 				_turn(event.relative * 0.005)
 
+## Fora do bar ninguém avisa que o dedo levantou: solta tudo, senão o Zé voltaria andando sozinho.
+func _release_fingers() -> void:
+	_move_finger = -1
+	_look_finger = -1
+	if _stick:
+		_stick.release()
+
 # ---------- Andar ----------
 
 ## Para onde andar: x = para a direita, y = para a frente (comprimento até 1).
@@ -348,8 +357,8 @@ func _after_sip() -> void:
 
 # ---------- Radiola (músicas da playlist do nó de áudio) ----------
 
-## A playlist do jogo fica fora da cena: a versão das lojas sai sem a pasta musicas/.
-const PLAYLIST := "res://musicas/radiola.tres"
+## Os discos do Bar do Zé (originais, vão em toda versão) e a radiola.tres, só de quem tem as mp3 dela.
+const PLAYLISTS := ["res://musicas/boteco.tres", "res://musicas/radiola.tres"]
 
 func has_music() -> bool:
 	return music != null and not discos.is_empty()

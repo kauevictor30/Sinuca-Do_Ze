@@ -24,6 +24,7 @@ signal pause_pressed
 signal camera_pressed
 signal cheat_pressed
 signal catch_pressed
+signal walk_pressed
 
 var _pocket_bar: HBoxContainer ## Fichas no topo (dinheiro, cervejas, giz) andando pelo bar. Na partida quem fala é o placar.
 var placar: Placar ## Placar da partida no topo (duelo ou desafio).
@@ -38,6 +39,7 @@ var wheel: Widgets.FineWheel
 var cam_button: Button
 var cheat_button: Button ## Trapacear / Pronto (só contra adversário com personagem).
 var catch_button: Button ## PEGA LADRÃO! (o adversário malandro mexeu numa bola).
+var walk_button: Button ## Celular, na sua vez: "Andar" pelo bar / "Jogar" (voltar pra mesa).
 var eye: Widgets.Eye ## Para onde o adversário está olhando.
 var _balao: Kit.Balao ## Pitaco de quem está no bar (say()).
 var _say_tween: Tween
@@ -115,6 +117,9 @@ func _ready() -> void:
 	catch_button = Kit.button(self, "PEGA LADRÃO!", catch_pressed.emit, Kit.RED, 34, "pega")
 	_place(catch_button, Vector4(0.5, 1, 0.5, 1), Vector4(-190, -130, 190, -40))
 	catch_button.visible = false
+	walk_button = Kit.button(self, "Andar", walk_pressed.emit, Kit.YELLOW, 24, "andar")
+	_place(walk_button, Vector4(1, 1, 1, 1), Vector4(-340, -84, -156, -16))
+	walk_button.visible = false
 	eye = Widgets.Eye.new()
 	_place(eye, Vector4(1, 0, 1, 0), Vector4(-150, 96, -20, 226))
 	_balao = Kit.Balao.new()
@@ -153,6 +158,7 @@ func show_match(on: bool) -> void:
 		show_aim_controls(false)
 		show_cheat(false, false)
 		catch_button.visible = false
+		walk_button.visible = false
 		_balao.visible = false
 
 ## Pitaco: balão de fala embaixo do olho do adversário. Some sozinho (frase longa fica mais tempo).

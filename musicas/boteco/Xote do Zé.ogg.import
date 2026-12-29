@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b7mc4wwfgd482"
+path="res://.godot/imported/Xote do Zé.ogg-e189cb43a60120c72364d1bc6c57ce7c.oggvorbisstr"
+
+[deps]
+
+source_file="res://musicas/boteco/Xote do Zé.ogg"
+dest_files=["res://.godot/imported/Xote do Zé.ogg-e189cb43a60120c72364d1bc6c57ce7c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

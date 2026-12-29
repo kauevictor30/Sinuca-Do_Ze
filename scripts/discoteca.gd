@@ -1,6 +1,6 @@
 extends RefCounted
 ## Discoteca: os discos da radiola.
-## Junta as músicas que vêm com o jogo (res://musicas/radiola.tres, quando existe) com as que o
+## Junta as músicas que vêm com o jogo (as playlists de res://musicas, quando existem) com as que o
 ## jogador importou do aparelho. Não sabe nada de tela nem de player: o lobby pede a faixa e toca.
 ##
 ## Importar = copiar o arquivo para user://musicas/. Assim o disco continua lá mesmo que o original
@@ -25,11 +25,12 @@ var _cache: AudioStream
 # ---------- Carregar e salvar ----------
 
 ## Monta a lista: primeiro os discos do jogo, depois os importados (na ordem em que entraram).
-func load_all(bundled_playlist := "") -> void:
+func load_all(bundled_playlists := []) -> void:
 	discs.clear()
 	_forget_cache()
-	if _bundled_ok(bundled_playlist):
-		_add_bundled(load(bundled_playlist))
+	for path in bundled_playlists:
+		if _bundled_ok(path):
+			_add_bundled(load(path))
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
 	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))

@@ -80,7 +80,7 @@ var _felt: MeshInstance3D
 var _cushions: Array[MeshInstance3D] = []
 var _woods: Array[MeshInstance3D] = []
 var _flow_mat: ShaderMaterial ## Pano "vivo": linhas de vento passando e sombra do lado baixo da ladeira.
-var _under: Array[MeshInstance3D] = [] ## Contorno escuro embaixo de cada segmento da mira.
+var _aim_mat := ShaderMaterial.new() ## Fita lisa das linhas da mira (shaders/mira.gdshader).
 ## Desenhado por cima do pano (sem setas): o vento vira traços de desenho animado que passam no
 ## sentido dele; a ladeira escurece o lado baixo da mesa, como uma mesa torta de verdade.
 const FLOW_SHADER := """
@@ -175,18 +175,16 @@ func _ready() -> void:
 	traps = Traps.new()
 	traps.name = "Armadilhas"
 	add_child(traps)
-	for i in 8:
-		var under := _flat_line(Color(0.06, 0.03, 0.08, 0.55), 0.018)
-		under.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		under.position.y = -0.0005
-		_under.append(under)
-		_lines.append(_flat_line(Color.WHITE))
+	_aim_mat.shader = preload("res://shaders/mira.gdshader")
+	_aim_mat.render_priority = 1 # depois do contorno preto, que cobre a tela toda
 	_ghost = MeshInstance3D.new()
 	var ring := TorusMesh.new()
-	ring.inner_radius = Table.R * 0.8
+	ring.inner_radius = Table.R * 0.75
 	ring.outer_radius = Table.R
 	_ghost.mesh = ring
 	_ghost.material_override = _flat(Color.WHITE)
+	_ghost.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA # fora do contorno preto, como as linhas
+	_ghost.material_override.render_priority = 1
 	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ghost)
 	_build_stick()
@@ -343,13 +341,12 @@ func _flat(color: Color) -> StandardMaterial3D:
 	m.albedo_color = color
 	return m
 
-func _flat_line(color: Color, width := 0.008) -> MeshInstance3D:
+func _aim_line() -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1, 0.003, width)
-	node.mesh = mesh
-	node.material_override = _flat(color)
+	node.mesh = QuadMesh.new()
+	node.material_override = _aim_mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visible = false
 	add_child(node)
 	return node
 
@@ -864,9 +861,6 @@ func _line(node: MeshInstance3D, from: Vector2, to: Vector2, color: Color, h0 :=
 	var length := d.length()
 	node.visible = length > 0.001
 	if not node.visible:
-		var k := _lines.find(node)
-		if k >= 0:
-			_under[k].visible = false
 		return
 	# Base com x ao longo do segmento (a caixa da linha é comprida em x) e a largura deitada.
 	var x := d / length
@@ -874,24 +868,12 @@ func _line(node: MeshInstance3D, from: Vector2, to: Vector2, color: Color, h0 :=
 	var y := z.cross(x)
 	node.position = (a + b) * 0.5
 	node.basis = Basis(x * length, y, z)
-	node.material_override.albedo_color = color
-	var i := _lines.find(node)
-	if i >= 0: # contorno escuro: a linha aparece em qualquer pano (azul, juta, verde)
-		var under := _under[i]
-		under.visible = true
-		under.position = node.position - y * 0.0005
-		under.basis = Basis(x * (length + 0.01), y, z)
+	node.set_instance_shader_parameter("color", color)
 
 ## Segmento número i da mira (cria mais se a curva do efeito pedir).
 func _seg(i: int) -> MeshInstance3D:
 	while _lines.size() <= i:
-		var under := _flat_line(Color(0.06, 0.03, 0.08, 0.55), 0.018)
-		under.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		under.visible = false
-		_under.append(under)
-		var line := _flat_line(Color.WHITE)
-		line.visible = false
-		_lines.append(line)
+		_lines.append(_aim_line())
 	return _lines[i]
 
 ## Desenha uma linha quebrada (com alturas) até `reach` metros. Devolve o próximo segmento livre.
@@ -918,7 +900,7 @@ func _polyline(points: PackedVector2Array, heights: PackedFloat32Array, color: C
 	return used
 
 func hide_aim() -> void:
-	for node in _lines + _under:
+	for node in _lines:
 		node.visible = false
 	_ghost.visible = false
 	_stick.visible = false
@@ -994,10 +976,10 @@ func show_aim(table: Table, dir: Vector2, power: float, level: int, english := V
 		var air: PackedFloat32Array = plan.air
 		_ghost.position.y += air[-1] # encostou ainda no ar (pulo)
 		var target: PackedVector2Array = plan.target
-		_line(_seg(used), target[0], target[0] + (target[1] - target[0]).limit_length(reach), Color("ffd54a"))
+		_line(_seg(used), target[0], target[0] + (target[1] - target[0]).limit_length(reach), Color("ffe100"))
 		used += 1
 		# Para onde a branca vai depois do choque (já com a curva da puxada / seguida).
-		_polyline(plan.after, PackedFloat32Array(), Color("8ecae6"), used, minf(reach * 0.5, 0.6))
+		_polyline(plan.after, PackedFloat32Array(), Color("6fe3ff"), used, minf(reach * 0.5, 0.6))
 	# O taco encosta onde a sola vai bater (efeito) e com a inclinação escolhida (pulo / massé).
 	# Deitado ele ainda desce um tiquinho (0.1), como na mão de alguém.
 	var hit := Table.cue_contact(dir, english, maxf(elevation, 0.1))

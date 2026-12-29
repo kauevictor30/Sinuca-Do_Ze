@@ -130,13 +130,13 @@ jobs:
           sed -i "s|^version/code=.*|version/code=${VERSION_CODE}|; s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" export_presets.cfg
           grep -E "^version/(code|name)=" export_presets.cfg
 
-      # As mp3 da radiola não estão no repositório (são de terceiros). Sem elas, a radiola.tres
-      # aponta pra arquivos que não existem: tiramos a pasta do APK, como já faz o "Linux (lojas)".
-      - name: Tirar a radiola do APK
+      # As mp3 da radiola.tres não estão no repositório (são de terceiros): ela sai do APK, como já
+      # faz o "Linux (lojas)". As músicas originais (musicas/boteco) vão em toda versão.
+      - name: Tirar as músicas de terceiros do APK
         run: |
           set -euo pipefail
           awk '/^\[preset\.0\]$/ {p=1} /^\[preset\.1\]$/ {p=0}
-               p && /^exclude_filter=/ { sub(/"$/, ", musicas/*\""); }
+               p && /^exclude_filter=/ { sub(/"$/, ", musicas/*.mp3, musicas/radiola.tres\""); }
                { print }' export_presets.cfg > export_presets.tmp
           mv export_presets.tmp export_presets.cfg
           grep -n "^exclude_filter=" export_presets.cfg
@@ -171,7 +171,7 @@ jobs:
       - name: Importar o projeto
         run: godot --headless --import
 
-      # "Linux (lojas)" sai sem a pasta musicas/: as mp3 da radiola são de terceiros e nem estão no repositório.
+      # "Linux (lojas)" sai sem as mp3 da radiola.tres: são de terceiros e nem estão no repositório.
       - name: Exportar o executável
         run: |
           set -euo pipefail

@@ -75,7 +75,7 @@ var _internet_line := ""
 var _aim_sent := 0
 var _sopro_pick := -1 ## Bola marcada para o sopro (controle e mouse).
 var _pad_armed := true ## Controle no sopro: o analógico volta ao centro antes de trocar de novo.
-var _walking := false ## PC na partida: andando pelo bar (vez do adversário, ou a sua antes de voltar à mesa com F).
+var _walking := false ## Na partida: andando pelo bar (vez do adversário, ou a sua antes de voltar à mesa).
 var _captured := false ## PC na mesa: mouse preso, mexer mira (segurar o clique e puxar para trás dá força).
 var _pulling := false ## PC na mesa: clique segurado, puxando o taco.
 const SHOT_CLOCK := 60.0 ## Segundos para tacar na sua vez; acabou, é falta.
@@ -148,6 +148,7 @@ func _ready() -> void:
 	hud.camera_pressed.connect(func(): hud.cam_button.text = view.cycle_camera())
 	hud.cheat_pressed.connect(_on_cheat_pressed)
 	hud.catch_pressed.connect(_on_catch_pressed)
+	hud.walk_pressed.connect(_toggle_walk)
 	_apply_volumes()
 	reforma = Reforma.new()
 	reforma.view = view
@@ -713,7 +714,7 @@ func _next_turn() -> void:
 	if state == State.PLACE:
 		hud.callout("BOLA NA MÃO  •  toque na mesa para pôr a branca")
 	view.placing = state == State.PLACE
-	hud.show_aim_controls(true)
+	hud.show_aim_controls(not _walking)
 	if randf() < 0.35:
 		view.sfx.play("chalk", 0.5) # de vez em quando o jogador passa giz antes de mirar
 	# A mira começa numa bola que vale acertar (na Sinuca do Bar, nunca numa sua).
@@ -1007,6 +1008,7 @@ func _process(delta: float) -> void:
 	wallet.drunk = maxf(0.0, wallet.drunk - delta / 120.0) # o tempo cura devagar (salva na próxima tacada)
 	view.set_drunk(wallet.impairment())
 	_sync_walk()
+	_sync_walk_button()
 	_sync_capture()
 	lobby.show_keys = not pad.using
 	_tick_clock(delta)
@@ -1079,15 +1081,15 @@ func _mouse_play() -> bool:
 func _my_turn() -> bool:
 	return rules != null and rules.turn == me
 
-## Andar pelo bar na partida (PC, contra alguém): na vez dele sempre; na sua, até apertar F.
-## A mesa volta sozinha quando ela precisa do mouse (sopro, trapaça, PEGA LADRÃO!).
+## Andar pelo bar na partida (contra alguém, no mouse ou no toque): na vez dele sempre; na sua,
+## até voltar (F, ou o botão Jogar no celular). A mesa volta sozinha quando precisa de você (sopro, trapaça, PEGA LADRÃO!).
 func _sync_walk() -> void:
 	if state == State.MENU:
 		_walking = false # no menu quem cuida do lobby é o show_menu
 		lobby.in_match = false
 		return
 	var want := false
-	if _mouse_play() and rules != null and not paused and not hud.is_open() and not hud.catch_button.visible:
+	if not pad.using and rules != null and not paused and not hud.is_open() and not hud.catch_button.visible:
 		match state:
 			State.BOT, State.WAIT:
 				want = true
@@ -1097,6 +1099,18 @@ func _sync_walk() -> void:
 				want = _walking # a sua vez começa onde você estiver; F leva à mesa
 	_set_walking(want)
 	lobby.table_prompt = "Voltar para a mesa" if _my_turn() and (state == State.AIM or state == State.PLACE) else ""
+
+## Celular: o botão que faz o papel do F.
+func _sync_walk_button() -> void:
+	hud.walk_button.visible = not lobby.uses_mouse_look() and not pad.using and _my_turn() \
+		and (state == State.AIM or state == State.PLACE) and not paused and not hud.is_open()
+	hud.walk_button.text = "Jogar" if _walking else "Andar"
+
+func _toggle_walk() -> void:
+	if _walking:
+		_go_to_table()
+	else:
+		_set_walking(true) # levanta e vai andar
 
 ## Volta para a mesa mirando onde você estava olhando: o ponto da mesa no centro da tela.
 ## Olhando para fora da mesa (ou bem na branca), mira de onde você está para a branca.
@@ -1121,6 +1135,8 @@ func _set_walking(on: bool) -> void:
 	lobby.in_match = true # andando de novo, continua de onde parou
 	view.seated = on
 	lobby.active = on # prende o mouse para olhar; desligado, solta
+	if (state == State.AIM or state == State.PLACE) and not paused and not hud.is_open():
+		hud.show_aim_controls(not on) # longe da mesa a barra de força não pode dar tacada
 	_refresh_aim() # andando esconde o taco; na mesa mostra a mira
 
 ## Na mesa mirando, o mouse fica preso (mexer = mirar). Saiu da mira: solta e desiste da puxada.
@@ -1146,10 +1162,7 @@ func _desk_input(event: InputEvent) -> bool:
 		return false
 	var key: Key = event.physical_keycode if event is InputEventKey and event.pressed and not event.echo else KEY_NONE
 	if key == KEY_F and (state == State.AIM or state == State.PLACE) and (_walking or _captured):
-		if _walking:
-			_go_to_table()
-		else:
-			_set_walking(true) # levanta e vai andar
+		_toggle_walk()
 		return true
 	if not _captured:
 		return false
@@ -1218,7 +1231,9 @@ func _hint_text() -> String:
 			return "Puxe o mouse para trás: força  •  Solte: tacar  •  Botão direito: cancelar"
 		return "Mouse: mirar (Shift: fino)  •  Segure o clique e puxe para trás  •  WASD: efeito  •  R: zera  •  C: câmera  •  F: sair andando"
 	if not pad.using:
-		return ""
+		if not _walking:
+			return ""
+		return "SUA VEZ!  •  toque em Jogar" if _my_turn() else "Joystick: andar  •  arraste: olhar"
 	if hud.spin_pad.big:
 		return "Analógico: onde o taco bate  •  X ou □: pronto"
 	if state == State.PLACE:
@@ -1527,7 +1542,7 @@ func _choose_perk(id: String) -> void:
 ## Pode trapacear agora? (online não: o outro jogador não tem como "olhar")
 func _can_cheat() -> bool:
 	return mode != Mode.NET and rules != null and rules.turn == me and view.rival != null \
-		and state == State.AIM and not cheat.used and not paused and not hud.is_open()
+		and state == State.AIM and not _walking and not cheat.used and not paused and not hud.is_open()
 
 ## A cada quadro: o olho do adversário na tela e o flagra (segurando bola com ele olhando).
 func _cheat_tick() -> void:

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://hkriwdd7fsvr"
+path="res://.godot/imported/Sofrência no Balcão.ogg-b9141ff30b2f398f4e4caa4f3d13a17e.oggvorbisstr"
+
+[deps]
+
+source_file="res://musicas/boteco/Sofrência no Balcão.ogg"
+dest_files=["res://.godot/imported/Sofrência no Balcão.ogg-b9141ff30b2f398f4e4caa4f3d13a17e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

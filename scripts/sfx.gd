@@ -58,12 +58,6 @@ func _ready() -> void:
 		p.bus = &"Efeitos"
 		add_child(p)
 		_players.append(p)
-	var ambience := AudioStreamPlayer.new()
-	ambience.stream = _make(4.0, _ambience, true)
-	ambience.volume_db = -14.0
-	ambience.bus = &"Efeitos"
-	add_child(ambience)
-	ambience.play()
 
 ## volume de 0 a 1; o pitch varia um pouco para o som não ficar repetitivo.
 func play(sound: String, volume := 1.0, pitch := 1.0) -> void:
@@ -96,7 +90,7 @@ func _process(delta: float) -> void:
 		_clink_in = randf_range(6.0, 15.0)
 		play("clink", 0.12, randf_range(0.85, 1.2))
 
-func _make(duration: float, wave: Callable, loop := false) -> AudioStreamWAV:
+func _make(duration: float, wave: Callable) -> AudioStreamWAV:
 	var n := int(duration * RATE)
 	var data := PackedByteArray()
 	data.resize(n * 2)
@@ -108,9 +102,6 @@ func _make(duration: float, wave: Callable, loop := false) -> AudioStreamWAV:
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = RATE
 	wav.data = data
-	if loop:
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_end = n
 	return wav
 
 # ---------- Fórmulas ----------
@@ -160,9 +151,3 @@ func _shot(t: float, st: Dictionary) -> float:
 	var crack := randf_range(-1.0, 1.0) * exp(-t * 60.0) * 1.4
 	var boom := _muffled(st, 0.25) * exp(-t * 7.0) * 1.8 + sin(TAU * 55.0 * t) * exp(-t * 9.0) * 0.9
 	return crack + boom
-
-## Burburinho de bar: ruído grave subindo e descendo + zumbido da geladeira (60 Hz fecha o loop certinho).
-func _ambience(t: float, st: Dictionary) -> float:
-	var chatter := _muffled(st, 0.05) * (0.6 + 0.4 * sin(TAU * 0.5 * t) * sin(TAU * 1.25 * t))
-	var edge := minf(1.0, minf(t, 4.0 - t) / 0.05) # suaviza a emenda do loop
-	return (chatter * 1.5 + sin(TAU * 60.0 * t) * 0.05) * edge

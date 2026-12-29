@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c21wxrfndb1nr"
+path="res://.godot/imported/Fiado Só Amanhã.ogg-714b7c6914f7684df43395ab7afa85c6.oggvorbisstr"
+
+[deps]
+
+source_file="res://musicas/boteco/Fiado Só Amanhã.ogg"
+dest_files=["res://.godot/imported/Fiado Só Amanhã.ogg-714b7c6914f7684df43395ab7afa85c6.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

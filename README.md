@@ -23,9 +23,13 @@ ao release do GitHub, junto do executável Linux solto (usado pelo Flatpak) e um
 - **Assinatura do APK:** cadastre em Settings > Secrets and variables > Actions o mesmo keystore usado no editor:
   `ANDROID_KEYSTORE_BASE64` (`base64 -w0 minha.keystore`), `ANDROID_KEYSTORE_ALIAS` e `ANDROID_KEYSTORE_PASSWORD`.
   Sem eles o APK sai com uma chave descartável: instala, mas não atualiza por cima de uma versão anterior.
-- As músicas da radiola não estão no repositório, então os builds do CI saem sem elas (o jogador põe as dele, veja abaixo).
+- Toda versão leva os discos do Bar do Zé (`musicas/boteco/`, originais). As mp3 da `radiola.tres` são de terceiros: não estão no repositório nem nos builds.
 - AppImage na mão: `packaging/appimage/build-appimage.sh build/lojas/SinucaDoZe.x86_64 build/SinucaDoZe-x86_64.AppImage`
   (precisa do [appimagetool](https://github.com/AppImage/appimagetool/releases)).
+
+## Radiola: discos do Bar do Zé
+O jogo vem com 6 músicas originais, alternando pagode, forró e sertanejo. Elas são compostas e sintetizadas por
+`musicas/compor.py` (precisa de numpy e ffmpeg): `python3 musicas/compor.py` refaz todas, `python3 musicas/compor.py Saideira` só uma.
 
 ## Radiola: músicas do jogador
 Na radiola (no bar ou no dock da tela inicial), **Pôr disco** abre o seletor de arquivos do aparelho e
