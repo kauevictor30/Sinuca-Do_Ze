@@ -68,6 +68,10 @@ const GRIP_FWD := -0.25 ## A mão do taco fica do lado do quadril, atrás dos p�
 const BRIDGE_FROM_GRIP := 0.95 ## Da mão do taco até a ponte (braço da ponte quase esticado).
 const TIP_TO_GRIP := 1.203 ## Da ponta do taco até a mão (0.553 + 0.65, ver GRIP do personagem).
 const BOT_TILT := 0.06 ## Inclinação do taco do adversário: quase nivelado, só o bastante para passar a borda.
+const CUE_SPARE := 0.2 ## Quanto a mão ainda pode descer no cabo antes de precisar do prolongador.
+const REST_BACK := 0.24 ## A aranha apoia o taco essa distância atrás da ponta.
+var _extension: Node3D ## Prolongador no cabo (bola longe do adversário), filho do taco.
+var _rest: Node3D ## Aranha: o suporte que apoia o taco comprido perto da branca.
 const MIN_STAND := 0.86 ## Distância mínima da branca até os pés (o taco precisa caber).
 ## Medidas da mesa em volta do pano (a mesa é montada em _build_table).
 const CUSHION := 0.072 ## Largura da tabela (a borracha forrada), do pano até a madeira.
@@ -587,12 +591,62 @@ func rival_aim(table: Table, dir: Vector2, power: float) -> void:
 	if rival == null:
 		return
 	var from: Vector2 = table.ball(0).pos
-	var axis := Vector3(dir.x, -BOT_TILT, dir.y).normalized()
-	var tip := Vector3(from.x, Table.R, from.y) - Vector3(dir.x, 0, dir.y) * _bot_tip
+	# A sola fica a um recuo da branca, esteja ela onde estiver. O que faltar de braço (extra) vira
+	# taco: a mão desce no cabo e, longe mesmo, entram o prolongador e a aranha.
+	var gun := _built == "espingarda" # essa não precisa encostar na bola
+	_stick_gap = _bot_tip if gun else minf(_bot_tip, _stick_gap)
+	var extra := _bot_tip - _stick_gap
+	# Mais comprido, menos inclinado: a mão dele fica sempre na mesma altura.
+	var axis := Vector3(dir.x, -BOT_TILT * TIP_TO_GRIP / (TIP_TO_GRIP + extra), dir.y).normalized()
+	var tip := Vector3(from.x, Table.R, from.y) - Vector3(dir.x, 0, dir.y) * _stick_gap
 	_stick.basis = _along(axis)
 	_stick.position = tip - axis * 0.553 # 0.553 = do meio do taco até a ponta
-	var bridge: Vector3 = _stick.position + axis * (rival.GRIP + BRIDGE_FROM_GRIP) + Vector3(0, -0.035, 0)
-	rival.segurar(_stick, to_global(bridge))
+	var grip: float = rival.GRIP - extra
+	var bridge: Vector3 = _stick.position + axis * (grip + BRIDGE_FROM_GRIP) + Vector3(0, -0.035, 0)
+	if extra > CUE_SPARE:
+		_extend_cue(extra)
+		_place_rest(bridge, tip - axis * REST_BACK)
+	rival.segurar(_stick, to_global(bridge), grip)
+
+## Prolongador: emenda no fim do cabo (y = -0.9) com o anel de rosca.
+func _extend_cue(length: float) -> void:
+	_extension = Node3D.new()
+	_stick.add_child(_extension)
+	Toon.cyl(_extension, 0.0165, 0.0165, length, Vector3(0, -0.9 - length * 0.5, 0), Color("2b1a10"))
+	Toon.cyl(_extension, 0.0175, 0.0175, 0.03, Vector3(0, -0.9, 0), Color("e9c46a"), 0.3)
+
+## Aranha: cabo da mão dele até perto da branca e a cabeça em V segurando o taco por baixo.
+func _place_rest(hand: Vector3, under_cue: Vector3) -> void:
+	_rest = Node3D.new()
+	add_child(_rest)
+	var foot := Vector3(under_cue.x, 0.008, under_cue.z)
+	var handle := foot - hand
+	var pole := Node3D.new()
+	pole.basis = _along(handle.normalized())
+	pole.position = (foot + hand) * 0.5
+	_rest.add_child(pole)
+	Toon.cyl(pole, 0.007, 0.009, handle.length(), Vector3.ZERO, Color("c98b4a"))
+	var side := handle.cross(Vector3.UP).normalized()
+	for s in [-1.0, 1.0]: # pernas abertas embaixo, cruzando logo abaixo do taco
+		var from: Vector3 = foot + side * 0.045 * s
+		var to: Vector3 = under_cue - side * 0.018 * s
+		var leg := Node3D.new()
+		leg.basis = _along((to - from).normalized())
+		leg.position = (from + to) * 0.5
+		_rest.add_child(leg)
+		Toon.cyl(leg, 0.004, 0.004, from.distance_to(to), Vector3.ZERO, Color("e9c46a"), 0.3)
+
+## Guarda o prolongador e a aranha (o taco volta ao tamanho normal).
+func _drop_reach() -> void:
+	for node in [_extension, _rest]:
+		if is_instance_valid(node):
+			node.free()
+	_extension = null
+	_rest = null
+
+func _hide_stick() -> void:
+	_stick.visible = false
+	_drop_reach()
 
 ## Ensaio da tacada: o taco vai e volta algumas vezes (a mão dele vai junto). Devolve a duração.
 func waggle(times: int) -> float:
@@ -903,12 +957,14 @@ func hide_aim() -> void:
 	for node in _lines:
 		node.visible = false
 	_ghost.visible = false
-	_stick.visible = false
+	_hide_stick()
 
 ## Taco avança até a bola e some; a câmera sobe para acompanhar.
 ## Devolve quanto tempo falta até a bola sair (a espingarda engatilha antes de atirar).
 func strike() -> float:
-	hide_aim()
+	for node in _lines:
+		node.visible = false
+	_ghost.visible = false
 	_stick.visible = true
 	_watching = true
 	var dir := Vector3(_aim_dir.x, 0, _aim_dir.y)
@@ -924,7 +980,7 @@ func strike() -> float:
 		tw.tween_property(_hammer, "rotation:x", 0.0, 0.03)
 		tw.parallel().tween_property(_stick, "position", _stick.position - dir * 0.15, 0.06).set_ease(Tween.EASE_OUT) # coice
 		tw.tween_interval(0.35)
-		tw.tween_callback(func(): _stick.visible = false)
+		tw.tween_callback(_hide_stick)
 		return COCK
 	var tip_gap := _stick_gap
 	tw.tween_property(_stick, "position", _stick.position + _stick.basis.y.normalized() * tip_gap, clampf(0.06 + tip_gap * 0.12, 0.06, 0.16))
@@ -933,7 +989,7 @@ func strike() -> float:
 			fx.burst(Vector3(_aim_from.x, Table.R, _aim_from.y), Color("ffd60a"), 28, 1.0, 0.035)
 			sfx.play("magic", 0.45))
 	tw.tween_interval(0.25)
-	tw.tween_callback(func(): _stick.visible = false)
+	tw.tween_callback(_hide_stick)
 	return 0.0
 
 ## Estampido: som, fogo saindo do cano, clarão e a tela tremendo.

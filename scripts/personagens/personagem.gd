@@ -105,6 +105,7 @@ var _walking := false
 var _step := 0.0 ## Fase da passada.
 var _aiming := false ## Debruçado na mesa.
 var _stick: Node3D ## Taco que ele está segurando (a mão direita segue o taco).
+var _grip := GRIP ## Onde a mão direita está no taco agora (com prolongador, mais para trás).
 var _bridge := Vector3.ZERO ## Onde a mão esquerda apoia o taco (fixo na mesa).
 var _blink := 2.0
 var _route: Tween
@@ -227,10 +228,11 @@ func mirar(on: bool) -> void:
 	_show_props()
 
 ## Debruçado, segura o taco: a mão direita segue o taco (ensaio e tacada) e a esquerda
-## fica apoiada no ponto "ponte" (global).
-func segurar(taco: Node3D, ponte: Vector3) -> void:
+## fica apoiada no ponto "ponte" (global). pega = onde a direita segura, no eixo do taco.
+func segurar(taco: Node3D, ponte: Vector3, pega := GRIP) -> void:
 	_aiming = true
 	_stick = taco
+	_grip = pega
 	_bridge = ponte
 	_show_props()
 
@@ -342,7 +344,7 @@ func _pose(k: float) -> void:
 		p.PeD = Vector3(0.0, -0.2, 0)
 		hip = Vector3(-HIP_SHIFT, -0.06, -0.05) # quadril puxado para o lado do taco: a cabeça fica em cima dele
 		if _stick and is_instance_valid(_stick):
-			hands.D = [to_local(_stick.global_transform * Vector3(0, GRIP, 0)), Vector3(-0.3, 1.0, -1.2)]
+			hands.D = [to_local(_stick.global_transform * Vector3(0, _grip, 0)), Vector3(-0.3, 1.0, -1.2)]
 			hands.E = [to_local(_bridge), Vector3(1.0, 0.6, 0.0)]
 	elif _alarm > 0.0:
 		# Flagra: aponta para a câmera (você), pula e faz cara de bravo.
